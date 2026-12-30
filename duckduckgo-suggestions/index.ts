@@ -7,10 +7,8 @@ import type {
     SuggestionExtension,
     SuggestionQuery,
 } from '../vendor-types.js';
-import { findRegion } from './region.ts';
-
-const USER_AGENT =
-    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+import { BROWSER_USER_AGENT } from '../shared/browser-user-agent.ts';
+import { findRegion } from '../shared/duckduckgo-region.ts';
 
 const DUCKDUCKGO_SUGGEST_URL = 'https://duckduckgo.com/ac/';
 const BANG_PREFIX = '!';
@@ -33,7 +31,7 @@ export async function suggest(
     if (query.text.startsWith(BANG_PREFIX)) return [];
 
     const response = await context.fetch(buildSuggestUrl(query), {
-        headers: { 'User-Agent': USER_AGENT },
+        headers: { 'User-Agent': BROWSER_USER_AGENT },
         signal: query.signal,
     });
 

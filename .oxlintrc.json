@@ -1,0 +1,7 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "ignorePatterns": [
+    "calendar-events-widget/ical.js",
+    "math-search-widget/client/math.js"
+  ]
+}

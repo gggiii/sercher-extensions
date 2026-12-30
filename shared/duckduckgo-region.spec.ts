@@ -1,4 +1,5 @@
-import { findRegion } from './region.js';
+import { describe, expect, it } from 'vitest';
+import { findRegion } from './duckduckgo-region.js';
 
 describe('findRegion', () => {
     it('searches all regions without one', () => {

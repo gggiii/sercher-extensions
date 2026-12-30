@@ -13,9 +13,7 @@ import type {
     TimeRange,
     VideoResult,
 } from '../vendor-types.js';
-
-const USER_AGENT =
-    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+import { BROWSER_USER_AGENT } from '../shared/browser-user-agent.ts';
 
 const ORIGIN = 'https://search.brave.com';
 
@@ -149,7 +147,7 @@ async function fetchPage(
 ): Promise<string> {
     const response = await context.fetch(url, {
         headers: {
-            'User-Agent': USER_AGENT,
+            'User-Agent': BROWSER_USER_AGENT,
             Cookie: [
                 `safesearch=${safeSearch ? 'strict' : 'off'}`,
                 `country=${findCountry(locale)}`,

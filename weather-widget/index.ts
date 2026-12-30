@@ -11,6 +11,7 @@ import type {
     DashboardWidgetExtension,
     DashboardWidgetRequest,
 } from '../vendor-types.js';
+import { toLanguageTag } from '../shared/language-tag.ts';
 import { describeWeatherCode, iconOf } from './conditions.ts';
 import {
     lookUpForecast,
@@ -36,7 +37,11 @@ const NO_LOCATION_MESSAGE =
 // Lower chances of rain are left out, as nearly every hour has one.
 const MIN_PRECIPITATION_PROBABILITY_SHOWN = 10;
 // "Tue, 15 Dec" or "Tue, Dec 15", by the locale.
-const DATE_FORMAT: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' };
+const DATE_FORMAT: Intl.DateTimeFormatOptions = {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+};
 // "3 PM" or "15 Uhr".
 const HOUR_FORMAT: Intl.DateTimeFormatOptions = { hour: 'numeric' };
 
@@ -50,13 +55,21 @@ export default {
     stream,
 } satisfies DashboardWidgetExtension;
 
-function render(_request: DashboardWidgetRequest, context: ExtensionContext): Promise<string> {
+function render(
+    _request: DashboardWidgetRequest,
+    context: ExtensionContext,
+): Promise<string> {
     const { location } = readSettings(context);
 
-    return Promise.resolve(location ? eta.render('shell', {}) : renderMessage(NO_LOCATION_MESSAGE));
+    return Promise.resolve(
+        location ? eta.render('shell', {}) : renderMessage(NO_LOCATION_MESSAGE),
+    );
 }
 
-async function* stream(request: DashboardWidgetRequest, context: ExtensionContext): AsyncGenerator<string> {
+async function* stream(
+    request: DashboardWidgetRequest,
+    context: ExtensionContext,
+): AsyncGenerator<string> {
     const settings = readSettings(context);
 
     if (!settings.location) return;
@@ -83,11 +96,21 @@ async function renderWeatherAt(
     context: ExtensionContext,
 ): Promise<string> {
     const language = request.locale.language ?? DEFAULT_LANGUAGE;
-    const place = await findPlace(settings.location, language, request.signal, context);
+    const place = await findPlace(
+        settings.location,
+        language,
+        request.signal,
+        context,
+    );
 
     if (!place) return renderMessage(unknownPlaceMessage(settings.location));
 
-    const forecast = await lookUpForecast(place, settings.units, request.signal, context);
+    const forecast = await lookUpForecast(
+        place,
+        settings.units,
+        request.signal,
+        context,
+    );
 
     return renderForecast(place, forecast, settings.units, request.locale);
 }
@@ -111,7 +134,11 @@ function renderForecast(
 /**
  * The current weather as the view shows it, with the place's date.
  */
-function toCurrentView(current: CurrentWeather, units: UnitSystem, locale: SearchLocale) {
+function toCurrentView(
+    current: CurrentWeather,
+    units: UnitSystem,
+    locale: SearchLocale,
+) {
     const measuredAt = wallTimeAsDate(current.time);
 
     return {
@@ -133,7 +160,9 @@ function toHourView(hour: HourlyWeather, hourFormat: Intl.DateTimeFormat) {
         temperature: formatTemperature(hour.temperature),
         description: describeWeatherCode(hour.weatherCode),
         icon: iconOf(hour.weatherCode, hour.isDay),
-        precipitationChance: formatPrecipitationChance(hour.precipitationProbability),
+        precipitationChance: formatPrecipitationChance(
+            hour.precipitationProbability,
+        ),
     };
 }
 
@@ -185,11 +214,4 @@ function createWallTimeFormat(
  */
 function wallTimeAsDate(wallTime: string): Date {
     return new Date(`${wallTime}Z`);
-}
-
-/**
- * "de-AT", or "de" without a region. Empty without either, which leaves it to the runtime.
- */
-function toLanguageTag({ language, region }: SearchLocale): string {
-    return [language, region].filter(Boolean).join('-');
 }

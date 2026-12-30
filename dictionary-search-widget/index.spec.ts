@@ -69,7 +69,18 @@ function contextFor(
 describe('findWord', () => {
     it('finds the word after define or explain', () => {
         expect(findWord('define Awesome')).toBe('awesome');
-        expect(findWord('please explain serendipity now')).toBe('serendipity');
+        expect(findWord(' explain serendipity? ')).toBe('serendipity');
+        expect(findWord("define rock'n'roll")).toBe("rock'n'roll");
+    });
+
+    it.each([
+        'how to define a function in python',
+        'explain the french revolution',
+        'explain quantum computing',
+        'define ice cream',
+        'please explain serendipity now',
+    ])('ignores %j, which asks about more than a word', (text) => {
+        expect(findWord(text)).toBeUndefined();
     });
 
     it('ignores other queries', () => {

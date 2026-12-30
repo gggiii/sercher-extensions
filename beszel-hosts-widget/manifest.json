@@ -5,7 +5,7 @@
       "key": "url",
       "type": "string",
       "label": "Beszel URL",
-      "description": "Where your Beszel hub runs, e.g. https://beszel.example.com. It must be reachable on a public address.",
+      "description": "Where your Beszel hub runs, e.g. https://beszel.example.com. Private addresses such as 192.168.1.2 are blocked.",
       "default": ""
     },
     {

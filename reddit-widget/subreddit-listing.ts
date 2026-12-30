@@ -61,7 +61,10 @@ export function parseSubredditListing(json: unknown): SubredditListing {
 }
 
 function readChildren(json: unknown): RawChild[] {
-    const listing = json as { kind?: unknown; data?: { children?: unknown } } | null;
+    const listing = json as {
+        kind?: unknown;
+        data?: { children?: unknown };
+    } | null;
     const children = listing?.data?.children;
 
     if (listing?.kind !== 'Listing' || !Array.isArray(children)) {

@@ -9,6 +9,11 @@ import type {
     SearchQuery,
     WebResult,
 } from '../vendor-types.js';
+import {
+    HTTP_FORBIDDEN,
+    HTTP_NOT_FOUND,
+    HTTP_TOO_MANY_REQUESTS,
+} from '../shared/http-status.ts';
 
 const GITHUB_REPOSITORIES_API_URL = 'https://api.github.com/repos';
 const GITHUB_API_HEADERS = {
@@ -20,8 +25,7 @@ const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const CACHE_KEY_PREFIX = 'v1:';
 // Twice the shown size, for sharp avatars on high density screens.
 const AVATAR_SIZE_PIXELS = '80';
-const NOT_FOUND_STATUS = 404;
-const RATE_LIMITED_STATUSES = new Set([403, 429]);
+const RATE_LIMITED_STATUSES = new Set([HTTP_FORBIDDEN, HTTP_TOO_MANY_REQUESTS]);
 
 /**
  * A repository as GitHub's API returns it, only the fields the card shows.
@@ -111,7 +115,7 @@ async function fetchRepository(
         { signal, headers: GITHUB_API_HEADERS },
     );
 
-    if (response.status === NOT_FOUND_STATUS) return null;
+    if (response.status === HTTP_NOT_FOUND) return null;
     if (RATE_LIMITED_STATUSES.has(response.status)) {
         throw new Error('GitHub rate limit reached');
     }

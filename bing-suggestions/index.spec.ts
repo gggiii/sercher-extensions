@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { buildSuggestUrl, parseSuggestions } from './index.js';
 
 describe('buildSuggestUrl', () => {

@@ -2,10 +2,7 @@
  * Finds the time zone of a place by name, through Open-Meteo's geocoder.
  */
 
-import type {
-    ExtensionContext,
-    SearchQuery,
-} from '../vendor-types.js';
+import type { ExtensionContext, SearchQuery } from '../vendor-types.js';
 import { resolveWithoutLookup, type TimePlace } from './zones.ts';
 
 /**
@@ -86,8 +83,12 @@ export function pickPlace(
     return { name: displayName(picked), zone: zoneOf(picked), geocoded: true };
 }
 
-function pickLoosePlace(exactMatches: GeocodedPlace[]): GeocodedPlace | undefined {
-    return exactMatches.find((place) => isBigEnough(place, LOOSE_MIN_POPULATION));
+function pickLoosePlace(
+    exactMatches: GeocodedPlace[],
+): GeocodedPlace | undefined {
+    return exactMatches.find((place) =>
+        isBigEnough(place, LOOSE_MIN_POPULATION),
+    );
 }
 
 function pickExplicitPlace(

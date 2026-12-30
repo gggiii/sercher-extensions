@@ -4,6 +4,7 @@
  */
 
 import type { ExtensionContext } from '../vendor-types.js';
+import { HTTP_NOT_FOUND } from '../shared/http-status.ts';
 
 export interface StatusPageAddress {
     // The status page as the user gave it, without a trailing slash, for linking to.
@@ -13,7 +14,8 @@ export interface StatusPageAddress {
     slug: string;
 }
 
-export type MonitorStatus = 'up' | 'down' | 'pending' | 'maintenance' | 'unknown';
+export type MonitorStatus =
+    'up' | 'down' | 'pending' | 'maintenance' | 'unknown';
 
 export interface Heartbeat {
     status: MonitorStatus;
@@ -88,7 +90,9 @@ const STATUS_PAGE_PATH_PATTERN = /^(.*)\/status\/([^/]+)\/?$/;
  * The status page's address from "https://kuma.example.com/status/home", or undefined for a URL
  * that isn't one.
  */
-export function parseStatusPageUrl(text: string): StatusPageAddress | undefined {
+export function parseStatusPageUrl(
+    text: string,
+): StatusPageAddress | undefined {
     if (!URL.canParse(text)) return undefined;
 
     const url = new URL(text);
@@ -96,13 +100,27 @@ export function parseStatusPageUrl(text: string): StatusPageAddress | undefined 
 
     if (!match) return undefined;
 
-    const [, pathPrefix, slug] = match;
+    const [, pathPrefix, encodedSlug] = match;
+    const slug = decodeSlug(encodedSlug);
+
+    if (slug === undefined) return undefined;
 
     return {
-        pageUrl: `${url.origin}${pathPrefix}/status/${slug}`,
+        pageUrl: `${url.origin}${pathPrefix}/status/${encodedSlug}`,
         kumaUrl: `${url.origin}${pathPrefix}`,
-        slug: decodeURIComponent(slug),
+        slug,
     };
+}
+
+/**
+ * The slug without percent-encoding, or undefined when that's malformed, like "%zz".
+ */
+function decodeSlug(encodedSlug: string): string | undefined {
+    try {
+        return decodeURIComponent(encodedSlug);
+    } catch {
+        return undefined;
+    }
 }
 
 /**
@@ -115,29 +133,48 @@ export async function fetchStatusPage(
 ): Promise<StatusPage> {
     const slugInPath = encodeURIComponent(address.slug);
     const [page, heartbeats] = await Promise.all([
-        fetchJson<StatusPageResponse>(`${address.kumaUrl}/api/status-page/${slugInPath}`, signal, context),
-        fetchJson<HeartbeatResponse>(`${address.kumaUrl}/api/status-page/heartbeat/${slugInPath}`, signal, context),
+        fetchJson<StatusPageResponse>(
+            `${address.kumaUrl}/api/status-page/${slugInPath}`,
+            signal,
+            context,
+        ),
+        fetchJson<HeartbeatResponse>(
+            `${address.kumaUrl}/api/status-page/heartbeat/${slugInPath}`,
+            signal,
+            context,
+        ),
     ]);
 
     return {
         title: page.config?.title ?? '',
         groups: (page.publicGroupList ?? []).map((group) => ({
             name: group.name ?? '',
-            monitors: (group.monitorList ?? []).map((monitor) => toMonitor(monitor, heartbeats)),
+            monitors: (group.monitorList ?? []).map((monitor) =>
+                toMonitor(monitor, heartbeats),
+            ),
         })),
     };
 }
 
-async function fetchJson<T>(url: string, signal: AbortSignal | undefined, context: ExtensionContext): Promise<T> {
+async function fetchJson<T>(
+    url: string,
+    signal: AbortSignal | undefined,
+    context: ExtensionContext,
+): Promise<T> {
     const response = await context.fetch(url, { signal });
 
-    if (response.status === 404) throw new Error('Uptime Kuma has no status page at that address');
-    if (!response.ok) throw new Error(`Uptime Kuma responded with ${response.status}`);
+    if (response.status === HTTP_NOT_FOUND)
+        throw new Error('Uptime Kuma has no status page at that address');
+    if (!response.ok)
+        throw new Error(`Uptime Kuma responded with ${response.status}`);
 
     return (await response.json()) as T;
 }
 
-function toMonitor(monitor: MonitorRecord, heartbeats: HeartbeatResponse): Monitor {
+function toMonitor(
+    monitor: MonitorRecord,
+    heartbeats: HeartbeatResponse,
+): Monitor {
     const records = heartbeats.heartbeatList?.[String(monitor.id)] ?? [];
 
     return {

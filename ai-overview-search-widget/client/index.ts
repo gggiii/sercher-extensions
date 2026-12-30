@@ -1,6 +1,5 @@
 /**
- * Browser side of the AI overview: says so when the streamed answer fails, as extensions can't ship CSS
- * to react to the stream state themselves.
+ * Browser side of the AI overview: says so when the streamed answer fails.
  */
 
 import type { WidgetClient } from '../../vendor-types.js';

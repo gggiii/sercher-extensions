@@ -1,6 +1,6 @@
 /**
  * Browser side of the time widget: ticks the clock in the place's zone, or the visitor's own,
- * and lights up the map's zones. Extensions can't ship CSS, so the layout is set here too.
+ * and lights up the map's zones.
  */
 
 import type { WidgetClient } from '../../vendor-types.js';
@@ -36,8 +36,6 @@ interface ClockFace {
 
 type HourCycle = Intl.DateTimeFormatOptions['hourCycle'];
 
-type Styles = Record<string, string>;
-
 const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
 const WEEK_MS = 7 * 24 * 60 * MINUTE_MS;
@@ -57,8 +55,10 @@ const WIDGET_SELECTOR = '[data-time]';
 const MAP_SELECTOR = '[data-time-map]';
 const ZONE_PATH_SELECTOR = '[data-zone]';
 
-const ZONE_FILL_TRANSITION = 'fill 0.15s';
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+const MINOR_TIME_PART_CLASS = 'time-now-minor';
+const TOOLTIP_CLASS = 'time-tooltip';
+const SELECTED_CLASS = 'is-selected';
+const HOVERED_CLASS = 'is-hovered';
 
 const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -73,8 +73,6 @@ const mount: WidgetClient = (element) => {
 
     if (!widget) return;
 
-    applyLayoutStyles(widget);
-
     const settings = readWidgetSettings(widget);
 
     startClock(widget, settings);
@@ -82,14 +80,6 @@ const mount: WidgetClient = (element) => {
 };
 
 export default mount;
-
-function applyLayoutStyles(widget: HTMLElement) {
-    for (const [selector, styles] of Object.entries(LAYOUT_STYLES)) {
-        for (const element of widget.querySelectorAll(selector)) {
-            applyStyles(element, styles);
-        }
-    }
-}
 
 function readWidgetSettings(widget: HTMLElement): WidgetSettings {
     const { locale, timeFormat, timeSeconds } = widget.dataset;
@@ -139,7 +129,9 @@ function createClockFace(
         }),
         time: widget.querySelector<HTMLTimeElement>('[data-time-now]'),
         date: widget.querySelector<HTMLElement>('[data-time-date]'),
-        offsetName: widget.querySelector<HTMLElement>('[data-time-offset-name]'),
+        offsetName: widget.querySelector<HTMLElement>(
+            '[data-time-offset-name]',
+        ),
     };
 }
 
@@ -165,12 +157,13 @@ function renderTimeParts(
     parts: Intl.DateTimeFormatPart[],
 ) {
     const nodes = parts.map(({ value }, index) => {
-        if (!isMinorTimePart(parts, index)) return document.createTextNode(value);
+        if (!isMinorTimePart(parts, index))
+            return document.createTextNode(value);
 
         const span = document.createElement('span');
 
+        span.className = MINOR_TIME_PART_CLASS;
         span.textContent = value;
-        applyStyles(span, MINOR_TIME_PART_STYLES);
 
         return span;
     });
@@ -234,7 +227,6 @@ class ZoneMap {
     private readonly hourCycle: HourCycle;
     private readonly signatureByZone = new Map<string, string>();
     private readonly pathsBySignature = new Map<string, SVGElement[]>();
-    private readonly selectedPaths = new Set<SVGElement>();
     private hoveredZone: string | undefined;
     private hoveredPaths: SVGElement[] = [];
 
@@ -263,13 +255,13 @@ class ZoneMap {
             fillTooltip(this.tooltip, zone, this.hourCycle);
         }
 
-        setTooltipShown(this.tooltip, true);
+        this.tooltip.hidden = false;
         placeTooltip(this.tooltip, this.element, event);
     }
 
     hideHover() {
         this.hover(undefined);
-        setTooltipShown(this.tooltip, false);
+        this.tooltip.hidden = true;
     }
 
     /**
@@ -277,10 +269,8 @@ class ZoneMap {
      * current offset, the whole band its place is in.
      */
     private groupZones(selectedOffsetMinutes: number) {
-        const paths = this.element.querySelectorAll<SVGElement>(ZONE_PATH_SELECTOR);
-        const transition = matchMedia(REDUCED_MOTION_QUERY).matches
-            ? ''
-            : ZONE_FILL_TRANSITION;
+        const paths =
+            this.element.querySelectorAll<SVGElement>(ZONE_PATH_SELECTOR);
 
         for (const path of paths) {
             const zone = path.dataset.zone ?? '';
@@ -293,7 +283,6 @@ class ZoneMap {
 
             const signature = offsets.join();
 
-            path.style.transition = transition;
             this.signatureByZone.set(zone, signature);
             this.pathsBySignature.set(signature, [
                 ...(this.pathsBySignature.get(signature) ?? []),
@@ -301,8 +290,7 @@ class ZoneMap {
             ]);
 
             if (offsets[0] === selectedOffsetMinutes) {
-                this.selectedPaths.add(path);
-                this.paint(path);
+                path.classList.add(SELECTED_CLASS);
             }
         }
     }
@@ -311,22 +299,16 @@ class ZoneMap {
      * Highlights the zones keeping the same clock as the zone, or none without one.
      */
     private hover(zone: string | undefined) {
-        const previousPaths = this.hoveredPaths;
         const signature = zone ? this.signatureByZone.get(zone) : undefined;
 
+        this.hoveredPaths.forEach((path) =>
+            path.classList.remove(HOVERED_CLASS),
+        );
         this.hoveredZone = zone;
         this.hoveredPaths = signature
             ? (this.pathsBySignature.get(signature) ?? [])
             : [];
-        previousPaths.forEach((path) => this.paint(path));
-        this.hoveredPaths.forEach((path) => this.paint(path));
-    }
-
-    private paint(path: SVGElement) {
-        const isSelected = this.selectedPaths.has(path);
-        const isHovered = this.hoveredPaths.includes(path);
-
-        path.style.fill = zoneFill(isSelected, isHovered);
+        this.hoveredPaths.forEach((path) => path.classList.add(HOVERED_CLASS));
     }
 }
 
@@ -337,19 +319,14 @@ class ZoneMap {
 function yearOfOffsets(zone: string): number[] | null {
     try {
         return Array.from({ length: WEEKS_IN_YEAR }, (_, week) =>
-            utcOffsetMinutes(zone, new Date(comparisonStartMs + week * WEEK_MS)),
+            utcOffsetMinutes(
+                zone,
+                new Date(comparisonStartMs + week * WEEK_MS),
+            ),
         );
     } catch {
         return null;
     }
-}
-
-function zoneFill(isSelected: boolean, isHovered: boolean): string {
-    if (isSelected && isHovered) return ZONE_FILLS.selectedAndHovered;
-
-    if (isSelected) return ZONE_FILLS.selected;
-
-    return isHovered ? ZONE_FILLS.hovered : ZONE_FILLS.idle;
 }
 
 function zoneUnderPointer(event: PointerEvent): string | undefined {
@@ -363,17 +340,10 @@ function zoneUnderPointer(event: PointerEvent): string | undefined {
 function createTooltip(): HTMLElement {
     const tooltip = document.createElement('div');
 
-    applyStyles(tooltip, TOOLTIP_STYLES);
-    setTooltipShown(tooltip, false);
+    tooltip.className = TOOLTIP_CLASS;
+    tooltip.hidden = true;
 
     return tooltip;
-}
-
-/**
- * Through display rather than the hidden attribute, which an inline display would override.
- */
-function setTooltipShown(tooltip: HTMLElement, isShown: boolean) {
-    tooltip.style.display = isShown ? 'flex' : 'none';
 }
 
 /**
@@ -392,7 +362,6 @@ function fillTooltip(tooltip: HTMLElement, zone: string, hourCycle: HourCycle) {
         minute: '2-digit',
         hourCycle,
     }).format(now);
-    applyStyles(time, TOOLTIP_TIME_STYLES);
     names.textContent =
         shortName === offset ? offset : `${shortName} · ${offset}`;
     tooltip.replaceChildren(time, names);
@@ -411,7 +380,10 @@ function placeTooltip(
     const pointerY = event.clientY - bounds.top;
     const halfWidth = tooltip.offsetWidth / 2;
     const fitsAbove = pointerY >= tooltip.offsetHeight + TOOLTIP_GAP_PX;
-    const left = Math.min(Math.max(pointerX, halfWidth), bounds.width - halfWidth);
+    const left = Math.min(
+        Math.max(pointerX, halfWidth),
+        bounds.width - halfWidth,
+    );
     const top = fitsAbove
         ? pointerY - tooltip.offsetHeight - TOOLTIP_GAP_PX
         : pointerY + TOOLTIP_GAP_PX;
@@ -484,119 +456,3 @@ function partValue(
 ): string {
     return parts.find((part) => part.type === type)?.value ?? '';
 }
-
-function applyStyles(element: Element, styles: Styles) {
-    const { style } = element as HTMLElement | SVGElement;
-
-    for (const [property, value] of Object.entries(styles)) {
-        style.setProperty(property, value);
-    }
-}
-
-// Flex wrapping puts the map beside the clock at half the width once there's room, and under it otherwise.
-const LAYOUT_STYLES: Record<string, Styles> = {
-    '[data-time-body]': {
-        display: 'flex',
-        'flex-wrap': 'wrap',
-        'align-items': 'center',
-        gap: 'var(--space-6)',
-    },
-    // A container, so the clock shrinks with its column to fit beside the map.
-    '[data-time-info]': {
-        flex: '1 1 10rem',
-        'container-type': 'inline-size',
-        display: 'flex',
-        'flex-direction': 'column',
-        gap: 'var(--space-2)',
-        'font-variant-numeric': 'tabular-nums',
-    },
-    // A label for the clock, so it stays well below it in size.
-    '[data-time-place]': {
-        'font-size': '1rem',
-        'font-weight': '500',
-        'line-height': '1.3',
-        'overflow-wrap': 'anywhere',
-    },
-    '[data-time-now]': {
-        display: 'block',
-        'font-size': 'clamp(2.25rem, 16cqi, 3rem)',
-        'font-weight': '500',
-        'line-height': '1',
-        'letter-spacing': '-0.03em',
-    },
-    // Spaced apart rather than joined by a separator.
-    '[data-time-meta]': {
-        display: 'flex',
-        'flex-wrap': 'wrap',
-        gap: '0 var(--space-3)',
-        'font-size': '0.875rem',
-        'line-height': '1.4',
-    },
-    // The aspect ratio is the map's, so its space is kept before it's laid out.
-    '[data-time-map]': {
-        flex: '1 1 10rem',
-        position: 'relative',
-        'aspect-ratio': '1000 / 437.4',
-        'touch-action': 'pan-y',
-        color: 'var(--color-muted-foreground)',
-    },
-    '[data-time-map] svg': {
-        display: 'block',
-        width: '100%',
-        height: '100%',
-        overflow: 'visible',
-    },
-    '[data-time-land]': {
-        'stroke-linejoin': 'round',
-        'vector-effect': 'non-scaling-stroke',
-        'pointer-events': 'none',
-    },
-    '[data-time-sources]': {
-        'margin-top': 'var(--space-6)',
-    },
-    '[data-time-sources] small': {
-        display: 'flex',
-        'flex-wrap': 'wrap',
-        gap: 'var(--space-4)',
-    },
-};
-
-// Seconds with their separator, and AM/PM, are set smaller than the hours and minutes.
-const MINOR_TIME_PART_STYLES: Styles = {
-    color: 'var(--color-muted-foreground)',
-    'font-size': '0.4em',
-    'font-weight': '400',
-    'letter-spacing': '0',
-    'margin-left': '0.1em',
-};
-
-const TOOLTIP_STYLES: Styles = {
-    position: 'absolute',
-    'z-index': '1',
-    'flex-direction': 'column',
-    gap: '0.125rem',
-    padding: '0.375rem 0.625rem',
-    border: '1px solid var(--color-border)',
-    'border-radius': 'var(--radius-sm)',
-    background: 'var(--color-card)',
-    'box-shadow': 'var(--shadow-md)',
-    color: 'var(--color-muted-foreground)',
-    'font-size': '0.75rem',
-    'white-space': 'nowrap',
-    'pointer-events': 'none',
-    transform: 'translateX(-50%)',
-};
-
-const TOOLTIP_TIME_STYLES: Styles = {
-    color: 'var(--color-foreground)',
-    'font-size': '0.875rem',
-    'font-weight': '500',
-};
-
-const ZONE_FILLS = {
-    idle: 'transparent',
-    hovered: 'color-mix(in srgb, var(--color-foreground) 12%, transparent)',
-    selected: 'color-mix(in srgb, var(--color-primary) 35%, transparent)',
-    selectedAndHovered:
-        'color-mix(in srgb, var(--color-primary) 50%, transparent)',
-};

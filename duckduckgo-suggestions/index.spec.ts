@@ -1,3 +1,4 @@
+import { describe, expect, it, vi } from 'vitest';
 import type { ExtensionContext } from '../vendor-types.js';
 import { buildSuggestUrl, parseSuggestions, suggest } from './index.js';
 
@@ -15,8 +16,16 @@ describe('suggest', () => {
 
 describe('buildSuggestUrl', () => {
     it.each([
-        ['the region in the locale language', { language: 'fr', region: 'CH' }, 'ch-fr'],
-        ["DuckDuckGo's own country code", { language: 'en', region: 'GB' }, 'uk-en'],
+        [
+            'the region in the locale language',
+            { language: 'fr', region: 'CH' },
+            'ch-fr',
+        ],
+        [
+            "DuckDuckGo's own country code",
+            { language: 'en', region: 'GB' },
+            'uk-en',
+        ],
         ['no region for a language alone', { language: 'de' }, 'wt-wt'],
     ])('asks for %s', (_, locale, expectedRegion) => {
         expect(buildSuggestUrl({ text: 'a b', locale })).toBe(

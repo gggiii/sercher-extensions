@@ -4,7 +4,14 @@
  */
 
 import type { ExtensionContext } from '../vendor-types.js';
-import type { MediaItem, MediaKind, MediaServer, MediaServerSettings, PlaybackSession } from './media-server.ts';
+import { HTTP_FORBIDDEN, HTTP_UNAUTHORIZED } from '../shared/http-status.ts';
+import type {
+    MediaItem,
+    MediaKind,
+    MediaServer,
+    MediaServerSettings,
+    PlaybackSession,
+} from './media-server.ts';
 
 /**
  * The parts of Jellyfin's BaseItemDto the items are read from.
@@ -76,8 +83,6 @@ const THUMBNAIL_MAX_WIDTH = 800;
 const ACTIVE_SESSION_SECONDS = 960;
 // Jellyfin counts lengths and positions in ticks of 100 ns
 const TICKS_PER_SECOND = 10_000_000;
-const HTTP_UNAUTHORIZED = 401;
-const HTTP_FORBIDDEN = 403;
 
 async function fetchJellyfinNextUp(
     server: MediaServerSettings,
@@ -87,7 +92,13 @@ async function fetchJellyfinNextUp(
 ): Promise<MediaItem[]> {
     const userId = await findUserId(server, signal, context);
     const query = { ...ITEM_QUERY, userId, limit: String(limit) };
-    const response = await fetchJellyfinJson<{ Items: JellyfinItem[] }>('/Shows/NextUp', query, server, signal, context);
+    const response = await fetchJellyfinJson<{ Items: JellyfinItem[] }>(
+        '/Shows/NextUp',
+        query,
+        server,
+        signal,
+        context,
+    );
 
     return response.Items.map((item) => toMediaItem(item, server.url));
 }
@@ -100,7 +111,13 @@ async function fetchJellyfinRecentlyAdded(
 ): Promise<MediaItem[]> {
     const userId = await findUserId(server, signal, context);
     const query = { ...ITEM_QUERY, userId, limit: String(limit) };
-    const items = await fetchJellyfinJson<JellyfinItem[]>('/Items/Latest', query, server, signal, context);
+    const items = await fetchJellyfinJson<JellyfinItem[]>(
+        '/Items/Latest',
+        query,
+        server,
+        signal,
+        context,
+    );
 
     return items.map((item) => toMediaItem(item, server.url));
 }
@@ -112,9 +129,17 @@ async function fetchJellyfinNowPlaying(
     context: ExtensionContext,
 ): Promise<PlaybackSession[]> {
     const query = { activeWithinSeconds: String(ACTIVE_SESSION_SECONDS) };
-    const sessions = await fetchJellyfinJson<JellyfinSession[]>('/Sessions', query, server, signal, context);
+    const sessions = await fetchJellyfinJson<JellyfinSession[]>(
+        '/Sessions',
+        query,
+        server,
+        signal,
+        context,
+    );
 
-    return sessions.flatMap((session) => toPlaybackSessions(session, server.url)).slice(0, limit);
+    return sessions
+        .flatMap((session) => toPlaybackSessions(session, server.url))
+        .slice(0, limit);
 }
 
 /**
@@ -125,13 +150,23 @@ async function findUserId(
     signal: AbortSignal | undefined,
     context: ExtensionContext,
 ): Promise<string> {
-    if (!server.username) throw new Error('Set the "username" whose items to show');
+    if (!server.username)
+        throw new Error('Set the "username" whose items to show');
 
-    const users = await fetchJellyfinJson<JellyfinUser[]>('/Users', {}, server, signal, context);
+    const users = await fetchJellyfinJson<JellyfinUser[]>(
+        '/Users',
+        {},
+        server,
+        signal,
+        context,
+    );
     const wantedName = server.username.toLowerCase();
-    const user = users.find((candidate) => candidate.Name.toLowerCase() === wantedName);
+    const user = users.find(
+        (candidate) => candidate.Name.toLowerCase() === wantedName,
+    );
 
-    if (!user) throw new Error(`Jellyfin has no user named "${server.username}"`);
+    if (!user)
+        throw new Error(`Jellyfin has no user named "${server.username}"`);
 
     return user.Id;
 }
@@ -149,11 +184,17 @@ async function fetchJellyfinJson<T>(
         signal,
     });
 
-    if (response.status === HTTP_UNAUTHORIZED || response.status === HTTP_FORBIDDEN) {
+    if (
+        response.status === HTTP_UNAUTHORIZED ||
+        response.status === HTTP_FORBIDDEN
+    ) {
         throw new Error('Jellyfin refused the API key');
     }
 
-    if (!response.ok) throw new Error(`Jellyfin responded with ${response.status} for ${path}`);
+    if (!response.ok)
+        throw new Error(
+            `Jellyfin responded with ${response.status} for ${path}`,
+        );
 
     return (await response.json()) as T;
 }
@@ -167,14 +208,24 @@ export function toMediaItem(item: JellyfinItem, serverUrl: string): MediaItem {
         kind: KINDS_BY_TYPE[item.Type] ?? 'other',
         title: item.Name,
         url: detailsUrl(item, serverUrl),
-        posterUrl: posterImage && imageUrl(posterImage, serverUrl, `maxHeight=${POSTER_MAX_HEIGHT}`),
-        thumbnailUrl: thumbnailImage && imageUrl(thumbnailImage, serverUrl, `maxWidth=${THUMBNAIL_MAX_WIDTH}`),
+        posterUrl:
+            posterImage &&
+            imageUrl(posterImage, serverUrl, `maxHeight=${POSTER_MAX_HEIGHT}`),
+        thumbnailUrl:
+            thumbnailImage &&
+            imageUrl(
+                thumbnailImage,
+                serverUrl,
+                `maxWidth=${THUMBNAIL_MAX_WIDTH}`,
+            ),
         year: item.ProductionYear,
         seriesName: item.SeriesName,
         seasonNumber: item.ParentIndexNumber,
         episodeNumber: item.IndexNumber,
         artistName: item.AlbumArtist ?? item.Artists?.[0],
-        runtimeSeconds: item.RunTimeTicks ? item.RunTimeTicks / TICKS_PER_SECOND : undefined,
+        runtimeSeconds: item.RunTimeTicks
+            ? item.RunTimeTicks / TICKS_PER_SECOND
+            : undefined,
         playedShare: playedPercentage ? playedPercentage / 100 : undefined,
         addedAt: item.DateCreated,
     };
@@ -183,20 +234,27 @@ export function toMediaItem(item: JellyfinItem, serverUrl: string): MediaItem {
 /**
  * The session as one playback, or none for a device that's connected but plays nothing.
  */
-function toPlaybackSessions(session: JellyfinSession, serverUrl: string): PlaybackSession[] {
+function toPlaybackSessions(
+    session: JellyfinSession,
+    serverUrl: string,
+): PlaybackSession[] {
     const item = session.NowPlayingItem;
 
     if (!item) return [];
 
     const positionTicks = session.PlayState?.PositionTicks ?? 0;
 
-    return [{
-        item: toMediaItem(item, serverUrl),
-        userName: session.UserName ?? '',
-        deviceName: session.DeviceName ?? '',
-        isPaused: session.PlayState?.IsPaused ?? false,
-        playedShare: item.RunTimeTicks ? positionTicks / item.RunTimeTicks : undefined,
-    }];
+    return [
+        {
+            item: toMediaItem(item, serverUrl),
+            userName: session.UserName ?? '',
+            deviceName: session.DeviceName ?? '',
+            isPaused: session.PlayState?.IsPaused ?? false,
+            playedShare: item.RunTimeTicks
+                ? positionTicks / item.RunTimeTicks
+                : undefined,
+        },
+    ];
 }
 
 /**
@@ -206,14 +264,27 @@ function findPosterImage(item: JellyfinItem): JellyfinImage | undefined {
     const isPartOfSeries = item.Type === 'Episode' || item.Type === 'Season';
 
     if (isPartOfSeries && item.SeriesId && item.SeriesPrimaryImageTag) {
-        return { itemId: item.SeriesId, type: 'Primary', tag: item.SeriesPrimaryImageTag };
+        return {
+            itemId: item.SeriesId,
+            type: 'Primary',
+            tag: item.SeriesPrimaryImageTag,
+        };
     }
 
     if (item.AlbumId && item.AlbumPrimaryImageTag) {
-        return { itemId: item.AlbumId, type: 'Primary', tag: item.AlbumPrimaryImageTag };
+        return {
+            itemId: item.AlbumId,
+            type: 'Primary',
+            tag: item.AlbumPrimaryImageTag,
+        };
     }
 
-    if (item.ImageTags?.Primary) return { itemId: item.Id, type: 'Primary', tag: item.ImageTags.Primary };
+    if (item.ImageTags?.Primary)
+        return {
+            itemId: item.Id,
+            type: 'Primary',
+            tag: item.ImageTags.Primary,
+        };
 
     return undefined;
 }
@@ -223,23 +294,37 @@ function findPosterImage(item: JellyfinItem): JellyfinImage | undefined {
  */
 function findThumbnailImage(item: JellyfinItem): JellyfinImage | undefined {
     if (item.Type === 'Episode' && item.ImageTags?.Primary) {
-        return { itemId: item.Id, type: 'Primary', tag: item.ImageTags.Primary };
+        return {
+            itemId: item.Id,
+            type: 'Primary',
+            tag: item.ImageTags.Primary,
+        };
     }
 
-    if (item.ImageTags?.Thumb) return { itemId: item.Id, type: 'Thumb', tag: item.ImageTags.Thumb };
+    if (item.ImageTags?.Thumb)
+        return { itemId: item.Id, type: 'Thumb', tag: item.ImageTags.Thumb };
 
     const backdropTag = item.BackdropImageTags?.[0];
 
-    if (backdropTag) return { itemId: item.Id, type: 'Backdrop', tag: backdropTag };
+    if (backdropTag)
+        return { itemId: item.Id, type: 'Backdrop', tag: backdropTag };
 
     if (item.ParentThumbItemId && item.ParentThumbImageTag) {
-        return { itemId: item.ParentThumbItemId, type: 'Thumb', tag: item.ParentThumbImageTag };
+        return {
+            itemId: item.ParentThumbItemId,
+            type: 'Thumb',
+            tag: item.ParentThumbImageTag,
+        };
     }
 
     const parentBackdropTag = item.ParentBackdropImageTags?.[0];
 
     if (item.ParentBackdropItemId && parentBackdropTag) {
-        return { itemId: item.ParentBackdropItemId, type: 'Backdrop', tag: parentBackdropTag };
+        return {
+            itemId: item.ParentBackdropItemId,
+            type: 'Backdrop',
+            tag: parentBackdropTag,
+        };
     }
 
     return undefined;
@@ -248,7 +333,11 @@ function findThumbnailImage(item: JellyfinItem): JellyfinImage | undefined {
 /**
  * Jellyfin serves pictures without the API key, so the browser can load them straight from it.
  */
-function imageUrl({ itemId, type, tag }: JellyfinImage, serverUrl: string, size: string): string {
+function imageUrl(
+    { itemId, type, tag }: JellyfinImage,
+    serverUrl: string,
+    size: string,
+): string {
     return `${serverUrl}/Items/${itemId}/Images/${type}?tag=${encodeURIComponent(tag)}&${size}&quality=90`;
 }
 

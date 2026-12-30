@@ -13,6 +13,7 @@ import type {
     ExtensionSettingObject,
     SearchLocale,
 } from '../vendor-types.js';
+import { toLanguageTag } from '../shared/language-tag.ts';
 import {
     type CalendarFile,
     type EventOccurrence,
@@ -101,28 +102,44 @@ export default {
     stream,
 } satisfies DashboardWidgetExtension;
 
-function render(_request: DashboardWidgetRequest, context: ExtensionContext): Promise<string> {
+function render(
+    _request: DashboardWidgetRequest,
+    context: ExtensionContext,
+): Promise<string> {
     const settingsProblem = describeSettingsProblem(readSettings(context));
 
-    return Promise.resolve(settingsProblem ? renderMessage(settingsProblem) : eta.render('shell', {}));
+    return Promise.resolve(
+        settingsProblem
+            ? renderMessage(settingsProblem)
+            : eta.render('shell', {}),
+    );
 }
 
 /**
  * The whole panel with the next events of every calendar that loaded, or with why none did.
  */
-async function* stream(request: DashboardWidgetRequest, context: ExtensionContext): AsyncGenerator<string> {
+async function* stream(
+    request: DashboardWidgetRequest,
+    context: ExtensionContext,
+): AsyncGenerator<string> {
     const settings = readSettings(context);
 
     if (describeSettingsProblem(settings)) return;
 
     const results = await Promise.allSettled(
-        settings.calendars.map((calendar) => lookUpCalendar(calendar.url, request.signal, context)),
+        settings.calendars.map((calendar) =>
+            lookUpCalendar(calendar.url, request.signal, context),
+        ),
     );
-    const loadedCalendars = settings.calendars.flatMap((calendarSettings, index) => {
-        const result = results[index];
+    const loadedCalendars = settings.calendars.flatMap(
+        (calendarSettings, index) => {
+            const result = results[index];
 
-        return result.status === 'fulfilled' ? [toLoadedCalendar(calendarSettings, result.value)] : [];
-    });
+            return result.status === 'fulfilled'
+                ? [toLoadedCalendar(calendarSettings, result.value)]
+                : [];
+        },
+    );
 
     if (loadedCalendars.length === 0) {
         yield renderMessage(describeFailure(settings, results));
@@ -133,9 +150,12 @@ async function* stream(request: DashboardWidgetRequest, context: ExtensionContex
     const timeZone = pickTimeZone(settings, loadedCalendars);
 
     yield eta.render('events', {
-        rows: listNextOccurrences(loadedCalendars, now, timeZone, settings.eventCount).map(
-            toEventRow(now, timeZone, request.locale),
-        ),
+        rows: listNextOccurrences(
+            loadedCalendars,
+            now,
+            timeZone,
+            settings.eventCount,
+        ).map(toEventRow(now, timeZone, request.locale)),
         failedCalendarNames: settings.calendars
             .filter((_calendar, index) => results[index].status === 'rejected')
             .map((calendar) => calendar.name || hostOf(calendar.url)),
@@ -144,7 +164,8 @@ async function* stream(request: DashboardWidgetRequest, context: ExtensionContex
 }
 
 function readSettings(context: ExtensionContext): CalendarEventsSettings {
-    const { calendars, event_count, time_zone, open_in_new_tab } = context.settings;
+    const { calendars, event_count, time_zone, open_in_new_tab } =
+        context.settings;
 
     return {
         calendars: readCalendars(calendars),
@@ -161,12 +182,17 @@ function readCalendars(value: unknown): CalendarSettings[] {
     if (!Array.isArray(value)) return [];
 
     return value
-        .filter((calendar): calendar is ExtensionSettingObject => typeof calendar === 'object')
+        .filter(
+            (calendar): calendar is ExtensionSettingObject =>
+                typeof calendar === 'object',
+        )
         .filter((calendar) => String(calendar.url ?? '').trim())
         .map((calendar, index) => ({
             name: String(calendar.name ?? '').trim(),
             url: String(calendar.url).trim(),
-            color: readColor(calendar.color) || DEFAULT_CALENDAR_COLORS[index % DEFAULT_CALENDAR_COLORS.length],
+            color:
+                readColor(calendar.color) ||
+                DEFAULT_CALENDAR_COLORS[index % DEFAULT_CALENDAR_COLORS.length],
         }));
 }
 
@@ -180,7 +206,8 @@ function readColor(value: unknown): string {
 }
 
 function readEventCount(value: unknown): number {
-    const isPositiveInteger = typeof value === 'number' && Number.isInteger(value) && value > 0;
+    const isPositiveInteger =
+        typeof value === 'number' && Number.isInteger(value) && value > 0;
 
     return isPositiveInteger ? value : DEFAULT_EVENT_COUNT;
 }
@@ -225,7 +252,10 @@ async function fetchCalendar(
     signal: AbortSignal | undefined,
     context: ExtensionContext,
 ): Promise<CalendarFile> {
-    const response = await context.fetch(calendarUrl, { headers: { Accept: CALENDAR_ACCEPT_HEADER }, signal });
+    const response = await context.fetch(calendarUrl, {
+        headers: { Accept: CALENDAR_ACCEPT_HEADER },
+        signal,
+    });
 
     if (!response.ok) {
         throw new Error(`The calendar responded with ${response.status}`);
@@ -234,17 +264,28 @@ async function fetchCalendar(
     return parseCalendarFile(await response.text());
 }
 
-function toLoadedCalendar(settings: CalendarSettings, calendarFile: CalendarFile): LoadedCalendar {
+function toLoadedCalendar(
+    settings: CalendarSettings,
+    calendarFile: CalendarFile,
+): LoadedCalendar {
     return {
-        name: settings.name || readCalendarName(calendarFile) || hostOf(settings.url),
+        name:
+            settings.name ||
+            readCalendarName(calendarFile) ||
+            hostOf(settings.url),
         color: settings.color,
         timeZone: readCalendarTimeZone(calendarFile),
         calendarFile,
     };
 }
 
-function pickTimeZone(settings: CalendarEventsSettings, loadedCalendars: LoadedCalendar[]): string {
-    const firstCalendarTimeZone = loadedCalendars.find((calendar) => calendar.timeZone)?.timeZone;
+function pickTimeZone(
+    settings: CalendarEventsSettings,
+    loadedCalendars: LoadedCalendar[],
+): string {
+    const firstCalendarTimeZone = loadedCalendars.find(
+        (calendar) => calendar.timeZone,
+    )?.timeZone;
 
     return settings.timeZone || firstCalendarTimeZone || FALLBACK_TIME_ZONE;
 }
@@ -260,28 +301,56 @@ function listNextOccurrences(
 ): CalendarOccurrence[] {
     return loadedCalendars
         .flatMap(({ name, color, calendarFile }) =>
-            listUpcomingOccurrences(calendarFile, now, timeZone, limit).map((occurrence) => ({
-                ...occurrence,
-                calendarName: name,
-                color,
-            })),
+            listUpcomingOccurrences(calendarFile, now, timeZone, limit).map(
+                (occurrence) => ({
+                    ...occurrence,
+                    calendarName: name,
+                    color,
+                }),
+            ),
         )
         .sort((first, second) => first.startsAt - second.startsAt)
         .slice(0, limit);
 }
 
-function toEventRow(now: number, timeZone: string, locale: SearchLocale): (occurrence: CalendarOccurrence) => EventRow {
+function toEventRow(
+    now: number,
+    timeZone: string,
+    locale: SearchLocale,
+): (occurrence: CalendarOccurrence) => EventRow {
     const languageTag = toLanguageTag(locale) || undefined;
-    const monthFormat = new Intl.DateTimeFormat(languageTag, { month: 'short', timeZone });
-    const dayFormat = new Intl.DateTimeFormat(languageTag, { day: 'numeric', timeZone });
-    const timeFormat = new Intl.DateTimeFormat(languageTag, { hour: 'numeric', minute: '2-digit', timeZone });
-    const relativeTimeFormat = new Intl.RelativeTimeFormat(languageTag, { numeric: 'auto' });
+    const monthFormat = new Intl.DateTimeFormat(languageTag, {
+        month: 'short',
+        timeZone,
+    });
+    const dayFormat = new Intl.DateTimeFormat(languageTag, {
+        day: 'numeric',
+        timeZone,
+    });
+    const timeFormat = new Intl.DateTimeFormat(languageTag, {
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZone,
+    });
+    const relativeTimeFormat = new Intl.RelativeTimeFormat(languageTag, {
+        numeric: 'auto',
+    });
     const today = startOfDay(toWallClockMs(now, timeZone));
 
-    return ({ title, location, url, isAllDay, startsAt, calendarName, color }) => {
+    return ({
+        title,
+        location,
+        url,
+        isAllDay,
+        startsAt,
+        calendarName,
+        color,
+    }) => {
         const isRunning = startsAt <= now;
         const shownAt = Math.max(startsAt, now);
-        const daysAway = Math.round((startOfDay(toWallClockMs(shownAt, timeZone)) - today) / DAY_MS);
+        const daysAway = Math.round(
+            (startOfDay(toWallClockMs(shownAt, timeZone)) - today) / DAY_MS,
+        );
 
         return {
             title: title || UNTITLED_EVENT_TITLE,
@@ -300,11 +369,21 @@ function toEventRow(now: number, timeZone: string, locale: SearchLocale): (occur
     };
 }
 
-function describeFailure(settings: CalendarEventsSettings, results: PromiseSettledResult<CalendarFile>[]): string {
-    const firstFailure = results.find((result) => result.status === 'rejected')?.reason;
-    const reason = firstFailure instanceof Error ? firstFailure.message : String(firstFailure);
+function describeFailure(
+    settings: CalendarEventsSettings,
+    results: PromiseSettledResult<CalendarFile>[],
+): string {
+    const firstFailure = results.find(
+        (result) => result.status === 'rejected',
+    )?.reason;
+    const reason =
+        firstFailure instanceof Error
+            ? firstFailure.message
+            : String(firstFailure);
     const summary =
-        settings.calendars.length === 1 ? "Couldn't load the calendar." : "Couldn't load any of the calendars.";
+        settings.calendars.length === 1
+            ? "Couldn't load the calendar."
+            : "Couldn't load any of the calendars.";
 
     return `${summary} ${reason}.`;
 }
@@ -321,11 +400,4 @@ function hostOf(url: string): string {
 
 function isHttpUrl(text: string): boolean {
     return /^https?:\/\//i.test(text);
-}
-
-/**
- * "de-AT", or "de" without a region. Empty without either.
- */
-function toLanguageTag({ language, region }: SearchLocale): string {
-    return [language, region].filter(Boolean).join('-');
 }

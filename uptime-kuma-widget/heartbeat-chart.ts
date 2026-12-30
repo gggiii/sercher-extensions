@@ -23,9 +23,17 @@ const STATUS_PAGE_HEARTBEAT_LIMIT = 100;
 const SECONDS_PER_MINUTE = 60;
 const SECONDS_PER_HOUR = 60 * SECONDS_PER_MINUTE;
 // Round windows for the axis, shortest first. The longest one every monitor's heartbeats fill is used.
-const WINDOW_CHOICES_SECONDS = [10, 15, 30, 60, 2 * 60, 3 * 60, 6 * 60, 12 * 60, 24 * 60].map(
-    (minutes) => minutes * SECONDS_PER_MINUTE,
-);
+const WINDOW_CHOICES_SECONDS = [
+    10,
+    15,
+    30,
+    60,
+    2 * 60,
+    3 * 60,
+    6 * 60,
+    12 * 60,
+    24 * 60,
+].map((minutes) => minutes * SECONDS_PER_MINUTE);
 // When a bar's slot holds several checks it shows the worst of them, so a short outage still shows.
 const STATUS_SEVERITY: Record<HeartbeatBarStatus, number> = {
     empty: 0,
@@ -40,17 +48,29 @@ const STATUS_SEVERITY: Record<HeartbeatBarStatus, number> = {
  * The longest round window that every monitor has heartbeats for all the way back. A monitor with
  * fewer heartbeats than the status page returns has no older ones, so it doesn't shorten the window.
  */
-export function chooseChartWindowSeconds(monitors: Monitor[], now: Date): number {
+export function chooseChartWindowSeconds(
+    monitors: Monitor[],
+    now: Date,
+): number {
     const coveredSeconds = monitors
-        .filter((monitor) => monitor.heartbeats.length >= STATUS_PAGE_HEARTBEAT_LIMIT)
-        .map((monitor) => (now.getTime() - monitor.heartbeats[0].time.getTime()) / 1000)
+        .filter(
+            (monitor) =>
+                monitor.heartbeats.length >= STATUS_PAGE_HEARTBEAT_LIMIT,
+        )
+        .map(
+            (monitor) =>
+                (now.getTime() - monitor.heartbeats[0].time.getTime()) / 1000,
+        )
         .filter((seconds) => !Number.isNaN(seconds));
-    const longestWindow = WINDOW_CHOICES_SECONDS[WINDOW_CHOICES_SECONDS.length - 1];
+    const longestWindow =
+        WINDOW_CHOICES_SECONDS[WINDOW_CHOICES_SECONDS.length - 1];
 
     if (coveredSeconds.length === 0) return longestWindow;
 
     const shortestCoverage = Math.min(...coveredSeconds);
-    const fittingWindows = WINDOW_CHOICES_SECONDS.filter((window) => window <= shortestCoverage);
+    const fittingWindows = WINDOW_CHOICES_SECONDS.filter(
+        (window) => window <= shortestCoverage,
+    );
 
     return fittingWindows.at(-1) ?? WINDOW_CHOICES_SECONDS[0];
 }
@@ -58,8 +78,15 @@ export function chooseChartWindowSeconds(monitors: Monitor[], now: Date): number
 /**
  * The window split into equal slots, newest on the right, each showing the worst check in it.
  */
-export function toHeartbeatBars(heartbeats: Heartbeat[], windowSeconds: number, now: Date): HeartbeatBarView[] {
-    const slotStatuses = Array.from({ length: BAR_COUNT }, (): HeartbeatBarStatus => 'empty');
+export function toHeartbeatBars(
+    heartbeats: Heartbeat[],
+    windowSeconds: number,
+    now: Date,
+): HeartbeatBarView[] {
+    const slotStatuses = Array.from(
+        { length: BAR_COUNT },
+        (): HeartbeatBarStatus => 'empty',
+    );
     const windowStart = now.getTime() - windowSeconds * 1000;
     const slotMilliseconds = (windowSeconds * 1000) / BAR_COUNT;
 
@@ -69,7 +96,10 @@ export function toHeartbeatBars(heartbeats: Heartbeat[], windowSeconds: number, 
         if (Number.isNaN(sinceWindowStart) || sinceWindowStart < 0) continue;
 
         // A heartbeat timed a little after now, from clocks that differ, goes in the last slot
-        const slot = Math.min(BAR_COUNT - 1, Math.floor(sinceWindowStart / slotMilliseconds));
+        const slot = Math.min(
+            BAR_COUNT - 1,
+            Math.floor(sinceWindowStart / slotMilliseconds),
+        );
 
         slotStatuses[slot] = worseStatus(slotStatuses[slot], heartbeat.status);
     }
@@ -81,12 +111,16 @@ export function toHeartbeatBars(heartbeats: Heartbeat[], windowSeconds: number, 
  * "1 h ago" or "30 min ago", for the left end of the axis.
  */
 export function describeWindowStart(windowSeconds: number): string {
-    if (windowSeconds >= SECONDS_PER_HOUR) return `${Math.floor(windowSeconds / SECONDS_PER_HOUR)} h ago`;
+    if (windowSeconds >= SECONDS_PER_HOUR)
+        return `${Math.floor(windowSeconds / SECONDS_PER_HOUR)} h ago`;
 
     return `${Math.floor(windowSeconds / SECONDS_PER_MINUTE)} min ago`;
 }
 
-function worseStatus(current: HeartbeatBarStatus, next: HeartbeatBarStatus): HeartbeatBarStatus {
+function worseStatus(
+    current: HeartbeatBarStatus,
+    next: HeartbeatBarStatus,
+): HeartbeatBarStatus {
     return STATUS_SEVERITY[next] > STATUS_SEVERITY[current] ? next : current;
 }
 

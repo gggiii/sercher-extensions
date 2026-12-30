@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { parseImageResults } from './images.js';
 
 describe('parseImageResults', () => {

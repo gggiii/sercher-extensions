@@ -12,7 +12,14 @@ import type {
     DashboardWidgetExtension,
     DashboardWidgetRequest,
 } from '../vendor-types.js';
-import { type ChannelFeed, type ChannelVideo, parseChannelFeed } from './channel-feed.ts';
+import { HTTP_NOT_FOUND } from '../shared/http-status.ts';
+import { toLanguageTag } from '../shared/language-tag.ts';
+import { formatTimeAgo } from '../shared/time-ago.ts';
+import {
+    type ChannelFeed,
+    type ChannelVideo,
+    parseChannelFeed,
+} from './channel-feed.ts';
 
 interface YoutubeSettings {
     channelIds: string[];
@@ -38,7 +45,6 @@ const CACHE_TTL_MS = 15 * 60 * 1000;
 const CACHE_KEY_PREFIX = 'v1:';
 const DEFAULT_VIDEO_COUNT = 6;
 const MAX_VIDEO_COUNT = 30;
-const HTTP_NOT_FOUND = 404;
 
 const eta = new Eta({ views: `${import.meta.dirname}/views`, cache: true });
 
@@ -50,11 +56,18 @@ export default {
     stream,
 } satisfies DashboardWidgetExtension;
 
-function render(_request: DashboardWidgetRequest, context: ExtensionContext): Promise<string> {
+function render(
+    _request: DashboardWidgetRequest,
+    context: ExtensionContext,
+): Promise<string> {
     const settings = readSettings(context);
 
     if (settings.channelIds.length === 0) {
-        return Promise.resolve(renderMessage('No channels yet. Add a channel ID to "channels", e.g. UCXuqSBlHAE6Xw-yeJA0Tunw.'));
+        return Promise.resolve(
+            renderMessage(
+                'No channels yet. Add a channel ID to "channels", e.g. UCXuqSBlHAE6Xw-yeJA0Tunw.',
+            ),
+        );
     }
 
     return Promise.resolve(eta.render('shell', {}));
@@ -63,16 +76,25 @@ function render(_request: DashboardWidgetRequest, context: ExtensionContext): Pr
 /**
  * The whole panel with the videos of every channel that loaded, or with why none did.
  */
-async function* stream(request: DashboardWidgetRequest, context: ExtensionContext): AsyncGenerator<string> {
+async function* stream(
+    request: DashboardWidgetRequest,
+    context: ExtensionContext,
+): AsyncGenerator<string> {
     const settings = readSettings(context);
 
     if (settings.channelIds.length === 0) return;
 
     const results = await Promise.allSettled(
-        settings.channelIds.map((channelId) => lookUpChannelFeed(channelId, request.signal, context)),
+        settings.channelIds.map((channelId) =>
+            lookUpChannelFeed(channelId, request.signal, context),
+        ),
     );
-    const loadedFeeds = results.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []));
-    const failedChannelIds = settings.channelIds.filter((_channelId, index) => results[index].status === 'rejected');
+    const loadedFeeds = results.flatMap((result) =>
+        result.status === 'fulfilled' ? [result.value] : [],
+    );
+    const failedChannelIds = settings.channelIds.filter(
+        (_channelId, index) => results[index].status === 'rejected',
+    );
 
     if (loadedFeeds.length === 0) {
         yield renderMessage(describeFailure(settings, results));
@@ -110,7 +132,9 @@ function readChannelIds(value: unknown): string[] {
     if (!Array.isArray(value)) return [];
 
     const channelIds = value
-        .filter((channelId): channelId is string => typeof channelId === 'string')
+        .filter(
+            (channelId): channelId is string => typeof channelId === 'string',
+        )
         .map((channelId) => channelId.trim())
         .filter(Boolean);
 
@@ -118,7 +142,8 @@ function readChannelIds(value: unknown): string[] {
 }
 
 function readVideoCount(value: unknown): number {
-    if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) return DEFAULT_VIDEO_COUNT;
+    if (typeof value !== 'number' || !Number.isInteger(value) || value < 1)
+        return DEFAULT_VIDEO_COUNT;
 
     return Math.min(value, MAX_VIDEO_COUNT);
 }
@@ -151,8 +176,10 @@ async function fetchChannelFeed(
     const url = `${FEED_URL}?${new URLSearchParams({ channel_id: channelId })}`;
     const response = await context.fetch(url, { signal });
 
-    if (response.status === HTTP_NOT_FOUND) throw new Error(`YouTube has no channel with the ID ${channelId}`);
-    if (!response.ok) throw new Error(`YouTube responded with ${response.status}`);
+    if (response.status === HTTP_NOT_FOUND)
+        throw new Error(`YouTube has no channel with the ID ${channelId}`);
+    if (!response.ok)
+        throw new Error(`YouTube responded with ${response.status}`);
 
     return parseChannelFeed(await response.text());
 }
@@ -161,7 +188,9 @@ async function fetchChannelFeed(
  * Every channel's videos in one list, newest first. Videos without a date go last.
  */
 function mergeNewestFirst(feeds: ChannelFeed[]): SourcedVideo[] {
-    const videos = feeds.flatMap(({ channelName, videos }) => videos.map((video) => ({ ...video, channelName })));
+    const videos = feeds.flatMap(({ channelName, videos }) =>
+        videos.map((video) => ({ ...video, channelName })),
+    );
 
     // ISO 8601 dates in UTC sort as text, and an empty one sorts below any date.
     return videos.sort((first, second) => {
@@ -171,58 +200,41 @@ function mergeNewestFirst(feeds: ChannelFeed[]): SourcedVideo[] {
     });
 }
 
-function toVideoCard(now: number, locale: SearchLocale): (video: SourcedVideo) => VideoCard {
-    const relativeTimeFormat = new Intl.RelativeTimeFormat(toLanguageTag(locale) || undefined, { numeric: 'auto' });
+function toVideoCard(
+    now: number,
+    locale: SearchLocale,
+): (video: SourcedVideo) => VideoCard {
+    const relativeTimeFormat = new Intl.RelativeTimeFormat(
+        toLanguageTag(locale) || undefined,
+        { numeric: 'auto' },
+    );
 
     return (video) => ({
         title: video.title,
         url: video.url,
         thumbnailUrl: video.thumbnailUrl,
-        detailParts: [video.channelName, formatPublishedAgo(video.publishedAt, now, relativeTimeFormat)].filter(Boolean),
+        detailParts: [
+            video.channelName,
+            formatTimeAgo(video.publishedAt, now, relativeTimeFormat),
+        ].filter(Boolean),
     });
 }
 
-const RELATIVE_TIME_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
-    ['year', 365 * 24 * 60 * 60 * 1000],
-    ['month', 30 * 24 * 60 * 60 * 1000],
-    ['week', 7 * 24 * 60 * 60 * 1000],
-    ['day', 24 * 60 * 60 * 1000],
-    ['hour', 60 * 60 * 1000],
-    ['minute', 60 * 1000],
-];
-
-/**
- * "3 days ago" in the largest unit that fits, as the server doesn't know the visitor's time zone for a date.
- */
-export function formatPublishedAgo(
-    publishedAt: string,
-    now: number,
-    relativeTimeFormat: Intl.RelativeTimeFormat,
+function describeFailure(
+    settings: YoutubeSettings,
+    results: PromiseSettledResult<ChannelFeed>[],
 ): string {
-    if (!publishedAt) return '';
-
-    // A date a little in the future, from a clock that's off, reads as just now.
-    const elapsedMs = Math.max(0, now - new Date(publishedAt).getTime());
-    const unit = RELATIVE_TIME_UNITS.find(([, unitMs]) => elapsedMs >= unitMs);
-
-    if (!unit) return relativeTimeFormat.format(0, 'minute');
-
-    const [unitName, unitMs] = unit;
-
-    return relativeTimeFormat.format(-Math.floor(elapsedMs / unitMs), unitName);
-}
-
-/**
- * "de-AT", or "de" without a region. Empty without either.
- */
-function toLanguageTag({ language, region }: SearchLocale): string {
-    return [language, region].filter(Boolean).join('-');
-}
-
-function describeFailure(settings: YoutubeSettings, results: PromiseSettledResult<ChannelFeed>[]): string {
-    const firstFailure = results.find((result) => result.status === 'rejected')?.reason;
-    const reason = firstFailure instanceof Error ? firstFailure.message : String(firstFailure);
-    const summary = settings.channelIds.length === 1 ? "Couldn't load the channel." : "Couldn't load any of the channels.";
+    const firstFailure = results.find(
+        (result) => result.status === 'rejected',
+    )?.reason;
+    const reason =
+        firstFailure instanceof Error
+            ? firstFailure.message
+            : String(firstFailure);
+    const summary =
+        settings.channelIds.length === 1
+            ? "Couldn't load the channel."
+            : "Couldn't load any of the channels.";
 
     return `${summary} ${reason}.`;
 }

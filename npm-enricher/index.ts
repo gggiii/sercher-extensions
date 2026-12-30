@@ -9,6 +9,7 @@ import type {
     SearchQuery,
     WebResult,
 } from '../vendor-types.js';
+import { HTTP_NOT_FOUND } from '../shared/http-status.ts';
 
 const NPM_REGISTRY_URL = 'https://registry.npmjs.org';
 const NPM_WEEKLY_DOWNLOADS_URL =
@@ -16,7 +17,6 @@ const NPM_WEEKLY_DOWNLOADS_URL =
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 // Bumped when Package changes, so older cached packages aren't rendered.
 const CACHE_KEY_PREFIX = 'v1:';
-const NOT_FOUND_STATUS = 404;
 const PACKAGE_PAGE_SEGMENT = 'package';
 // Scoped or plain, as npm allows them. Old packages may have capitals.
 const PACKAGE_NAME_PATTERN = /^(@[a-z0-9~-][\w.~-]*\/)?[a-z0-9~-][\w.~-]*$/i;
@@ -143,7 +143,7 @@ async function fetchManifest(
         { signal },
     );
 
-    if (response.status === NOT_FOUND_STATUS) return null;
+    if (response.status === HTTP_NOT_FOUND) return null;
     if (!response.ok) throw new Error(`npm responded with ${response.status}`);
 
     return (await response.json()) as PackageManifest;

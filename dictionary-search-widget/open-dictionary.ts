@@ -3,13 +3,13 @@
  */
 
 import type { ExtensionContext, SearchQuery } from '../vendor-types.js';
+import { HTTP_NOT_FOUND } from '../shared/http-status.ts';
 import type { DefinitionEntry, DictionaryTab } from './index.ts';
 
 const OPEN_DICTIONARY_API_URL =
     'https://raw.githubusercontent.com/mhollingshead/open-dictionary/main/api';
 const WIKTIONARY_URL = 'https://en.wiktionary.org/wiki';
 const OPEN_DICTIONARY_MAX_SENSES = 3;
-const NOT_FOUND = 404;
 
 export interface Definition {
     word: string;
@@ -36,7 +36,7 @@ export async function fetchOpenDictionary(
 ): Promise<Definition | null> {
     const response = await context.fetch(openDictionaryUrl(word), { signal });
 
-    if (response.status === NOT_FOUND) return null;
+    if (response.status === HTTP_NOT_FOUND) return null;
 
     if (!response.ok) {
         throw new Error(`Open Dictionary responded with ${response.status}`);

@@ -38,12 +38,16 @@ const FAILED_STREAM_SELECTOR = '[data-widget-stream-state="failed"]';
 const [outputDir, ...requestedNames] = process.argv.slice(2);
 const themeNames = await listThemeNames();
 const extensionNames = [...Object.keys(SHOTS), ...themeNames];
-const unknownNames = requestedNames.filter((name) => !extensionNames.includes(name));
+const unknownNames = requestedNames.filter(
+    (name) => !extensionNames.includes(name),
+);
 
 await mkdir(outputDir, { recursive: true });
 
 if (unknownNames.length > 0) {
-    console.error(`No screenshot is set up for ${unknownNames.join(', ')}. Add it to shots.ts.`);
+    console.error(
+        `No screenshot is set up for ${unknownNames.join(', ')}. Add it to shots.ts.`,
+    );
     process.exit(1);
 }
 
@@ -52,11 +56,19 @@ const browser = await chromium.launch({ channel: 'chromium' });
 
 await applyTheme(DEFAULT_THEME);
 
-const wantedShotNames = wantedNames.filter((name) => !themeNames.includes(name));
-const wantedThemeNames = wantedNames.filter((name) => themeNames.includes(name));
+const wantedShotNames = wantedNames.filter(
+    (name) => !themeNames.includes(name),
+);
+const wantedThemeNames = wantedNames.filter((name) =>
+    themeNames.includes(name),
+);
 
 for (let start = 0; start < wantedShotNames.length; start += SHOTS_AT_ONCE) {
-    await Promise.all(wantedShotNames.slice(start, start + SHOTS_AT_ONCE).map(captureOrReport));
+    await Promise.all(
+        wantedShotNames
+            .slice(start, start + SHOTS_AT_ONCE)
+            .map(captureOrReport),
+    );
 }
 
 // One at a time, as sercher has one theme at a time.
@@ -72,19 +84,29 @@ async function listThemeNames(): Promise<string[]> {
 
 async function captureOrReport(name: string): Promise<void> {
     try {
-        const image = themeNames.includes(name) ? await captureTheme(name) : await captureShot(name);
+        const image = themeNames.includes(name)
+            ? await captureTheme(name)
+            : await captureShot(name);
 
         await writeFile(join(outputDir, `${name}.png`), image);
         console.log(`✓ ${name}`);
     } catch (error) {
-        console.error(`✗ ${name}: ${error instanceof Error ? error.message : String(error)}`);
+        console.error(
+            `✗ ${name}: ${error instanceof Error ? error.message : String(error)}`,
+        );
         process.exitCode = 1;
     }
 }
 
 async function captureShot(name: string): Promise<Buffer> {
     const shot = SHOTS[name];
-    const page = await openShot(browser, name, shot, WIDGET_WINDOW_HEIGHT, 'dark');
+    const page = await openShot(
+        browser,
+        name,
+        shot,
+        WIDGET_WINDOW_HEIGHT,
+        'dark',
+    );
 
     try {
         await assertLoaded(page);
@@ -112,7 +134,13 @@ async function captureTheme(name: string): Promise<Buffer> {
 }
 
 async function captureThemeScheme(colorScheme: ColorScheme): Promise<Buffer> {
-    const page = await openShot(browser, THEME_PAGE, THEME_SHOT, THEME_WINDOW_HEIGHT, colorScheme);
+    const page = await openShot(
+        browser,
+        THEME_PAGE,
+        THEME_SHOT,
+        THEME_WINDOW_HEIGHT,
+        colorScheme,
+    );
 
     try {
         return await page.screenshot();
@@ -152,7 +180,10 @@ async function waitUntilLoaded(page: Page): Promise<void> {
     // Widgets with browser code are in a frame of their own.
     for (const frame of page.frames()) {
         await frame.waitForFunction(
-            (selector) => ![...document.querySelectorAll(selector)].some((element) => element.checkVisibility()),
+            (selector) =>
+                ![...document.querySelectorAll(selector)].some((element) =>
+                    element.checkVisibility(),
+                ),
             LOADING_SELECTOR,
             { timeout: LOADING_TIMEOUT_MS },
         );
@@ -172,15 +203,24 @@ function pageUrl(pageName: string, query: string | undefined): string {
 async function assertLoaded(page: Page): Promise<void> {
     for (const frame of page.frames()) {
         const text = await frame.locator('body').innerText();
-        const failure = text.split('\n').find((line) => FAILURE_PATTERN.test(line));
+        const failure = text
+            .split('\n')
+            .find((line) => FAILURE_PATTERN.test(line));
 
         if (failure) throw new Error(failure);
-        if ((await frame.locator(FAILED_STREAM_SELECTOR).count()) > 0) throw new Error('Its stream failed');
+        if ((await frame.locator(FAILED_STREAM_SELECTOR).count()) > 0)
+            throw new Error('Its stream failed');
     }
 }
 
-async function screenshotWithMargin(page: Page, selector: string): Promise<Buffer> {
-    const box = await page.locator(selector).first().boundingBox({ timeout: 1000 });
+async function screenshotWithMargin(
+    page: Page,
+    selector: string,
+): Promise<Buffer> {
+    const box = await page
+        .locator(selector)
+        .first()
+        .boundingBox({ timeout: 1000 });
 
     if (!box) throw new Error(`Nothing on the page matches ${selector}`);
 
@@ -195,10 +235,17 @@ async function screenshotWithMargin(page: Page, selector: string): Promise<Buffe
 }
 
 async function joinSideBySide(left: Buffer, right: Buffer): Promise<Buffer> {
-    const page = await browser.newPage({ viewport: { width: 2 * THEME_SHOT.windowWidth, height: THEME_WINDOW_HEIGHT } });
+    const page = await browser.newPage({
+        viewport: {
+            width: 2 * THEME_SHOT.windowWidth,
+            height: THEME_WINDOW_HEIGHT,
+        },
+    });
 
     try {
-        await page.setContent(`<body style="margin: 0; display: flex">${toImageTag(left)}${toImageTag(right)}</body>`);
+        await page.setContent(
+            `<body style="margin: 0; display: flex">${toImageTag(left)}${toImageTag(right)}</body>`,
+        );
 
         return await page.screenshot();
     } finally {
@@ -214,11 +261,20 @@ function toImageTag(image: Buffer): string {
  * Writes a config with a page for every shot, in the theme, and waits until sercher serves it.
  */
 async function applyTheme(theme: string): Promise<void> {
-    const shotPages = Object.entries(SHOTS).map(([name, shot]) => [name, shot.page]);
+    const shotPages = Object.entries(SHOTS).map(([name, shot]) => [
+        name,
+        shot.page,
+    ]);
     const config = {
-        extension_repositories: { sercher: 'gggiii/sercher-extensions', samples: 'screenshots/samples' },
+        extension_repositories: {
+            sercher: 'gggiii/sercher-extensions',
+            samples: 'screenshots/samples',
+        },
         settings: { theme },
-        pages: { [THEME_PAGE]: THEME_SHOT.page, ...Object.fromEntries(shotPages) },
+        pages: {
+            [THEME_PAGE]: THEME_SHOT.page,
+            ...Object.fromEntries(shotPages),
+        },
     };
 
     // JSON is YAML too.
@@ -232,14 +288,18 @@ async function waitForTheme(theme: string): Promise<void> {
 
     while (Date.now() < deadline) {
         const html = await readThemePage();
-        const themeLink = /\/extensions\/[^"]*?([^/"]+-theme)\//.exec(html ?? '')?.[1] ?? DEFAULT_THEME;
+        const themeLink =
+            /\/extensions\/[^"]*?([^/"]+-theme)\//.exec(html ?? '')?.[1] ??
+            DEFAULT_THEME;
 
         if (html !== undefined && themeLink === themeFolder) return;
 
         await sleep(CONFIG_POLL_MS);
     }
 
-    throw new Error(`sercher didn't pick up its config with the theme ${theme}`);
+    throw new Error(
+        `sercher didn't pick up its config with the theme ${theme}`,
+    );
 }
 
 // Undefined while sercher is starting, or still on a config without the page.

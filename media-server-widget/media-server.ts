@@ -16,7 +16,8 @@ export interface MediaServerSettings {
     username: string;
 }
 
-export type MediaKind = 'movie' | 'series' | 'season' | 'episode' | 'audio' | 'other';
+export type MediaKind =
+    'movie' | 'series' | 'season' | 'episode' | 'audio' | 'other';
 
 export interface MediaItem {
     kind: MediaKind;

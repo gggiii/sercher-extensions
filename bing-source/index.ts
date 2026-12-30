@@ -14,14 +14,12 @@ import type {
     TimeRange,
     WebResult,
 } from '../vendor-types.js';
+import { BROWSER_USER_AGENT } from '../shared/browser-user-agent.ts';
 
 const BING_ORIGIN = 'https://www.bing.com';
 const WEB_SEARCH_URL = `${BING_ORIGIN}/search`;
 const IMAGE_SEARCH_URL = `${BING_ORIGIN}/images/search`;
 const NEWS_SEARCH_URL = `${BING_ORIGIN}/news/search`;
-
-const USER_AGENT =
-    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 const WEB_PAGE_SIZE = 10;
 const IMAGE_PAGE_SIZE = 35;
@@ -68,7 +66,10 @@ export default {
     search,
 } satisfies SourceExtension;
 
-function search(query: SearchQuery, context: ExtensionContext): Promise<Result[]> {
+function search(
+    query: SearchQuery,
+    context: ExtensionContext,
+): Promise<Result[]> {
     switch (query.type) {
         case 'image':
             return searchImages(query, context);
@@ -181,7 +182,7 @@ async function fetchPage(
 ): Promise<string> {
     const response = await context.fetch(url, {
         headers: {
-            'User-Agent': USER_AGENT,
+            'User-Agent': BROWSER_USER_AGENT,
             Cookie: safeSearchCookie(safeSearch),
         },
         signal,

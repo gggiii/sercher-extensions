@@ -7,8 +7,16 @@
  */
 
 import { Eta } from 'eta';
-import type { ExtensionContext, DashboardWidgetExtension, DashboardWidgetRequest } from '../vendor-types.js';
-import { chooseChartWindowSeconds, describeWindowStart, toHeartbeatBars } from './heartbeat-chart.ts';
+import type {
+    ExtensionContext,
+    DashboardWidgetExtension,
+    DashboardWidgetRequest,
+} from '../vendor-types.js';
+import {
+    chooseChartWindowSeconds,
+    describeWindowStart,
+    toHeartbeatBars,
+} from './heartbeat-chart.ts';
 import {
     fetchStatusPage,
     type Heartbeat,
@@ -95,23 +103,47 @@ export default {
     stream,
 } satisfies DashboardWidgetExtension;
 
-function render(_request: DashboardWidgetRequest, context: ExtensionContext): Promise<string> {
+function render(
+    _request: DashboardWidgetRequest,
+    context: ExtensionContext,
+): Promise<string> {
     const { address, openInNewTab } = readSettings(context);
 
-    if (!address) return Promise.resolve(eta.render('message', { pageUrl: '', openInNewTab, message: NOT_CONFIGURED_MESSAGE }));
+    if (!address)
+        return Promise.resolve(
+            eta.render('message', {
+                pageUrl: '',
+                openInNewTab,
+                message: NOT_CONFIGURED_MESSAGE,
+            }),
+        );
 
-    return Promise.resolve(eta.render('shell', { pageUrl: address.pageUrl, openInNewTab }));
+    return Promise.resolve(
+        eta.render('shell', { pageUrl: address.pageUrl, openInNewTab }),
+    );
 }
 
-async function* stream(request: DashboardWidgetRequest, context: ExtensionContext): AsyncGenerator<string> {
+async function* stream(
+    request: DashboardWidgetRequest,
+    context: ExtensionContext,
+): AsyncGenerator<string> {
     const { address, openInNewTab } = readSettings(context);
 
     if (!address) return;
 
     try {
-        const statusPage = await fetchStatusPage(address, request.signal, context);
+        const statusPage = await fetchStatusPage(
+            address,
+            request.signal,
+            context,
+        );
 
-        yield renderStatusPage(statusPage, address.pageUrl, openInNewTab, new Date());
+        yield renderStatusPage(
+            statusPage,
+            address.pageUrl,
+            openInNewTab,
+            new Date(),
+        );
     } catch (error) {
         const reason = error instanceof Error ? error.message : String(error);
 
@@ -139,10 +171,19 @@ function readAddress(context: ExtensionContext): StatusPageAddress | undefined {
     return parseStatusPageUrl(statusPageUrl);
 }
 
-function renderStatusPage(statusPage: StatusPage, pageUrl: string, openInNewTab: boolean, now: Date): string {
-    const groups = statusPage.groups.filter((group) => group.monitors.length > 0);
+function renderStatusPage(
+    statusPage: StatusPage,
+    pageUrl: string,
+    openInNewTab: boolean,
+    now: Date,
+): string {
+    const groups = statusPage.groups.filter(
+        (group) => group.monitors.length > 0,
+    );
     const monitors = groups.flatMap((group) => group.monitors);
-    const upCount = monitors.filter((monitor) => currentStatusOf(monitor) === 'up').length;
+    const upCount = monitors.filter(
+        (monitor) => currentStatusOf(monitor) === 'up',
+    ).length;
     const chartWindowSeconds = chooseChartWindowSeconds(monitors, now);
 
     return eta.render('monitors', {
@@ -153,18 +194,30 @@ function renderStatusPage(statusPage: StatusPage, pageUrl: string, openInNewTab:
         // One group's name only repeats the title, so names show once there are several
         showsGroupNames: groups.length > 1,
         chartStartLabel: describeWindowStart(chartWindowSeconds),
-        groups: groups.map((group) => toGroupView(group, chartWindowSeconds, now)),
+        groups: groups.map((group) =>
+            toGroupView(group, chartWindowSeconds, now),
+        ),
     });
 }
 
-function toGroupView(group: MonitorGroup, chartWindowSeconds: number, now: Date) {
+function toGroupView(
+    group: MonitorGroup,
+    chartWindowSeconds: number,
+    now: Date,
+) {
     return {
         name: group.name,
-        monitors: group.monitors.map((monitor) => toMonitorView(monitor, chartWindowSeconds, now)),
+        monitors: group.monitors.map((monitor) =>
+            toMonitorView(monitor, chartWindowSeconds, now),
+        ),
     };
 }
 
-function toMonitorView(monitor: Monitor, chartWindowSeconds: number, now: Date) {
+function toMonitorView(
+    monitor: Monitor,
+    chartWindowSeconds: number,
+    now: Date,
+) {
     const status = currentStatusOf(monitor);
     const latestHeartbeat = monitor.heartbeats.at(-1);
 
@@ -177,7 +230,11 @@ function toMonitorView(monitor: Monitor, chartWindowSeconds: number, now: Date) 
         icon: pickMonitorIcon(monitor.type),
         detailParts: describeMonitor(monitor, status, now),
         uptime: toUptimeView(monitor.uptimeLastDay),
-        heartbeatBars: toHeartbeatBars(monitor.heartbeats, chartWindowSeconds, now),
+        heartbeatBars: toHeartbeatBars(
+            monitor.heartbeats,
+            chartWindowSeconds,
+            now,
+        ),
     };
 }
 
@@ -192,17 +249,27 @@ export function pickMonitorIcon(monitorType: string): MonitorIcon {
 /**
  * ["HTTP"] for a monitor that's up, ["Down", "for 14 min"] for one that's down, or just the status.
  */
-function describeMonitor(monitor: Monitor, status: MonitorStatus, now: Date): string[] {
+function describeMonitor(
+    monitor: Monitor,
+    status: MonitorStatus,
+    now: Date,
+): string[] {
     const statusLabel = STATUS_LABELS[status];
 
-    if (status === 'up') return [MONITOR_TYPE_LABELS[monitor.type] ?? (monitor.type || statusLabel)];
+    if (status === 'up')
+        return [
+            MONITOR_TYPE_LABELS[monitor.type] ?? (monitor.type || statusLabel),
+        ];
     if (status !== 'down') return [statusLabel];
 
     const downSince = findDownSince(monitor.heartbeats);
 
     if (!downSince || Number.isNaN(downSince.getTime())) return [statusLabel];
 
-    const secondsDown = Math.max(0, (now.getTime() - downSince.getTime()) / 1000);
+    const secondsDown = Math.max(
+        0,
+        (now.getTime() - downSince.getTime()) / 1000,
+    );
 
     return [statusLabel, `for ${formatDuration(secondsDown)}`];
 }
@@ -224,7 +291,8 @@ function findDownSince(heartbeats: Heartbeat[]): Date | undefined {
 }
 
 function toUptimeView(uptime: number | undefined) {
-    if (uptime === undefined) return { hasValue: false, text: '', level: 'normal' };
+    if (uptime === undefined)
+        return { hasValue: false, text: '', level: 'normal' };
 
     return {
         hasValue: true,
@@ -254,8 +322,10 @@ export function formatUptime(uptime: number | undefined): string {
  * "3 d", "5 h" or "12 min": only the largest unit, so a row's detail stays short.
  */
 export function formatDuration(seconds: number): string {
-    if (seconds >= SECONDS_PER_DAY) return `${Math.floor(seconds / SECONDS_PER_DAY)} d`;
-    if (seconds >= SECONDS_PER_HOUR) return `${Math.floor(seconds / SECONDS_PER_HOUR)} h`;
+    if (seconds >= SECONDS_PER_DAY)
+        return `${Math.floor(seconds / SECONDS_PER_DAY)} d`;
+    if (seconds >= SECONDS_PER_HOUR)
+        return `${Math.floor(seconds / SECONDS_PER_HOUR)} h`;
 
     return `${Math.floor(seconds / SECONDS_PER_MINUTE)} min`;
 }

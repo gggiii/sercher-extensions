@@ -23,16 +23,21 @@ function createContext(
 }
 
 const render = (settings: ExtensionContext['settings'] = {}) =>
-    clock.render({ locale: { language: 'en', region: 'GB' } }, createContext(settings));
+    clock.render(
+        { locale: { language: 'en', region: 'GB' } },
+        createContext(settings),
+    );
 
 describe('clock extension', () => {
-    it('shows the visitor\'s own time without a zone, for the browser to fill in', async () => {
+    it("shows the visitor's own time without a zone, for the browser to fill in", async () => {
         const html = await render();
 
         expect(html).toContain('Local time');
         expect(html).toContain('data-clock-zone=""');
         expect(html).toContain('data-locale="en-GB"');
-        expect(html).toContain('<time class="ui-large" data-clock-time>&nbsp;</time>');
+        expect(html).toContain(
+            '<time class="ui-large" data-clock-time>&nbsp;</time>',
+        );
     });
 
     it('shows a set zone under its city, or the label it is given', async () => {
@@ -47,7 +52,9 @@ describe('clock extension', () => {
     it('passes the time format and seconds on to the browser', async () => {
         const html = await render({ time_format: '24', show_seconds: true });
 
-        expect(html).toContain('data-clock-format="24" data-clock-seconds="true"');
+        expect(html).toContain(
+            'data-clock-format="24" data-clock-seconds="true"',
+        );
     });
 
     it('says so for a zone that does not exist', async () => {

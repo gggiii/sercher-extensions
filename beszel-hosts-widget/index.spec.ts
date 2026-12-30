@@ -4,7 +4,11 @@ import beszelHosts, { formatDuration, pickHostIcon } from './index.js';
 
 const HUB_URL = 'https://beszel.example.com';
 const AUTH_URL = `${HUB_URL}/api/collections/users/auth-with-password`;
-const SETTINGS = { url: `${HUB_URL}/`, email: 'me@example.com', password: 'secret' };
+const SETTINGS = {
+    url: `${HUB_URL}/`,
+    email: 'me@example.com',
+    password: 'secret',
+};
 
 const SYSTEMS = {
     items: [
@@ -14,7 +18,14 @@ const SYSTEMS = {
             host: '10.0.0.2',
             status: 'up',
             updated: '2026-12-15 11:59:00.000Z',
-            info: { cpu: 12.4, mp: 74.6, dp: 91.2, u: 38 * 86400 + 4 * 3600, dt: 52.3, v: '0.12.0' },
+            info: {
+                cpu: 12.4,
+                mp: 74.6,
+                dp: 91.2,
+                u: 38 * 86400 + 4 * 3600,
+                dt: 52.3,
+                v: '0.12.0',
+            },
         },
         {
             id: 'b2',
@@ -40,16 +51,20 @@ function createHub(validToken = 'token-1') {
 
         if (url === AUTH_URL) {
             signIns++;
-            const { password } = JSON.parse(String(init?.body)) as { password: string };
+            const { password } = JSON.parse(String(init?.body)) as {
+                password: string;
+            };
 
-            if (password !== SETTINGS.password) return Promise.resolve(new Response('', { status: 400 }));
+            if (password !== SETTINGS.password)
+                return Promise.resolve(new Response('', { status: 400 }));
 
             return Promise.resolve(Response.json({ token: validToken }));
         }
 
         const authorization = new Headers(init?.headers).get('Authorization');
 
-        if (authorization !== validToken) return Promise.resolve(new Response('', { status: 401 }));
+        if (authorization !== validToken)
+            return Promise.resolve(new Response('', { status: 401 }));
 
         return Promise.resolve(Response.json(SYSTEMS));
     };
@@ -65,7 +80,8 @@ function createContext(
     return {
         fetch,
         cache: {
-            get: <T>(key: string) => Promise.resolve(cached.get(key) as T | undefined),
+            get: <T>(key: string) =>
+                Promise.resolve(cached.get(key) as T | undefined),
             set: (key, value) => Promise.resolve(void cached.set(key, value)),
             delete: (key) => Promise.resolve(void cached.delete(key)),
         },
@@ -76,7 +92,8 @@ function createContext(
 async function streamToHtml(context: ExtensionContext): Promise<string> {
     let html = '';
 
-    for await (const piece of beszelHosts.stream({ locale: {} }, context)) html += piece;
+    for await (const piece of beszelHosts.stream({ locale: {} }, context))
+        html += piece;
 
     return html;
 }
@@ -92,7 +109,10 @@ describe('beszel hosts widget', () => {
     });
 
     it('asks for the account while any of it is missing', async () => {
-        const html = await beszelHosts.render({ locale: {} }, createContext({ url: HUB_URL }));
+        const html = await beszelHosts.render(
+            { locale: {} },
+            createContext({ url: HUB_URL }),
+        );
 
         expect(html).toContain('No server yet.');
         expect(await streamToHtml(createContext({ url: HUB_URL }))).toBe('');
@@ -112,16 +132,28 @@ describe('beszel hosts widget', () => {
     });
 
     it('opens the hub in a new tab when set to', async () => {
-        const html = await streamToHtml(createContext({ ...SETTINGS, open_in_new_tab: true }));
+        const html = await streamToHtml(
+            createContext({ ...SETTINGS, open_in_new_tab: true }),
+        );
 
-        expect(html).toContain('<a href="https://beszel.example.com" target="_blank" rel="noopener noreferrer">Hosts</a>');
+        expect(html).toContain(
+            '<a href="https://beszel.example.com" target="_blank" rel="noopener noreferrer">Hosts</a>',
+        );
     });
 
     it('says why it could not load, still linking the title', async () => {
-        const html = await streamToHtml(createContext(SETTINGS, () => Promise.resolve(new Response('', { status: 503 }))));
+        const html = await streamToHtml(
+            createContext(SETTINGS, () =>
+                Promise.resolve(new Response('', { status: 503 })),
+            ),
+        );
 
-        expect(html).toContain('<a href="https://beszel.example.com">Hosts</a>');
-        expect(html).toContain('Couldn&#39;t load the hosts. Beszel responded with 503.');
+        expect(html).toContain(
+            '<a href="https://beszel.example.com">Hosts</a>',
+        );
+        expect(html).toContain(
+            'Couldn&#39;t load the hosts. Beszel responded with 503.',
+        );
     });
 
     it('shows a host that is up with its uptime, temperature and usages', async () => {
@@ -156,23 +188,33 @@ describe('beszel hosts widget', () => {
         await streamToHtml(createContext(SETTINGS, hub.fetch, cached));
 
         expect(hub.signIns()).toBe(1);
-        expect(hub.requestedUrls[1]).toContain(`${HUB_URL}/api/collections/systems/records?`);
+        expect(hub.requestedUrls[1]).toContain(
+            `${HUB_URL}/api/collections/systems/records?`,
+        );
     });
 
     it('signs in again when the cached token is turned down', async () => {
         const hub = createHub('token-2');
-        const cached = new Map<string, unknown>([[`v1:token:${HUB_URL} ${SETTINGS.email}`, 'token-1']]);
+        const cached = new Map<string, unknown>([
+            [`v1:token:${HUB_URL} ${SETTINGS.email}`, 'token-1'],
+        ]);
 
-        const html = await streamToHtml(createContext(SETTINGS, hub.fetch, cached));
+        const html = await streamToHtml(
+            createContext(SETTINGS, hub.fetch, cached),
+        );
 
         expect(hub.signIns()).toBe(1);
         expect(html).toContain('1 of 2 up');
     });
 
     it('says why the hosts could not load', async () => {
-        const html = await streamToHtml(createContext({ ...SETTINGS, password: 'wrong' }));
+        const html = await streamToHtml(
+            createContext({ ...SETTINGS, password: 'wrong' }),
+        );
 
-        expect(html).toContain('Beszel didn&#39;t accept the email and password.');
+        expect(html).toContain(
+            'Beszel didn&#39;t accept the email and password.',
+        );
     });
 });
 

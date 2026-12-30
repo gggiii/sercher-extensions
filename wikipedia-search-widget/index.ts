@@ -13,7 +13,7 @@ import { type Summary, fetchSummary } from './summary.ts';
 
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 // Bumped when Article changes, so older cached articles aren't rendered.
-const CACHE_KEY_PREFIX = 'v5:';
+const CACHE_KEY_PREFIX = 'v1:';
 // Wikipedia's longest allowed title, so longer queries can't name an article.
 const MAX_TITLE_LENGTH = 255;
 
@@ -47,7 +47,7 @@ async function render(
 }
 
 /**
- * The article the title names, cached, misses included.
+ * The article the title names, cached, misses included. Without its facts when only those fail to load.
  */
 async function lookUpArticle(
     title: string,
@@ -61,26 +61,33 @@ async function lookUpArticle(
 
     if (cached !== undefined) return cached;
 
-    const article = await fetchArticle(title, signal, context);
-
-    await context.cache.set(CACHE_KEY_PREFIX + title, article, CACHE_TTL_MS);
-
-    return article;
-}
-
-async function fetchArticle(
-    title: string,
-    signal: AbortSignal | undefined,
-    context: ExtensionContext,
-): Promise<Article | null> {
     const summary = await fetchSummary(title, signal, context);
 
-    if (!summary) return null;
+    if (!summary) {
+        await cacheArticle(title, null, context);
+        return null;
+    }
 
-    // The infobox is looked up by the resolved title, so it has to wait for the summary.
-    const facts = await fetchFacts(summary.title, signal, context);
+    try {
+        // The infobox is looked up by the resolved title, so it has to wait for the summary.
+        const facts = await fetchFacts(summary.title, signal, context);
+        const article = { ...summary, facts };
 
-    return { ...summary, facts };
+        await cacheArticle(title, article, context);
+
+        return article;
+    } catch {
+        // Not cached, so the next search tries to load the facts again.
+        return { ...summary, facts: [] };
+    }
+}
+
+function cacheArticle(
+    title: string,
+    article: Article | null,
+    context: ExtensionContext,
+): Promise<void> {
+    return context.cache.set(CACHE_KEY_PREFIX + title, article, CACHE_TTL_MS);
 }
 
 export function renderArticle(article: Article): string {

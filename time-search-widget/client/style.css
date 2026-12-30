@@ -1,0 +1,138 @@
+/* Linked in the widget's frame, but kept under .time like any extension stylesheet */
+
+/* Flex wrapping puts the map beside the clock at half the width once there's room, and under it otherwise */
+.time .time-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+/* A container, so the clock shrinks with its column to fit beside the map */
+.time .time-info {
+  flex: 1 1 10rem;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A label for the clock, so it stays well below it in size */
+.time .time-place {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.time .time-now {
+  display: block;
+  font-size: clamp(2.25rem, 16cqi, 3rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+/* Seconds with their separator, and AM/PM, are set smaller than the hours and minutes */
+.time .time-now-minor {
+  margin-left: 0.1em;
+  color: var(--color-muted-foreground);
+  font-size: 0.4em;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* Spaced apart rather than joined by a separator */
+.time .time-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+/* The aspect ratio is the map's, so its space is kept before it's laid out */
+.time .time-map {
+  flex: 1 1 10rem;
+  position: relative;
+  aspect-ratio: 1000 / 437.4;
+  touch-action: pan-y;
+  color: var(--color-muted-foreground);
+}
+
+.time .time-map svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.time [data-time-land] {
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+/* client/index.ts marks the zones on the clock's offset, and the ones under the pointer */
+.time [data-zone] {
+  fill: transparent;
+  transition: fill 0.15s;
+}
+
+.time [data-zone].is-hovered {
+  fill: color-mix(in srgb, var(--color-foreground) 12%, transparent);
+}
+
+.time [data-zone].is-selected {
+  fill: color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+
+.time [data-zone].is-selected.is-hovered {
+  fill: color-mix(in srgb, var(--color-primary) 50%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .time [data-zone] {
+    transition: none;
+  }
+}
+
+/* The time in the zone under the pointer. client/index.ts places it */
+.time .time-tooltip {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-card);
+  box-shadow: var(--shadow-md);
+  color: var(--color-muted-foreground);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.time .time-tooltip[hidden] {
+  display: none;
+}
+
+.time .time-tooltip strong {
+  color: var(--color-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.time .time-sources {
+  margin-top: var(--space-6);
+}
+
+.time .time-sources small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}

@@ -3,6 +3,7 @@
  */
 
 import type { ExtensionContext } from '../vendor-types.js';
+import { HTTP_FORBIDDEN, HTTP_UNAUTHORIZED } from '../shared/http-status.ts';
 import type {
     DnsServerSettings,
     DnsService,
@@ -37,7 +38,10 @@ export interface AdGuardHomeStatus {
 
 const ADGUARD_HOME_STATS_PATH = '/control/stats';
 const ADGUARD_HOME_STATUS_PATH = '/control/status';
-const ADGUARD_HOME_HISTORY_UNITS: Record<AdGuardHomeStats['time_units'], HistoryUnit> = {
+const ADGUARD_HOME_HISTORY_UNITS: Record<
+    AdGuardHomeStats['time_units'],
+    HistoryUnit
+> = {
     hours: 'hour',
     days: 'day',
 };
@@ -46,8 +50,6 @@ const HISTORY_UNIT_MS: Record<HistoryUnit, number> = {
     hour: HOUR_MS,
     day: 24 * HOUR_MS,
 };
-const HTTP_UNAUTHORIZED = 401;
-const HTTP_FORBIDDEN = 403;
 
 async function fetchAdGuardHomeStats(
     server: DnsServerSettings,
@@ -55,8 +57,18 @@ async function fetchAdGuardHomeStats(
     context: ExtensionContext,
 ): Promise<DnsStats> {
     const [stats, status] = await Promise.all([
-        fetchAdGuardHomeJson<AdGuardHomeStats>(ADGUARD_HOME_STATS_PATH, server, signal, context),
-        fetchAdGuardHomeJson<AdGuardHomeStatus>(ADGUARD_HOME_STATUS_PATH, server, signal, context),
+        fetchAdGuardHomeJson<AdGuardHomeStats>(
+            ADGUARD_HOME_STATS_PATH,
+            server,
+            signal,
+            context,
+        ),
+        fetchAdGuardHomeJson<AdGuardHomeStatus>(
+            ADGUARD_HOME_STATUS_PATH,
+            server,
+            signal,
+            context,
+        ),
     ]);
 
     return toDnsStats(stats, status, Date.now());
@@ -73,12 +85,17 @@ async function fetchAdGuardHomeJson<T>(
         signal,
     });
 
-    if (response.status === HTTP_UNAUTHORIZED || response.status === HTTP_FORBIDDEN) {
+    if (
+        response.status === HTTP_UNAUTHORIZED ||
+        response.status === HTTP_FORBIDDEN
+    ) {
         throw new Error('AdGuard Home refused the username or password');
     }
 
     if (!response.ok) {
-        throw new Error(`AdGuard Home responded with ${response.status} for ${path}`);
+        throw new Error(
+            `AdGuard Home responded with ${response.status} for ${path}`,
+        );
     }
 
     return (await response.json()) as T;
@@ -87,13 +104,20 @@ async function fetchAdGuardHomeJson<T>(
 /**
  * Basic auth, which AdGuard Home's API takes in place of its login cookie. None without a username.
  */
-function authorizationHeaders({ username, password }: DnsServerSettings): Record<string, string> {
+function authorizationHeaders({
+    username,
+    password,
+}: DnsServerSettings): Record<string, string> {
     if (!username) return {};
 
     return { Authorization: `Basic ${toBase64(`${username}:${password}`)}` };
 }
 
-export function toDnsStats(stats: AdGuardHomeStats, status: AdGuardHomeStatus, now: number): DnsStats {
+export function toDnsStats(
+    stats: AdGuardHomeStats,
+    status: AdGuardHomeStatus,
+    now: number,
+): DnsStats {
     const historyUnit = ADGUARD_HOME_HISTORY_UNITS[stats.time_units];
 
     return {
@@ -110,15 +134,22 @@ export function toDnsStats(stats: AdGuardHomeStats, status: AdGuardHomeStatus, n
 /**
  * AdGuard Home's counts with when each unit started, counted back from the current one.
  */
-function toHistory(stats: AdGuardHomeStats, historyUnit: HistoryUnit, now: number): HistoryEntry[] {
+function toHistory(
+    stats: AdGuardHomeStats,
+    historyUnit: HistoryUnit,
+    now: number,
+): HistoryEntry[] {
     const unitMs = HISTORY_UNIT_MS[historyUnit];
     // Hours start on the hour. Days aren't floored, as AdGuard Home's midnight is its own zone's,
     // and a day back from now names the right date in any zone.
-    const currentUnitStart = historyUnit === 'hour' ? now - (now % unitMs) : now;
+    const currentUnitStart =
+        historyUnit === 'hour' ? now - (now % unitMs) : now;
     const lastIndex = stats.dns_queries.length - 1;
 
     return stats.dns_queries.map((totalQueries, index) => ({
-        startsAt: new Date(currentUnitStart - (lastIndex - index) * unitMs).toISOString(),
+        startsAt: new Date(
+            currentUnitStart - (lastIndex - index) * unitMs,
+        ).toISOString(),
         totalQueries,
         blockedQueries: stats.blocked_filtering[index] ?? 0,
     }));

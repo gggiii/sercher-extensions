@@ -39,9 +39,29 @@ const LOOSE_PLACE_PATTERNS = [
     /^(.+?) time$/,
 ];
 
-// Common phrases around "time" that are never about a place.
-const OFF_TOPIC_PATTERN =
-    /^(?:time (?:machine|travel\w*|complexity|magazine|series|lapse|card|sheet|management|out|loop|stamp|keeper|line|table|tracking|tracker|frame|limit|span|value|signature|converter|calculator|difference)\b|(?:screen|real|part|full|half|prime|over|bed|dinner|lunch|tea|play|run|lead|travel|cook|cooking|reaction|response|load|loading|down|up|wait|waiting|delivery|shipping|show|game|nap|story|quality|spare|free|first|last|next|one|any|every|no|good|hard|long|big|max|total|average|exposure|boiling|summer|winter|daylight saving|daylight savings|standard|military|sidereal|unix|epoch) time$)/;
+// Common phrases that are never about a place, like "time machine". The \w* also covers "traveler" and "travelling".
+const OFF_TOPIC_WORDS_AFTER_TIME = (
+    'calculator card complexity converter difference frame keeper lapse limit line loop ' +
+    'machine magazine management out series sheet signature span stamp table tracker ' +
+    'tracking travel\\w* value'
+).split(' ');
+
+// The same for "screen time".
+const OFF_TOPIC_WORDS_BEFORE_TIME = [
+    ...(
+        'any average bed big boiling cook cooking delivery dinner down epoch every exposure first ' +
+        'free full game good half hard last lead load loading long lunch max military nap next ' +
+        'no one over part play prime quality reaction real response run screen shipping show ' +
+        'sidereal spare standard story summer tea total travel unix up wait waiting winter'
+    ).split(' '),
+    'daylight saving',
+    'daylight savings',
+];
+
+const OFF_TOPIC_PATTERNS = [
+    new RegExp(`^time (?:${OFF_TOPIC_WORDS_AFTER_TIME.join('|')})\\b`),
+    new RegExp(`^(?:${OFF_TOPIC_WORDS_BEFORE_TIME.join('|')}) time$`),
+];
 
 const MAX_PLACE_WORDS = 5;
 
@@ -51,7 +71,8 @@ const MAX_PLACE_WORDS = 5;
 export function parseTimeQuery(text: string): TimeQuery | null {
     const normalized = normalize(text);
 
-    if (isStandaloneZone(normalized)) return { place: normalized, loose: false };
+    if (isStandaloneZone(normalized))
+        return { place: normalized, loose: false };
 
     if (OWN_TIME_PATTERNS.some((pattern) => pattern.test(normalized))) {
         return { place: '', loose: false };
@@ -64,7 +85,9 @@ export function parseTimeQuery(text: string): TimeQuery | null {
 
     if (explicitPlace !== null) return toPlaceQuery(explicitPlace, false);
 
-    if (OFF_TOPIC_PATTERN.test(normalized)) return null;
+    if (OFF_TOPIC_PATTERNS.some((pattern) => pattern.test(normalized))) {
+        return null;
+    }
 
     const loosePlace = findPlaceByPatterns(LOOSE_PLACE_PATTERNS, normalized);
 

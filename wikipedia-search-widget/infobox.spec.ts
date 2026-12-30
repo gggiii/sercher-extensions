@@ -177,7 +177,10 @@ describe('readFacts', () => {
                     'Awards',
                     '<div class="mw-collapsible mw-collapsed"><i>See list</i><ul><li>Nobel Prize</li></ul></div>',
                 ),
-                row('Signature', '<span typeof="mw:File"><img src="sig.png"></span>'),
+                row(
+                    'Signature',
+                    '<span typeof="mw:File"><img src="sig.png"></span>',
+                ),
                 row('Born', '1879'),
                 row('Born', 'Ulm'),
             ),
@@ -201,9 +204,9 @@ describe('fetchFacts', () => {
             Response.json({ parse: { text: infobox(row('Children', '3')) } }),
         );
 
-        expect(await fetchFacts('Albert Einstein', undefined, context)).toEqual([
-            { label: 'Children', html: '3' },
-        ]);
+        expect(await fetchFacts('Albert Einstein', undefined, context)).toEqual(
+            [{ label: 'Children', html: '3' }],
+        );
         expect(fetch).toHaveBeenCalledWith(
             introUrl('Albert Einstein'),
             expect.anything(),
@@ -212,7 +215,9 @@ describe('fetchFacts', () => {
 
     it('throws when the API answers with an error', async () => {
         const { context } = contextFor(
-            Response.json({ error: { info: "The page you specified doesn't exist." } }),
+            Response.json({
+                error: { info: "The page you specified doesn't exist." },
+            }),
         );
 
         await expect(fetchFacts('Nope', undefined, context)).rejects.toThrow(

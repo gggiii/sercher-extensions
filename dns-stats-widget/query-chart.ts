@@ -47,9 +47,18 @@ export function toQueryChart(history: HistoryEntry[]): QueryChart | undefined {
     const barCount = Math.floor(history.length / unitsPerBar);
     const unitsShown = barCount * unitsPerBar;
     // The oldest units are the ones dropped, so the newest bar always ends now.
-    const buckets = chunk(history.slice(history.length - unitsShown), unitsPerBar).map(sumBucket);
-    const tallestTotal = Math.max(1, ...buckets.map((bucket) => bucket.totalQueries));
-    const labelStep = Math.max(1, Math.round(barCount / QUERY_CHART_LABEL_COUNT));
+    const buckets = chunk(
+        history.slice(history.length - unitsShown),
+        unitsPerBar,
+    ).map(sumBucket);
+    const tallestTotal = Math.max(
+        1,
+        ...buckets.map((bucket) => bucket.totalQueries),
+    );
+    const labelStep = Math.max(
+        1,
+        Math.round(barCount / QUERY_CHART_LABEL_COUNT),
+    );
 
     return {
         bars: buckets.map((bucket, index) => ({
@@ -64,7 +73,11 @@ export function toQueryChart(history: HistoryEntry[]): QueryChart | undefined {
  * Every labelStep-th bar, counted back from the newest and starting half a step in,
  * so the outermost labels don't hang past the chart's edges.
  */
-function isLabeledBar(index: number, barCount: number, labelStep: number): boolean {
+function isLabeledBar(
+    index: number,
+    barCount: number,
+    labelStep: number,
+): boolean {
     const barsBeforeNewest = barCount - 1 - index;
 
     return barsBeforeNewest % labelStep === Math.floor(labelStep / 2);
@@ -79,8 +92,14 @@ function chunk<T>(items: T[], size: number): T[][] {
 function sumBucket(entries: HistoryEntry[]): HistoryEntry {
     return {
         startsAt: entries[0].startsAt,
-        totalQueries: entries.reduce((sum, entry) => sum + entry.totalQueries, 0),
-        blockedQueries: entries.reduce((sum, entry) => sum + entry.blockedQueries, 0),
+        totalQueries: entries.reduce(
+            (sum, entry) => sum + entry.totalQueries,
+            0,
+        ),
+        blockedQueries: entries.reduce(
+            (sum, entry) => sum + entry.blockedQueries,
+            0,
+        ),
     };
 }
 
@@ -90,18 +109,30 @@ function sumBucket(entries: HistoryEntry[]): HistoryEntry {
 function layOutBar(bucket: HistoryEntry, tallestTotal: number) {
     const wholeHeight = segmentHeight(bucket.totalQueries, tallestTotal);
     // The minimum height can make the blocked part outgrow a tiny bar, so it's capped at the bar.
-    const blockedHeight = Math.min(segmentHeight(bucket.blockedQueries, tallestTotal), wholeHeight);
+    const blockedHeight = Math.min(
+        segmentHeight(bucket.blockedQueries, tallestTotal),
+        wholeHeight,
+    );
 
     return {
-        whole: { y: round(QUERY_CHART_HEIGHT - wholeHeight), height: round(wholeHeight) },
-        blocked: { y: round(QUERY_CHART_HEIGHT - blockedHeight), height: round(blockedHeight) },
+        whole: {
+            y: round(QUERY_CHART_HEIGHT - wholeHeight),
+            height: round(wholeHeight),
+        },
+        blocked: {
+            y: round(QUERY_CHART_HEIGHT - blockedHeight),
+            height: round(blockedHeight),
+        },
     };
 }
 
 function segmentHeight(queries: number, tallestTotal: number): number {
     if (queries <= 0) return 0;
 
-    return Math.max(QUERY_CHART_MIN_SEGMENT_HEIGHT, (queries / tallestTotal) * QUERY_CHART_HEIGHT);
+    return Math.max(
+        QUERY_CHART_MIN_SEGMENT_HEIGHT,
+        (queries / tallestTotal) * QUERY_CHART_HEIGHT,
+    );
 }
 
 // Keeps the markup short, as hundredths of a pixel don't show.

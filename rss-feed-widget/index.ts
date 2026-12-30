@@ -12,6 +12,8 @@ import type {
     DashboardWidgetExtension,
     DashboardWidgetRequest,
 } from '../vendor-types.js';
+import { toLanguageTag } from '../shared/language-tag.ts';
+import { formatTimeAgo } from '../shared/time-ago.ts';
 import { type Feed, type FeedItem, parseFeed } from './feed-parser.ts';
 
 const CACHE_TTL_MS = 15 * 60 * 1000;
@@ -70,7 +72,11 @@ function render(
     const settings = readSettings(context);
 
     if (settings.feedUrls.length === 0) {
-        return Promise.resolve(renderMessage('No feeds yet. Add one to "feeds", e.g. https://hnrss.org/frontpage.'));
+        return Promise.resolve(
+            renderMessage(
+                'No feeds yet. Add one to "feeds", e.g. https://hnrss.org/frontpage.',
+            ),
+        );
     }
 
     return Promise.resolve(eta.render('shell', {}));
@@ -88,7 +94,9 @@ async function* stream(
     if (settings.feedUrls.length === 0) return;
 
     const results = await Promise.allSettled(
-        settings.feedUrls.map((url) => lookUpFeed(url, request.signal, context)),
+        settings.feedUrls.map((url) =>
+            lookUpFeed(url, request.signal, context),
+        ),
     );
     const loadedFeeds: LoadedFeed[] = [];
     const failedUrls: string[] = [];
@@ -141,7 +149,8 @@ function readFeedUrls(value: unknown): string[] {
 }
 
 function readItemCount(value: unknown): number {
-    const isPositiveInteger = typeof value === 'number' && Number.isInteger(value) && value > 0;
+    const isPositiveInteger =
+        typeof value === 'number' && Number.isInteger(value) && value > 0;
 
     return isPositiveInteger ? value : DEFAULT_ITEM_COUNT;
 }
@@ -189,9 +198,12 @@ function renderFeeds(
     settings: FeedSettings,
     locale: SearchLocale,
 ): string {
-    const relativeTimeFormat = new Intl.RelativeTimeFormat(toLanguageTag(locale) || undefined, {
-        numeric: 'auto',
-    });
+    const relativeTimeFormat = new Intl.RelativeTimeFormat(
+        toLanguageTag(locale) || undefined,
+        {
+            numeric: 'auto',
+        },
+    );
     const toShownItems = (items: SourcedItem[]): ShownItem[] =>
         showNewest(items, settings.itemCount, relativeTimeFormat);
 
@@ -214,7 +226,7 @@ function showNewest(
 
     return items.slice(0, itemCount).map((item) => ({
         ...item,
-        publishedAgo: formatPublishedAgo(item.publishedAt, now, relativeTimeFormat),
+        publishedAgo: formatTimeAgo(item.publishedAt, now, relativeTimeFormat),
     }));
 }
 
@@ -230,7 +242,11 @@ function createTabs(
         .map((loadedFeed) => {
             const items = toShownItems(mergeNewestFirst([loadedFeed]));
 
-            return { feedId: loadedFeed.id, feedName: items[0].feedName, items };
+            return {
+                feedId: loadedFeed.id,
+                feedName: items[0].feedName,
+                items,
+            };
         });
 }
 
@@ -239,7 +255,11 @@ function createTabs(
  */
 function mergeNewestFirst(loadedFeeds: LoadedFeed[]): SourcedItem[] {
     const items = loadedFeeds.flatMap(({ id, url, feed }) =>
-        feed.items.map((item) => ({ ...item, feedId: id, feedName: feed.title || hostOf(url) })),
+        feed.items.map((item) => ({
+            ...item,
+            feedId: id,
+            feedName: feed.title || hostOf(url),
+        })),
     );
 
     // ISO 8601 dates in UTC sort as text, and an empty one sorts below any date.
@@ -261,48 +281,13 @@ function hostOf(url: string): string {
 function describeFailure(settings: FeedSettings, error: unknown): string {
     const reason = error instanceof Error ? error.message : String(error);
     const summary =
-        settings.feedUrls.length === 1 ? "Couldn't load the feed." : "Couldn't load any of the feeds.";
+        settings.feedUrls.length === 1
+            ? "Couldn't load the feed."
+            : "Couldn't load any of the feeds.";
 
     return `${summary} ${reason}.`;
 }
 
 function renderMessage(message: string): string {
     return eta.render('message', { message });
-}
-
-const RELATIVE_TIME_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
-    ['year', 365 * 24 * 60 * 60 * 1000],
-    ['month', 30 * 24 * 60 * 60 * 1000],
-    ['week', 7 * 24 * 60 * 60 * 1000],
-    ['day', 24 * 60 * 60 * 1000],
-    ['hour', 60 * 60 * 1000],
-    ['minute', 60 * 1000],
-];
-
-/**
- * "3 hours ago" in the largest unit that fits, as the server doesn't know the visitor's time zone for a date.
- */
-export function formatPublishedAgo(
-    publishedAt: string,
-    now: number,
-    relativeTimeFormat: Intl.RelativeTimeFormat,
-): string {
-    if (!publishedAt) return '';
-
-    // A date a little in the future, from a clock that's off, reads as just now.
-    const elapsedMs = Math.max(0, now - new Date(publishedAt).getTime());
-    const unit = RELATIVE_TIME_UNITS.find(([, unitMs]) => elapsedMs >= unitMs);
-
-    if (!unit) return relativeTimeFormat.format(0, 'minute');
-
-    const [unitName, unitMs] = unit;
-
-    return relativeTimeFormat.format(-Math.floor(elapsedMs / unitMs), unitName);
-}
-
-/**
- * "de-AT", or "de" without a region. Empty without either.
- */
-function toLanguageTag({ language, region }: SearchLocale): string {
-    return [language, region].filter(Boolean).join('-');
 }

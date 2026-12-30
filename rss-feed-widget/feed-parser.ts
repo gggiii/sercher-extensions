@@ -66,7 +66,10 @@ function readItem(
     isAtom: boolean,
     feedUrl: string,
 ): FeedItem {
-    const url = toHttpUrl(isAtom ? readAtomLink(item) : childText(item, 'link'), feedUrl);
+    const url = toHttpUrl(
+        isAtom ? readAtomLink(item) : childText(item, 'link'),
+        feedUrl,
+    );
     const summaryHtml = readSummaryHtml(item, isAtom);
 
     return {
@@ -101,7 +104,9 @@ function readPublishedAt(item: FeedElement, isAtom: boolean): string {
     const candidates = isAtom
         ? ['published', 'updated']
         : ['pubDate', 'dc\\:date'];
-    const dateText = candidates.map((name) => childText(item, name)).find(Boolean);
+    const dateText = candidates
+        .map((name) => childText(item, name))
+        .find(Boolean);
 
     return dateText ? toIsoDate(dateText) : '';
 }
@@ -181,7 +186,9 @@ function toHttpUrl(address: string, baseUrl: string): string {
     try {
         const url = new URL(address, baseUrl);
 
-        return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : '';
+        return url.protocol === 'http:' || url.protocol === 'https:'
+            ? url.href
+            : '';
     } catch {
         return '';
     }

@@ -23,7 +23,10 @@ export default {
     search,
 } satisfies SourceExtension;
 
-function search(query: SearchQuery, context: ExtensionContext): Promise<Result[]> {
+function search(
+    query: SearchQuery,
+    context: ExtensionContext,
+): Promise<Result[]> {
     switch (query.type) {
         case 'image':
             return searchImages(query, context);

@@ -3,11 +3,11 @@
  */
 
 import type { ExtensionContext } from '../vendor-types.js';
+import { HTTP_TOO_MANY_REQUESTS } from '../shared/http-status.ts';
 
 const WIKIPEDIA_API_URL = 'https://en.wikipedia.org/w/api.php';
 // Wikimedia throttles requests without a descriptive User-Agent.
 const WIKIPEDIA_USER_AGENT = 'sercher/1.0 (self-hosted metasearch engine)';
-const RATE_LIMITED = 429;
 
 /**
  * The API URL for the action, answering in the current JSON format.
@@ -38,7 +38,7 @@ export async function fetchApi<Body>(
         headers: { 'User-Agent': WIKIPEDIA_USER_AGENT },
     });
 
-    if (response.status === RATE_LIMITED) {
+    if (response.status === HTTP_TOO_MANY_REQUESTS) {
         throw new Error('Wikipedia rate limit reached');
     }
 

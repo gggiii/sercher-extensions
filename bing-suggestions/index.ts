@@ -7,9 +7,7 @@ import type {
     SuggestionExtension,
     SuggestionQuery,
 } from '../vendor-types.js';
-
-const USER_AGENT =
-    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+import { BROWSER_USER_AGENT } from '../shared/browser-user-agent.ts';
 
 // The osjson.aspx endpoint other projects use now answers with an empty 204.
 const BING_SUGGEST_URL = 'https://api.bing.com/qsonhs.aspx';
@@ -31,7 +29,7 @@ async function suggest(
     context: ExtensionContext,
 ): Promise<string[]> {
     const response = await context.fetch(buildSuggestUrl(query), {
-        headers: { 'User-Agent': USER_AGENT },
+        headers: { 'User-Agent': BROWSER_USER_AGENT },
         signal: query.signal,
     });
 

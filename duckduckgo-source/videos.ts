@@ -38,7 +38,10 @@ interface DuckDuckGoVideo {
     images?: { small?: string; medium?: string; large?: string };
 }
 
-export async function searchVideos(query: SearchQuery, context: ExtensionContext): Promise<VideoResult[]> {
+export async function searchVideos(
+    query: SearchQuery,
+    context: ExtensionContext,
+): Promise<VideoResult[]> {
     const videos = await fetchJsonResults<DuckDuckGoVideo>(
         VIDEO_ENDPOINT,
         query,
@@ -49,7 +52,9 @@ export async function searchVideos(query: SearchQuery, context: ExtensionContext
     return parseVideoResults(videos);
 }
 
-function timeRangeParams(timeRange: TimeRange | undefined): Record<string, string> {
+function timeRangeParams(
+    timeRange: TimeRange | undefined,
+): Record<string, string> {
     const timeRangeFilter = timeRange && TIME_RANGE_FILTERS[timeRange];
 
     return timeRangeFilter ? { f: timeRangeFilter } : {};

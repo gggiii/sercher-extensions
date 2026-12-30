@@ -53,7 +53,10 @@ const CONDITIONS: Record<number, WeatherCondition> = {
 };
 
 // A code Open-Meteo adds later still shows, just without a precise name.
-const UNKNOWN_CONDITION: WeatherCondition = { description: 'Unknown', icon: 'cloudy' };
+const UNKNOWN_CONDITION: WeatherCondition = {
+    description: 'Unknown',
+    icon: 'cloudy',
+};
 
 // The sun becomes the moon at night. Clouds, rain and snow look the same either way.
 const NIGHT_ICONS: Partial<Record<WeatherIcon, WeatherIcon>> = {

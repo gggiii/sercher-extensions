@@ -76,7 +76,7 @@ const HOURLY_VARIABLES = [
     'precipitation_probability',
 ];
 // Keeps forecasts apart from places in the extension's cache. Bumped when Forecast changes.
-const FORECAST_CACHE_PREFIX = 'forecast:v3:';
+const FORECAST_CACHE_PREFIX = 'forecast:v1:';
 // Open-Meteo updates its current weather every 15 minutes.
 const FORECAST_CACHE_TTL_MS = 10 * 60 * 1000;
 
@@ -99,7 +99,9 @@ export async function lookUpForecast(
 
     if (cached) return cached;
 
-    const forecast = toForecast(await fetchForecast(place, units, signal, context));
+    const forecast = toForecast(
+        await fetchForecast(place, units, signal, context),
+    );
 
     await context.cache.set(key, forecast, FORECAST_CACHE_TTL_MS);
 

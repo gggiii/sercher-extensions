@@ -9,12 +9,19 @@
 import { Eta } from 'eta';
 import type {
     ExtensionContext,
-    SearchLocale,
     DashboardWidgetExtension,
     DashboardWidgetRequest,
 } from '../vendor-types.js';
+import { toLanguageTag } from '../shared/language-tag.ts';
+import { readText } from '../shared/read-text.ts';
+import { formatTimeAgo } from '../shared/time-ago.ts';
 import { jellyfin } from './jellyfin.ts';
-import type { MediaItem, MediaServer, MediaServerSettings, PlaybackSession } from './media-server.ts';
+import type {
+    MediaItem,
+    MediaServer,
+    MediaServerSettings,
+    PlaybackSession,
+} from './media-server.ts';
 
 type MediaServerId = keyof typeof MEDIA_SERVERS;
 type MediaModeId = keyof typeof MEDIA_MODES;
@@ -83,24 +90,52 @@ export default {
     stream,
 } satisfies DashboardWidgetExtension;
 
-function render(_request: DashboardWidgetRequest, context: ExtensionContext): Promise<string> {
+function render(
+    _request: DashboardWidgetRequest,
+    context: ExtensionContext,
+): Promise<string> {
     const settings = readSettings(context);
     const service = MEDIA_SERVERS[settings.serverId];
     const mode = MEDIA_MODES[settings.modeId];
-    const missingSettingMessage = describeMissingSetting(service, settings.server);
+    const missingSettingMessage = describeMissingSetting(
+        service,
+        settings.server,
+    );
 
     if (missingSettingMessage) {
-        return Promise.resolve(renderMessage(toHeaderView(mode, service, '', settings.openInNewTab), missingSettingMessage));
+        return Promise.resolve(
+            renderMessage(
+                toHeaderView(mode, service, '', settings.openInNewTab),
+                missingSettingMessage,
+            ),
+        );
     }
 
-    return Promise.resolve(eta.render('shell', { header: toHeaderView(mode, service, settings.server.url, settings.openInNewTab) }));
+    return Promise.resolve(
+        eta.render('shell', {
+            header: toHeaderView(
+                mode,
+                service,
+                settings.server.url,
+                settings.openInNewTab,
+            ),
+        }),
+    );
 }
 
-async function* stream(request: DashboardWidgetRequest, context: ExtensionContext): AsyncGenerator<string> {
+async function* stream(
+    request: DashboardWidgetRequest,
+    context: ExtensionContext,
+): AsyncGenerator<string> {
     const settings = readSettings(context);
     const service = MEDIA_SERVERS[settings.serverId];
     const mode = MEDIA_MODES[settings.modeId];
-    const header = toHeaderView(mode, service, settings.server.url, settings.openInNewTab);
+    const header = toHeaderView(
+        mode,
+        service,
+        settings.server.url,
+        settings.openInNewTab,
+    );
 
     if (describeMissingSetting(service, settings.server)) return;
 
@@ -111,12 +146,23 @@ async function* stream(request: DashboardWidgetRequest, context: ExtensionContex
     } catch (error) {
         const reason = error instanceof Error ? error.message : String(error);
 
-        yield renderMessage(header, `Couldn't load the items from ${service.name}. ${reason}.`);
+        yield renderMessage(
+            header,
+            `Couldn't load the items from ${service.name}. ${reason}.`,
+        );
     }
 }
 
 function readSettings(context: ExtensionContext): MediaServerWidgetSettings {
-    const { service, mode, item_count, url, api_key, username, open_in_new_tab } = context.settings;
+    const {
+        service,
+        mode,
+        item_count,
+        url,
+        api_key,
+        username,
+        open_in_new_tab,
+    } = context.settings;
 
     return {
         serverId: readKey(service, MEDIA_SERVERS, DEFAULT_MEDIA_SERVER_ID),
@@ -134,36 +180,46 @@ function readSettings(context: ExtensionContext): MediaServerWidgetSettings {
 /**
  * The value when it names one of the record's keys, as a select setting's value does, or else the fallback.
  */
-function readKey<Key extends string>(value: unknown, record: Record<Key, unknown>, fallback: Key): Key {
-    const isKnownKey = typeof value === 'string' && Object.hasOwn(record, value);
+function readKey<Key extends string>(
+    value: unknown,
+    record: Record<Key, unknown>,
+    fallback: Key,
+): Key {
+    const isKnownKey =
+        typeof value === 'string' && Object.hasOwn(record, value);
 
     return isKnownKey ? (value as Key) : fallback;
 }
 
 function readItemCount(value: unknown): number {
-    if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) return DEFAULT_ITEM_COUNT;
+    if (typeof value !== 'number' || !Number.isInteger(value) || value < 1)
+        return DEFAULT_ITEM_COUNT;
 
     return Math.min(value, MAX_ITEM_COUNT);
-}
-
-function readText(value: unknown): string {
-    return typeof value === 'string' ? value.trim() : '';
 }
 
 /**
  * What to set before the widget can load anything, or an empty string once it's set up.
  */
-function describeMissingSetting(service: MediaServer, server: MediaServerSettings): string {
+function describeMissingSetting(
+    service: MediaServer,
+    server: MediaServerSettings,
+): string {
     if (!server.url) {
         return `No server yet. Set "url" to your ${service.name}, e.g. https://media.example.com.`;
     }
 
-    if (!server.apiKey) return `No API key yet. Create one in ${service.name}'s dashboard and set it as "api_key".`;
+    if (!server.apiKey)
+        return `No API key yet. Create one in ${service.name}'s dashboard and set it as "api_key".`;
 
     return '';
 }
 
-function renderRows(mode: MediaMode, header: HeaderView, rows: MediaRow[]): string {
+function renderRows(
+    mode: MediaMode,
+    header: HeaderView,
+    rows: MediaRow[],
+): string {
     if (rows.length === 0) return renderMessage(header, mode.emptyMessage);
 
     return eta.render('items', {
@@ -190,11 +246,21 @@ function toHeaderView(
     serverUrl: string,
     openInNewTab: boolean,
 ): HeaderView {
-    return { title: mode.label, serverUrl, serviceName: service.name, openInNewTab };
+    return {
+        title: mode.label,
+        serverUrl,
+        serviceName: service.name,
+        openInNewTab,
+    };
 }
 
-function pickImageUrl({ posterUrl, thumbnailUrl }: MediaRow, imageShape: ImageShape): string | undefined {
-    return imageShape === 'poster' ? (posterUrl ?? thumbnailUrl) : (thumbnailUrl ?? posterUrl);
+function pickImageUrl(
+    { posterUrl, thumbnailUrl }: MediaRow,
+    imageShape: ImageShape,
+): string | undefined {
+    return imageShape === 'poster'
+        ? (posterUrl ?? thumbnailUrl)
+        : (thumbnailUrl ?? posterUrl);
 }
 
 async function fetchNextUpRows(
@@ -218,13 +284,21 @@ async function fetchRecentlyAddedRows(
     { signal, locale }: DashboardWidgetRequest,
     context: ExtensionContext,
 ): Promise<MediaRow[]> {
-    const items = await service.fetchRecentlyAdded(server, itemCount, signal, context);
+    const items = await service.fetchRecentlyAdded(
+        server,
+        itemCount,
+        signal,
+        context,
+    );
     const now = Date.now();
-    const relativeTimeFormat = new Intl.RelativeTimeFormat(toLanguageTag(locale) || undefined, { numeric: 'auto' });
+    const relativeTimeFormat = new Intl.RelativeTimeFormat(
+        toLanguageTag(locale) || undefined,
+        { numeric: 'auto' },
+    );
 
     return items.map((item) => ({
         ...toItemRow(item),
-        note: formatAddedAgo(item.addedAt ?? '', now, relativeTimeFormat),
+        note: formatTimeAgo(item.addedAt ?? '', now, relativeTimeFormat),
     }));
 }
 
@@ -234,13 +308,21 @@ async function fetchNowPlayingRows(
     { signal }: DashboardWidgetRequest,
     context: ExtensionContext,
 ): Promise<MediaRow[]> {
-    const sessions = await service.fetchNowPlaying(server, itemCount, signal, context);
+    const sessions = await service.fetchNowPlaying(
+        server,
+        itemCount,
+        signal,
+        context,
+    );
 
     return sessions.map((session) => ({
         ...toItemRow(session.item),
         note: describeViewer(session),
         progressPercent: toPercent(session.playedShare) ?? 0,
-        timeLeft: describeTimeLeft(session.item.runtimeSeconds, session.playedShare),
+        timeLeft: describeTimeLeft(
+            session.item.runtimeSeconds,
+            session.playedShare,
+        ),
         isPaused: session.isPaused,
     }));
 }
@@ -263,20 +345,34 @@ function toItemRow(item: MediaItem): MediaRow {
 /**
  * An episode under its show's name with "S2 E5" and its own name, a movie or show with its year, a song with its artist.
  */
-export function describeItem(item: MediaItem): { title: string; detailParts: string[] } {
+export function describeItem(item: MediaItem): {
+    title: string;
+    detailParts: string[];
+} {
     switch (item.kind) {
         case 'episode':
             return {
                 title: item.seriesName || item.title,
-                detailParts: [formatEpisodeCode(item), item.title].filter(Boolean),
+                detailParts: [formatEpisodeCode(item), item.title].filter(
+                    Boolean,
+                ),
             };
         case 'season':
-            return { title: item.seriesName || item.title, detailParts: [item.title] };
+            return {
+                title: item.seriesName || item.title,
+                detailParts: [item.title],
+            };
         case 'audio':
-            return { title: item.title, detailParts: item.artistName ? [item.artistName] : [] };
+            return {
+                title: item.title,
+                detailParts: item.artistName ? [item.artistName] : [],
+            };
         case 'movie':
         case 'series':
-            return { title: item.title, detailParts: item.year ? [String(item.year)] : [] };
+            return {
+                title: item.title,
+                detailParts: item.year ? [String(item.year)] : [],
+            };
         default:
             return { title: item.title, detailParts: [] };
     }
@@ -285,7 +381,10 @@ export function describeItem(item: MediaItem): { title: string; detailParts: str
 /**
  * "S2 E5", "E5" for an episode outside a season, or empty when the server doesn't number it.
  */
-export function formatEpisodeCode({ seasonNumber, episodeNumber }: MediaItem): string {
+export function formatEpisodeCode({
+    seasonNumber,
+    episodeNumber,
+}: MediaItem): string {
     if (episodeNumber === undefined) return '';
     if (seasonNumber === undefined) return `E${episodeNumber}`;
 
@@ -301,43 +400,17 @@ function describeViewer({ userName, deviceName }: PlaybackSession): string {
     return userName || deviceName;
 }
 
-const RELATIVE_TIME_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
-    ['year', 365 * 24 * 60 * 60 * 1000],
-    ['month', 30 * 24 * 60 * 60 * 1000],
-    ['week', 7 * 24 * 60 * 60 * 1000],
-    ['day', 24 * 60 * 60 * 1000],
-    ['hour', 60 * 60 * 1000],
-    ['minute', 60 * 1000],
-];
-
-/**
- * "3 days ago" in the largest unit that fits, as the server doesn't know the visitor's time zone for a date.
- */
-export function formatAddedAgo(
-    addedAt: string,
-    now: number,
-    relativeTimeFormat: Intl.RelativeTimeFormat,
-): string {
-    if (!addedAt) return '';
-
-    // A date a little in the future, from a clock that's off, reads as just now.
-    const elapsedMs = Math.max(0, now - new Date(addedAt).getTime());
-    const unit = RELATIVE_TIME_UNITS.find(([, unitMs]) => elapsedMs >= unitMs);
-
-    if (!unit) return relativeTimeFormat.format(0, 'minute');
-
-    const [unitName, unitMs] = unit;
-
-    return relativeTimeFormat.format(-Math.floor(elapsedMs / unitMs), unitName);
-}
-
 /**
  * "30 min left" for an item partway through, or empty when its length or progress isn't known.
  */
-function describeTimeLeft(runtimeSeconds: number | undefined, playedShare: number | undefined): string {
+function describeTimeLeft(
+    runtimeSeconds: number | undefined,
+    playedShare: number | undefined,
+): string {
     if (runtimeSeconds === undefined || playedShare === undefined) return '';
 
-    const secondsLeft = runtimeSeconds * (1 - Math.min(1, Math.max(0, playedShare)));
+    const secondsLeft =
+        runtimeSeconds * (1 - Math.min(1, Math.max(0, playedShare)));
 
     if (secondsLeft <= 0) return '';
 
@@ -358,13 +431,6 @@ export function formatDuration(seconds: number): string {
     return `${hours} h ${minutes} min`;
 }
 
-/**
- * "de-AT", or "de" without a region. Empty without either.
- */
-function toLanguageTag({ language, region }: SearchLocale): string {
-    return [language, region].filter(Boolean).join('-');
-}
-
 function toPercent(share: number | undefined): number | undefined {
     if (share === undefined) return undefined;
 
@@ -381,7 +447,8 @@ const MEDIA_MODES = {
     next_up: {
         label: 'Next up',
         imageShape: 'landscape',
-        emptyMessage: 'Nothing up next. Start watching a show and its next episode shows here.',
+        emptyMessage:
+            'Nothing up next. Start watching a show and its next episode shows here.',
         fetchRows: fetchNextUpRows,
     },
     recently_added: {

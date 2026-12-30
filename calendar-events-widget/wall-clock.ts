@@ -26,9 +26,17 @@ export function isTimeZone(timeZone: string): boolean {
  */
 export function toWallClockMs(instantMs: number, timeZone: string): number {
     const parts = partsFormatFor(timeZone).formatToParts(instantMs);
-    const read = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((part) => part.type === type)?.value);
+    const read = (type: Intl.DateTimeFormatPartTypes) =>
+        Number(parts.find((part) => part.type === type)?.value);
 
-    return Date.UTC(read('year'), read('month') - 1, read('day'), read('hour'), read('minute'), read('second'));
+    return Date.UTC(
+        read('year'),
+        read('month') - 1,
+        read('day'),
+        read('hour'),
+        read('minute'),
+        read('second'),
+    );
 }
 
 /**

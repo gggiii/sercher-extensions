@@ -12,6 +12,8 @@ import type {
     DashboardWidgetExtension,
     DashboardWidgetRequest,
 } from '../vendor-types.js';
+import { toLanguageTag } from '../shared/language-tag.ts';
+import { readText } from '../shared/read-text.ts';
 import {
     fetchStatistics,
     type ImmichServerSettings,
@@ -32,7 +34,7 @@ interface ByteSize {
 }
 
 // Keeps statistics apart by server. Bumped when ImmichStatistics changes.
-const IMMICH_STATISTICS_CACHE_PREFIX = 'statistics:v2:';
+const IMMICH_STATISTICS_CACHE_PREFIX = 'statistics:v1:';
 // Long enough that reloading a dashboard doesn't hit the server, which counts every asset for each answer.
 const IMMICH_STATISTICS_CACHE_TTL_MS = 5 * 60 * 1000;
 const NO_SERVER_MESSAGE =
@@ -57,19 +59,33 @@ export default {
     stream,
 } satisfies DashboardWidgetExtension;
 
-function render(_request: DashboardWidgetRequest, context: ExtensionContext): Promise<string> {
+function render(
+    _request: DashboardWidgetRequest,
+    context: ExtensionContext,
+): Promise<string> {
     const { server } = readSettings(context);
 
-    return Promise.resolve(isConfigured(server) ? eta.render('shell', {}) : renderMessage(NO_SERVER_MESSAGE));
+    return Promise.resolve(
+        isConfigured(server)
+            ? eta.render('shell', {})
+            : renderMessage(NO_SERVER_MESSAGE),
+    );
 }
 
-async function* stream(request: DashboardWidgetRequest, context: ExtensionContext): AsyncGenerator<string> {
+async function* stream(
+    request: DashboardWidgetRequest,
+    context: ExtensionContext,
+): AsyncGenerator<string> {
     const settings = readSettings(context);
 
     if (!isConfigured(settings.server)) return;
 
     try {
-        const statistics = await lookUpStatistics(settings.server, request.signal, context);
+        const statistics = await lookUpStatistics(
+            settings.server,
+            request.signal,
+            context,
+        );
 
         yield renderStatistics(settings, statistics, request.locale);
     } catch (error) {
@@ -131,7 +147,12 @@ function renderStatistics(
         totalSize: formatBytes(statistics.totalBytes, languageTag),
         userCount: formatUserCount(statistics.users.length, countFormat),
         topUsers: topUsersByStorage(statistics.users).map((userUsage) =>
-            toUserView(userUsage, statistics.totalBytes, countFormat, languageTag),
+            toUserView(
+                userUsage,
+                statistics.totalBytes,
+                countFormat,
+                languageTag,
+            ),
         ),
     });
 }
@@ -140,7 +161,9 @@ function renderStatistics(
  * The users taking the most storage, the largest first.
  */
 function topUsersByStorage(users: ImmichUserUsage[]): ImmichUserUsage[] {
-    return users.toSorted((first, second) => second.totalBytes - first.totalBytes).slice(0, TOP_USERS_SHOWN);
+    return users
+        .toSorted((first, second) => second.totalBytes - first.totalBytes)
+        .slice(0, TOP_USERS_SHOWN);
 }
 
 /**
@@ -162,7 +185,8 @@ function toUserView(
         share: formatShare(shareOfStorage, languageTag),
         shareBarWidth: SHARE_BAR_WIDTH,
         // At least a dot, so a small share still shows.
-        shareBarFilledWidth: Math.round(Math.max(filledWidth, SHARE_BAR_HEIGHT) * 100) / 100,
+        shareBarFilledWidth:
+            Math.round(Math.max(filledWidth, SHARE_BAR_HEIGHT) * 100) / 100,
         shareBarHeight: SHARE_BAR_HEIGHT,
     };
 }
@@ -180,14 +204,22 @@ function unavailableMessage(error: unknown): string {
 /**
  * 90409707110 bytes as "84.2" and "GiB", in the largest unit that keeps the amount at 1 or more.
  */
-export function formatBytes(bytes: number, languageTag: string | undefined): ByteSize {
+export function formatBytes(
+    bytes: number,
+    languageTag: string | undefined,
+): ByteSize {
     const largestUnitIndex = BYTE_UNITS.length - 1;
-    const unitIndex = Math.min(largestUnitIndex, Math.max(0, unitStepsIn(bytes)));
+    const unitIndex = Math.min(
+        largestUnitIndex,
+        Math.max(0, unitStepsIn(bytes)),
+    );
     const amount = bytes / BYTES_PER_UNIT_STEP ** unitIndex;
     const fractionDigits = amount < SMALLEST_AMOUNT_WITHOUT_DECIMAL ? 1 : 0;
 
     return {
-        amount: new Intl.NumberFormat(languageTag, { maximumFractionDigits: fractionDigits }).format(amount),
+        amount: new Intl.NumberFormat(languageTag, {
+            maximumFractionDigits: fractionDigits,
+        }).format(amount),
         unit: BYTE_UNITS[unitIndex],
     };
 }
@@ -204,7 +236,10 @@ function unitStepsIn(bytes: number): number {
 /**
  * "1 user" or "3 users".
  */
-function formatUserCount(userCount: number, countFormat: Intl.NumberFormat): string {
+function formatUserCount(
+    userCount: number,
+    countFormat: Intl.NumberFormat,
+): string {
     const noun = userCount === 1 ? 'user' : 'users';
 
     return `${countFormat.format(userCount)} ${noun}`;
@@ -221,16 +256,8 @@ function share(part: number, whole: number): number {
  * "66%".
  */
 function formatShare(value: number, languageTag: string | undefined): string {
-    return new Intl.NumberFormat(languageTag, { style: 'percent', maximumFractionDigits: 0 }).format(value);
-}
-
-function readText(value: unknown): string {
-    return typeof value === 'string' ? value.trim() : '';
-}
-
-/**
- * "de-AT", or "de" without a region. Empty without either, which leaves it to the runtime.
- */
-function toLanguageTag({ language, region }: SearchLocale): string {
-    return [language, region].filter(Boolean).join('-');
+    return new Intl.NumberFormat(languageTag, {
+        style: 'percent',
+        maximumFractionDigits: 0,
+    }).format(value);
 }

@@ -3,6 +3,7 @@
  */
 
 import type { ExtensionContext, SearchQuery } from '../vendor-types.js';
+import { readText } from '../shared/read-text.ts';
 
 const SERVER_SENT_EVENT_DATA_PREFIX = 'data:';
 const STREAM_END_MARKER = '[DONE]';
@@ -144,8 +145,4 @@ async function* readLines(
     }
 
     if (unfinishedLine) yield unfinishedLine;
-}
-
-function readText(value: ExtensionContext['settings'][string]): string {
-    return typeof value === 'string' ? value.trim() : '';
 }

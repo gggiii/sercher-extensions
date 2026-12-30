@@ -9,8 +9,8 @@ import type {
     TimeRange,
     WebResult,
 } from '../vendor-types.js';
-import { findRegion } from './region.ts';
-import { USER_AGENT } from './user-agent.ts';
+import { BROWSER_USER_AGENT } from '../shared/browser-user-agent.ts';
+import { findRegion } from '../shared/duckduckgo-region.ts';
 
 const DUCKDUCKGO_ORIGIN = 'https://duckduckgo.com';
 // The no-JavaScript results page, which needs no per-query token.
@@ -33,7 +33,7 @@ export async function searchWeb(
 ): Promise<WebResult[]> {
     const region = findRegion(query.locale);
     const response = await context.fetch(buildSearchUrl(query, region), {
-        headers: { 'User-Agent': USER_AGENT, Cookie: `kl=${region}` },
+        headers: { 'User-Agent': BROWSER_USER_AGENT, Cookie: `kl=${region}` },
         signal: query.signal,
     });
 

@@ -35,7 +35,9 @@ const mount: WidgetClient = (element) => {
     const showMonth = () => {
         elements.month.textContent = monthFormat.format(shownMonth);
         elements.year.textContent = yearFormat.format(shownMonth);
-        elements.weeks.replaceChildren(...createWeekRows(shownMonth, new Date()));
+        elements.weeks.replaceChildren(
+            ...createWeekRows(shownMonth, new Date()),
+        );
     };
 
     elements.previousButton.addEventListener('click', () => {
@@ -53,17 +55,31 @@ const mount: WidgetClient = (element) => {
 
 export default mount;
 
-function findCalendarElements(calendar: HTMLElement): CalendarElements | undefined {
+function findCalendarElements(
+    calendar: HTMLElement,
+): CalendarElements | undefined {
     const month = calendar.querySelector<HTMLElement>('[data-calendar-month]');
     const year = calendar.querySelector<HTMLElement>('[data-calendar-year]');
-    const weekdays = calendar.querySelector<HTMLElement>('[data-calendar-weekdays]');
+    const weekdays = calendar.querySelector<HTMLElement>(
+        '[data-calendar-weekdays]',
+    );
     const weeks = calendar.querySelector<HTMLElement>('[data-calendar-weeks]');
     const previousButton = calendar.querySelector<HTMLButtonElement>(
         '[data-calendar-action="previous"]',
     );
-    const nextButton = calendar.querySelector<HTMLButtonElement>('[data-calendar-action="next"]');
+    const nextButton = calendar.querySelector<HTMLButtonElement>(
+        '[data-calendar-action="next"]',
+    );
 
-    if (!month || !year || !weekdays || !weeks || !previousButton || !nextButton) return undefined;
+    if (
+        !month ||
+        !year ||
+        !weekdays ||
+        !weeks ||
+        !previousButton ||
+        !nextButton
+    )
+        return undefined;
 
     return { month, year, weekdays, weeks, previousButton, nextButton };
 }
@@ -74,7 +90,9 @@ function createWeekdayHeaders(locale: string | undefined): HTMLElement[] {
     return Array.from({ length: DAYS_PER_WEEK }, (_, columnIndex) => {
         const header = document.createElement('th');
 
-        header.textContent = weekdayFormat.format(addDays(FIRST_MONDAY, columnIndex));
+        header.textContent = weekdayFormat.format(
+            addDays(FIRST_MONDAY, columnIndex),
+        );
 
         return header;
     });
@@ -86,13 +104,16 @@ function createWeekdayHeaders(locale: string | undefined): HTMLElement[] {
 function createWeekRows(monthStart: Date, today: Date): HTMLTableRowElement[] {
     const leadingEmptyCells = weekdayColumnOf(monthStart);
     const daysInMonth = daysInMonthOf(monthStart);
-    const weekCount = Math.ceil((leadingEmptyCells + daysInMonth) / DAYS_PER_WEEK);
+    const weekCount = Math.ceil(
+        (leadingEmptyCells + daysInMonth) / DAYS_PER_WEEK,
+    );
 
     return Array.from({ length: weekCount }, (_, weekIndex) => {
         const row = document.createElement('tr');
 
         for (let columnIndex = 0; columnIndex < DAYS_PER_WEEK; columnIndex++) {
-            const dayOfMonth = weekIndex * DAYS_PER_WEEK + columnIndex - leadingEmptyCells + 1;
+            const dayOfMonth =
+                weekIndex * DAYS_PER_WEEK + columnIndex - leadingEmptyCells + 1;
             const isInMonth = dayOfMonth >= 1 && dayOfMonth <= daysInMonth;
 
             const cell = isInMonth
@@ -106,11 +127,19 @@ function createWeekRows(monthStart: Date, today: Date): HTMLTableRowElement[] {
     });
 }
 
-function createDayCell(monthStart: Date, dayOfMonth: number, today: Date): HTMLTableCellElement {
+function createDayCell(
+    monthStart: Date,
+    dayOfMonth: number,
+    today: Date,
+): HTMLTableCellElement {
     const cell = document.createElement('td');
     // A column's width follows the widget's, so the number sits in a square of its own
     const number = document.createElement('span');
-    const day = new Date(monthStart.getFullYear(), monthStart.getMonth(), dayOfMonth);
+    const day = new Date(
+        monthStart.getFullYear(),
+        monthStart.getMonth(),
+        dayOfMonth,
+    );
 
     number.className = 'calendar-day';
     number.textContent = String(dayOfMonth);
@@ -130,7 +159,11 @@ function weekdayColumnOf(date: Date): number {
 
 function daysInMonthOf(monthStart: Date): number {
     // Day 0 of the next month is the last day of this one.
-    return new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 0).getDate();
+    return new Date(
+        monthStart.getFullYear(),
+        monthStart.getMonth() + 1,
+        0,
+    ).getDate();
 }
 
 function firstOfMonth(date: Date): Date {
@@ -138,7 +171,11 @@ function firstOfMonth(date: Date): Date {
 }
 
 function addMonths(monthStart: Date, months: number): Date {
-    return new Date(monthStart.getFullYear(), monthStart.getMonth() + months, 1);
+    return new Date(
+        monthStart.getFullYear(),
+        monthStart.getMonth() + months,
+        1,
+    );
 }
 
 function addDays(date: Date, days: number): Date {

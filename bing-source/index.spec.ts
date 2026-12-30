@@ -1,3 +1,4 @@
+import { describe, expect, it, vi } from 'vitest';
 import type { SearchQuery } from '../vendor-types.js';
 import {
     buildSearchUrl,

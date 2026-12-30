@@ -28,8 +28,12 @@ describe('launchpad extension', () => {
             ],
         });
 
-        expect(html).toContain('<a class="ui-tile launchpad-tile" href="https://jellyfin.example.com">');
-        expect(html).toContain('<span class="launchpad-tile-title">Jellyfin</span>');
+        expect(html).toContain(
+            '<a class="ui-tile launchpad-tile" href="https://jellyfin.example.com">',
+        );
+        expect(html).toContain(
+            '<span class="launchpad-tile-title">Jellyfin</span>',
+        );
         expect(html.indexOf('Jellyfin')).toBeLessThan(html.indexOf('Gitea'));
     });
 
@@ -42,15 +46,21 @@ describe('launchpad extension', () => {
         expect(await render({ apps })).not.toContain('target="_blank"');
     });
 
-    it('shows an app\'s icon, or a generic one without', async () => {
+    it("shows an app's icon, or a generic one without", async () => {
         const html = await render({
             apps: [
-                { title: 'Jellyfin', url: 'https://jellyfin.example.com', icon: 'jellyfin' },
+                {
+                    title: 'Jellyfin',
+                    url: 'https://jellyfin.example.com',
+                    icon: 'jellyfin',
+                },
                 { title: 'Gitea', url: 'https://git.example.com' },
             ],
         });
 
-        expect(html).toContain('src="https://cdn.jsdelivr.net/gh/selfhst/icons/webp/jellyfin.webp"');
+        expect(html).toContain(
+            'src="https://cdn.jsdelivr.net/gh/selfhst/icons/webp/jellyfin.webp"',
+        );
         expect(html).toContain('<svg class="ui-avatar"');
     });
 
@@ -77,10 +87,16 @@ describe('launchpad extension', () => {
     it('lays the apps out in the set number of columns, 4 by default and 8 at most', async () => {
         const apps = [{ title: 'Gitea', url: 'https://git.example.com' }];
 
-        expect(await render({ apps, columns: 6 })).toContain('data-launchpad-columns="6"');
+        expect(await render({ apps, columns: 6 })).toContain(
+            'data-launchpad-columns="6"',
+        );
         expect(await render({ apps })).toContain('data-launchpad-columns="4"');
-        expect(await render({ apps, columns: 0 })).toContain('data-launchpad-columns="4"');
-        expect(await render({ apps, columns: 20 })).toContain('data-launchpad-columns="8"');
+        expect(await render({ apps, columns: 0 })).toContain(
+            'data-launchpad-columns="4"',
+        );
+        expect(await render({ apps, columns: 20 })).toContain(
+            'data-launchpad-columns="8"',
+        );
     });
 
     it('shows each app on one line, without its host, in the small variant', async () => {
@@ -89,11 +105,15 @@ describe('launchpad extension', () => {
         const fallback = await render({ apps, variant: 'unknown' });
 
         expect(small).toContain('class="launchpad launchpad-small"');
-        expect(small).toContain('<span class="launchpad-tile-title">Gitea</span>');
+        expect(small).toContain(
+            '<span class="launchpad-tile-title">Gitea</span>',
+        );
         expect(small).not.toContain('launchpad-tile-host');
         expect(small).not.toContain('launchpad-tile-arrow');
         expect(fallback).not.toContain('launchpad-small');
-        expect(fallback).toContain('<span class="launchpad-tile-host">git.example.com</span>');
+        expect(fallback).toContain(
+            '<span class="launchpad-tile-host">git.example.com</span>',
+        );
     });
 
     it('says how to add apps while there are none', async () => {
@@ -101,7 +121,9 @@ describe('launchpad extension', () => {
     });
 
     it('takes an icon URL as given, and any other icon as a selfh.st name', () => {
-        expect(iconUrlOf('https://example.com/icon.png')).toBe('https://example.com/icon.png');
+        expect(iconUrlOf('https://example.com/icon.png')).toBe(
+            'https://example.com/icon.png',
+        );
         expect(iconUrlOf('Home-Assistant')).toBe(
             'https://cdn.jsdelivr.net/gh/selfhst/icons/webp/home-assistant.webp',
         );

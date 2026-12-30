@@ -31,16 +31,46 @@ const REPLIES_BY_SERVICE: Record<string, Reply> = {
 };
 
 const BESZEL_SYSTEMS = [
-    beszelSystem('nas', '10.0.0.2', { cpu: 12.4, mp: 48.6, dp: 71.2, u: 38 * DAY_SECONDS, dt: 42, v: '0.12.0' }),
-    beszelSystem('proxmox', '10.0.0.3', { cpu: 34.1, mp: 76.3, dp: 38.9, u: 112 * DAY_SECONDS, dt: 51, v: '0.12.0' }),
-    beszelSystem('raspberry-pi', '10.0.0.4', { cpu: 5.2, mp: 31.8, dp: 22.4, u: 9 * DAY_SECONDS, dt: 47, v: '0.12.0' }),
-    beszelSystem('vps', '10.0.0.5', { cpu: 61.7, mp: 83.5, dp: 92.1, u: 203 * DAY_SECONDS, v: '0.12.0' }),
+    beszelSystem('nas', '10.0.0.2', {
+        cpu: 12.4,
+        mp: 48.6,
+        dp: 71.2,
+        u: 38 * DAY_SECONDS,
+        dt: 42,
+        v: '0.12.0',
+    }),
+    beszelSystem('proxmox', '10.0.0.3', {
+        cpu: 34.1,
+        mp: 76.3,
+        dp: 38.9,
+        u: 112 * DAY_SECONDS,
+        dt: 51,
+        v: '0.12.0',
+    }),
+    beszelSystem('raspberry-pi', '10.0.0.4', {
+        cpu: 5.2,
+        mp: 31.8,
+        dp: 22.4,
+        u: 9 * DAY_SECONDS,
+        dt: 47,
+        v: '0.12.0',
+    }),
+    beszelSystem('vps', '10.0.0.5', {
+        cpu: 61.7,
+        mp: 83.5,
+        dp: 92.1,
+        u: 203 * DAY_SECONDS,
+        v: '0.12.0',
+    }),
 ];
 
 const ADGUARD_HOURLY_QUERIES = [
-    410, 280, 190, 160, 150, 240, 620, 980, 1120, 1040, 960, 1010, 1180, 1090, 980, 1060, 1240, 1480, 1720, 1890, 1810, 1530, 1080, 690,
+    410, 280, 190, 160, 150, 240, 620, 980, 1120, 1040, 960, 1010, 1180, 1090,
+    980, 1060, 1240, 1480, 1720, 1890, 1810, 1530, 1080, 690,
 ];
-const ADGUARD_HOURLY_BLOCKED = ADGUARD_HOURLY_QUERIES.map((queries, hour) => Math.round(queries * (0.14 + (hour % 5) * 0.02)));
+const ADGUARD_HOURLY_BLOCKED = ADGUARD_HOURLY_QUERIES.map((queries, hour) =>
+    Math.round(queries * (0.14 + (hour % 5) * 0.02)),
+);
 
 const IMMICH_STATISTICS = {
     photos: 48_213,
@@ -49,17 +79,35 @@ const IMMICH_STATISTICS = {
     usagePhotos: 221 * GIGABYTE,
     usageVideos: 391 * GIGABYTE,
     usageByUser: [
-        { userName: 'Alex', photos: 31_870, videos: 2_104, usage: 402 * GIGABYTE },
-        { userName: 'Sam', photos: 16_343, videos: 1_023, usage: 210 * GIGABYTE },
+        {
+            userName: 'Alex',
+            photos: 31_870,
+            videos: 2_104,
+            usage: 402 * GIGABYTE,
+        },
+        {
+            userName: 'Sam',
+            photos: 16_343,
+            videos: 1_023,
+            usage: 210 * GIGABYTE,
+        },
     ],
 };
 
 // Films with freely licensed or public domain posters, credited in THIRD_PARTY_NOTICES.md.
 const JELLYFIN_FILMS = [
-    { title: 'Spring', year: 2019, poster: 'Spring2019PillarPosterBlender.jpg' },
+    {
+        title: 'Spring',
+        year: 2019,
+        poster: 'Spring2019PillarPosterBlender.jpg',
+    },
     { title: 'Sintel', year: 2010, poster: 'Sintel poster.jpg' },
     { title: 'The Kid', year: 1921, poster: 'The Kid (1921) poster.jpg' },
-    { title: 'Big Buck Bunny', year: 2008, poster: 'Big buck bunny poster big.jpg' },
+    {
+        title: 'Big Buck Bunny',
+        year: 2008,
+        poster: 'Big buck bunny poster big.jpg',
+    },
     { title: 'Tears of Steel', year: 2012, poster: 'Tos-poster.png' },
     { title: 'Safety Last!', year: 1923, poster: 'Safetylast-1.jpg' },
 ];
@@ -87,27 +135,72 @@ const KUMA_DOWN = 0;
 const KUMA_NEXTCLOUD_ID = 2;
 
 // The check the widget passes for its token: a form, and the seed of its solution in a script.
-const REDDIT_CHECK_PAGE = '<script>solve("abc123")</script><form action="/"><input name="solution"></form>';
-const REDDIT_POSTS_BY_SUBREDDIT: Record<string, ReturnType<typeof redditPost>[]> = {
+const REDDIT_CHECK_PAGE =
+    '<script>solve("abc123")</script><form action="/"><input name="solution"></form>';
+const REDDIT_POSTS_BY_SUBREDDIT: Record<
+    string,
+    ReturnType<typeof redditPost>[]
+> = {
     selfhosted: [
-        redditPost('selfhosted', 'What did you stop self-hosting this year, and why?', 5, 1243, 418),
-        redditPost('selfhosted', 'A beginner’s guide to reverse proxies', 9, 862, 97),
-        redditPost('selfhosted', 'I finally moved my photos off the cloud', 14, 640, 153),
+        redditPost(
+            'selfhosted',
+            'What did you stop self-hosting this year, and why?',
+            5,
+            1243,
+            418,
+        ),
+        redditPost(
+            'selfhosted',
+            'A beginner’s guide to reverse proxies',
+            9,
+            862,
+            97,
+        ),
+        redditPost(
+            'selfhosted',
+            'I finally moved my photos off the cloud',
+            14,
+            640,
+            153,
+        ),
     ],
     homelab: [
-        redditPost('homelab', 'My first rack: quiet, tiny and under 40 watts', 3, 2107, 236),
+        redditPost(
+            'homelab',
+            'My first rack: quiet, tiny and under 40 watts',
+            3,
+            2107,
+            236,
+        ),
         redditPost('homelab', 'Is 10 gigabit worth it at home?', 11, 394, 201),
     ],
 };
 
 const CALENDAR_EVENTS_BY_PATH: Record<string, string[][]> = {
     '/home.ics': [
-        ['SUMMARY:Dentist', `DTSTART:${icalTimeInDays(1, 9)}`, `DTEND:${icalTimeInDays(1, 10)}`],
-        ['SUMMARY:Dinner with Sam', 'LOCATION:Old Town', `DTSTART:${icalTimeInDays(3, 18)}`, `DTEND:${icalTimeInDays(3, 21)}`],
+        [
+            'SUMMARY:Dentist',
+            `DTSTART:${icalTimeInDays(1, 9)}`,
+            `DTEND:${icalTimeInDays(1, 10)}`,
+        ],
+        [
+            'SUMMARY:Dinner with Sam',
+            'LOCATION:Old Town',
+            `DTSTART:${icalTimeInDays(3, 18)}`,
+            `DTEND:${icalTimeInDays(3, 21)}`,
+        ],
     ],
     '/work.ics': [
-        ['SUMMARY:Team planning', 'LOCATION:Room 4', `DTSTART:${icalTimeInDays(2, 13)}`, `DTEND:${icalTimeInDays(2, 14)}`],
-        ['SUMMARY:Release day', `DTSTART;VALUE=DATE:${icalTimeInDays(6, 0).slice(0, 8)}`],
+        [
+            'SUMMARY:Team planning',
+            'LOCATION:Room 4',
+            `DTSTART:${icalTimeInDays(2, 13)}`,
+            `DTEND:${icalTimeInDays(2, 14)}`,
+        ],
+        [
+            'SUMMARY:Release day',
+            `DTSTART;VALUE=DATE:${icalTimeInDays(6, 0).slice(0, 8)}`,
+        ],
     ],
 };
 
@@ -124,8 +217,10 @@ const fetchFromInternet = globalThis.fetch;
 globalThis.fetch = (input, init) => {
     const url = new URL(input instanceof Request ? input.url : String(input));
 
-    if (url.hostname === REDDIT_HOST) return Promise.resolve(replyAsRedditCheck());
-    if (url.hostname === REDDIT_API_HOST) return Promise.resolve(replyAsRedditApi(url.pathname));
+    if (url.hostname === REDDIT_HOST)
+        return Promise.resolve(replyAsRedditCheck());
+    if (url.hostname === REDDIT_API_HOST)
+        return Promise.resolve(replyAsRedditApi(url.pathname));
     if (url.hostname !== HOMELAB_HOST) return fetchFromInternet(input, init);
 
     const [, service] = url.pathname.split('/');
@@ -139,17 +234,30 @@ function replyNotFound(): Response {
 }
 
 function replyAsBeszel(path: string): Response {
-    if (path.endsWith('/auth-with-password')) return Response.json({ token: 'sample-token' });
+    if (path.endsWith('/auth-with-password'))
+        return Response.json({ token: 'sample-token' });
 
     return Response.json({ items: BESZEL_SYSTEMS });
 }
 
-function beszelSystem(name: string, host: string, info: Record<string, number | string>) {
-    return { id: name, name, host, status: 'up', updated: new Date().toISOString(), info };
+function beszelSystem(
+    name: string,
+    host: string,
+    info: Record<string, number | string>,
+) {
+    return {
+        id: name,
+        name,
+        host,
+        status: 'up',
+        updated: new Date().toISOString(),
+        info,
+    };
 }
 
 function replyAsAdGuardHome(path: string): Response {
-    if (path === '/control/status') return Response.json({ protection_enabled: true });
+    if (path === '/control/status')
+        return Response.json({ protection_enabled: true });
 
     return Response.json({
         time_units: 'hours',
@@ -182,12 +290,18 @@ function replyAsJellyfin(path: string): Response | Promise<Response> {
 }
 
 function fetchPoster(fileName: string): Promise<Response> {
-    return fetchFromInternet(`${COMMONS_FILE_URL}/${encodeURIComponent(fileName)}?width=${POSTER_WIDTH}`, {
-        headers: { 'User-Agent': 'sercher-extensions-screenshots' },
-    });
+    return fetchFromInternet(
+        `${COMMONS_FILE_URL}/${encodeURIComponent(fileName)}?width=${POSTER_WIDTH}`,
+        {
+            headers: { 'User-Agent': 'sercher-extensions-screenshots' },
+        },
+    );
 }
 
-function toJellyfinItem({ title, year }: (typeof JELLYFIN_FILMS)[number], index: number) {
+function toJellyfinItem(
+    { title, year }: (typeof JELLYFIN_FILMS)[number],
+    index: number,
+) {
     return {
         Id: String(index),
         Name: title,
@@ -200,14 +314,26 @@ function toJellyfinItem({ title, year }: (typeof JELLYFIN_FILMS)[number], index:
 
 function replyAsUptimeKuma(path: string): Response {
     if (!path.includes('/heartbeat/')) {
-        return Response.json({ config: { title: 'Home lab' }, publicGroupList: KUMA_MONITOR_GROUPS });
+        return Response.json({
+            config: { title: 'Home lab' },
+            publicGroupList: KUMA_MONITOR_GROUPS,
+        });
     }
 
-    const monitorIds = KUMA_MONITOR_GROUPS.flatMap((group) => group.monitorList.map((monitor) => monitor.id));
+    const monitorIds = KUMA_MONITOR_GROUPS.flatMap((group) =>
+        group.monitorList.map((monitor) => monitor.id),
+    );
 
     return Response.json({
-        heartbeatList: Object.fromEntries(monitorIds.map((id) => [id, kumaHeartbeats(id)])),
-        uptimeList: Object.fromEntries(monitorIds.map((id) => [`${id}_24`, id === KUMA_NEXTCLOUD_ID ? 0.984 : 1])),
+        heartbeatList: Object.fromEntries(
+            monitorIds.map((id) => [id, kumaHeartbeats(id)]),
+        ),
+        uptimeList: Object.fromEntries(
+            monitorIds.map((id) => [
+                `${id}_24`,
+                id === KUMA_NEXTCLOUD_ID ? 0.984 : 1,
+            ]),
+        ),
     });
 }
 
@@ -215,11 +341,17 @@ function replyAsUptimeKuma(path: string): Response {
 function kumaHeartbeats(monitorId: number) {
     return Array.from({ length: KUMA_HEARTBEAT_COUNT }, (_, index) => {
         const minutesAgo = KUMA_HEARTBEAT_COUNT - 1 - index;
-        const isDown = monitorId === KUMA_NEXTCLOUD_ID && minutesAgo > 24 && minutesAgo < 29;
+        const isDown =
+            monitorId === KUMA_NEXTCLOUD_ID &&
+            minutesAgo > 24 &&
+            minutesAgo < 29;
 
         return {
             status: isDown ? KUMA_DOWN : KUMA_UP,
-            time: new Date(Date.now() - minutesAgo * MINUTE_MS).toISOString().replace('T', ' ').replace('Z', ''),
+            time: new Date(Date.now() - minutesAgo * MINUTE_MS)
+                .toISOString()
+                .replace('T', ' ')
+                .replace('Z', ''),
             ping: isDown ? null : 24,
             msg: '',
         };
@@ -227,16 +359,23 @@ function kumaHeartbeats(monitorId: number) {
 }
 
 function replyWithCalendar(path: string): Response {
-    const events = (CALENDAR_EVENTS_BY_PATH[path] ?? []).flatMap((eventLines, index) => [
-        'BEGIN:VEVENT',
-        `UID:${index}`,
-        ...eventLines,
-        'END:VEVENT',
-    ]);
+    const events = (CALENDAR_EVENTS_BY_PATH[path] ?? []).flatMap(
+        (eventLines, index) => [
+            'BEGIN:VEVENT',
+            `UID:${index}`,
+            ...eventLines,
+            'END:VEVENT',
+        ],
+    );
 
-    return new Response(['BEGIN:VCALENDAR', 'VERSION:2.0', ...events, 'END:VCALENDAR'].join('\r\n'), {
-        headers: { 'Content-Type': 'text/calendar' },
-    });
+    return new Response(
+        ['BEGIN:VCALENDAR', 'VERSION:2.0', ...events, 'END:VCALENDAR'].join(
+            '\r\n',
+        ),
+        {
+            headers: { 'Content-Type': 'text/calendar' },
+        },
+    );
 }
 
 // "20261218T090000Z" for 9:00 UTC, that many days from now.
@@ -249,13 +388,20 @@ function icalTimeInDays(days: number, hour: number): string {
 }
 
 function replyAsAiProvider(): Response {
-    const chunks = AI_ANSWER_PIECES.map((content) => `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`);
+    const chunks = AI_ANSWER_PIECES.map(
+        (content) =>
+            `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`,
+    );
 
-    return new Response([...chunks, 'data: [DONE]\n\n'].join(''), { headers: { 'Content-Type': 'text/event-stream' } });
+    return new Response([...chunks, 'data: [DONE]\n\n'].join(''), {
+        headers: { 'Content-Type': 'text/event-stream' },
+    });
 }
 
 function replyAsRedditCheck(): Response {
-    return new Response(REDDIT_CHECK_PAGE, { headers: { 'Set-Cookie': 'token_v2=sample-token' } });
+    return new Response(REDDIT_CHECK_PAGE, {
+        headers: { 'Set-Cookie': 'token_v2=sample-token' },
+    });
 }
 
 // Paths are like "/r/homelab/hot.json".
@@ -263,10 +409,19 @@ function replyAsRedditApi(path: string): Response {
     const [, , subreddit] = path.split('/');
     const posts = REDDIT_POSTS_BY_SUBREDDIT[subreddit] ?? [];
 
-    return Response.json({ kind: 'Listing', data: { children: posts.map((data) => ({ kind: 't3', data })) } });
+    return Response.json({
+        kind: 'Listing',
+        data: { children: posts.map((data) => ({ kind: 't3', data })) },
+    });
 }
 
-function redditPost(subreddit: string, title: string, hoursAgo: number, score: number, commentCount: number) {
+function redditPost(
+    subreddit: string,
+    title: string,
+    hoursAgo: number,
+    score: number,
+    commentCount: number,
+) {
     return {
         title,
         permalink: `/r/${subreddit}/`,

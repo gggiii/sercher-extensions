@@ -30,7 +30,10 @@ const mount: WidgetClient = (element) => {
         mountTopBlockedToggle(widget);
     };
 
-    new MutationObserver(mountNewStats).observe(element, { childList: true, subtree: true });
+    new MutationObserver(mountNewStats).observe(element, {
+        childList: true,
+        subtree: true,
+    });
     mountNewStats();
 };
 
@@ -44,12 +47,20 @@ function mountChart(widget: HTMLElement) {
 
     const locale = widget.dataset.locale || undefined;
 
-    labelChartBars(chart, new Intl.DateTimeFormat(locale, LABEL_FORMATS[historyUnit]));
-    prefixBarSummaries(chart, new Intl.DateTimeFormat(locale, HOVER_FORMATS[historyUnit]));
+    labelChartBars(
+        chart,
+        new Intl.DateTimeFormat(locale, LABEL_FORMATS[historyUnit]),
+    );
+    prefixBarSummaries(
+        chart,
+        new Intl.DateTimeFormat(locale, HOVER_FORMATS[historyUnit]),
+    );
 }
 
 function labelChartBars(chart: HTMLElement, format: Intl.DateTimeFormat) {
-    for (const label of chart.querySelectorAll<HTMLTimeElement>('[data-dns-stats-label]')) {
+    for (const label of chart.querySelectorAll<HTMLTimeElement>(
+        '[data-dns-stats-label]',
+    )) {
         label.textContent = format.format(new Date(label.dateTime));
     }
 }
@@ -58,7 +69,9 @@ function labelChartBars(chart: HTMLElement, format: Intl.DateTimeFormat) {
  * "Tue 17:00 · 1,234 queries, 98 blocked", from the counts the server put in each bar's title.
  */
 function prefixBarSummaries(chart: HTMLElement, format: Intl.DateTimeFormat) {
-    for (const bar of chart.querySelectorAll<HTMLElement>('[data-dns-stats-starts-at]')) {
+    for (const bar of chart.querySelectorAll<HTMLElement>(
+        '[data-dns-stats-starts-at]',
+    )) {
         const startsAt = new Date(bar.dataset.dnsStatsStartsAt ?? '');
 
         bar.title = `${format.format(startsAt)} · ${bar.title}`;
@@ -69,8 +82,12 @@ function prefixBarSummaries(chart: HTMLElement, format: Intl.DateTimeFormat) {
  * The sanitizer drops aria-expanded from the markup, so it's set here, where the button starts working.
  */
 function mountTopBlockedToggle(widget: HTMLElement) {
-    const section = widget.querySelector<HTMLElement>('[data-dns-stats-top-blocked]');
-    const toggle = section?.querySelector<HTMLButtonElement>('[data-dns-stats-toggle]');
+    const section = widget.querySelector<HTMLElement>(
+        '[data-dns-stats-top-blocked]',
+    );
+    const toggle = section?.querySelector<HTMLButtonElement>(
+        '[data-dns-stats-toggle]',
+    );
 
     if (!section || !toggle) return;
 

@@ -6,8 +6,17 @@
  */
 
 import { Eta } from 'eta';
-import type { ExtensionContext, DashboardWidgetExtension, DashboardWidgetRequest } from '../vendor-types.js';
-import { type BeszelAccount, type BeszelHost, fetchHosts, type HostStatus } from './hosts.ts';
+import type {
+    ExtensionContext,
+    DashboardWidgetExtension,
+    DashboardWidgetRequest,
+} from '../vendor-types.js';
+import {
+    type BeszelAccount,
+    type BeszelHost,
+    fetchHosts,
+    type HostStatus,
+} from './hosts.ts';
 
 // One of the pictures in views/host-icon.eta.
 type HostIcon = 'server' | 'drive' | 'monitor' | 'chip' | 'cloud';
@@ -62,15 +71,30 @@ export default {
     stream,
 } satisfies DashboardWidgetExtension;
 
-function render(_request: DashboardWidgetRequest, context: ExtensionContext): Promise<string> {
+function render(
+    _request: DashboardWidgetRequest,
+    context: ExtensionContext,
+): Promise<string> {
     const { account, openInNewTab } = readSettings(context);
 
-    if (!account) return Promise.resolve(eta.render('message', { hubUrl: '', openInNewTab, message: NOT_CONFIGURED_MESSAGE }));
+    if (!account)
+        return Promise.resolve(
+            eta.render('message', {
+                hubUrl: '',
+                openInNewTab,
+                message: NOT_CONFIGURED_MESSAGE,
+            }),
+        );
 
-    return Promise.resolve(eta.render('shell', { hubUrl: account.url, openInNewTab }));
+    return Promise.resolve(
+        eta.render('shell', { hubUrl: account.url, openInNewTab }),
+    );
 }
 
-async function* stream(request: DashboardWidgetRequest, context: ExtensionContext): AsyncGenerator<string> {
+async function* stream(
+    request: DashboardWidgetRequest,
+    context: ExtensionContext,
+): AsyncGenerator<string> {
     const { account, openInNewTab } = readSettings(context);
 
     if (!account) return;
@@ -101,7 +125,9 @@ function readSettings(context: ExtensionContext): BeszelHostsSettings {
  * The account from the settings, or undefined while any part of it is missing.
  */
 function readAccount(context: ExtensionContext): BeszelAccount | undefined {
-    const url = String(context.settings.url ?? '').trim().replace(/\/+$/, '');
+    const url = String(context.settings.url ?? '')
+        .trim()
+        .replace(/\/+$/, '');
     const email = String(context.settings.email ?? '').trim();
     const password = String(context.settings.password ?? '');
 
@@ -110,7 +136,12 @@ function readAccount(context: ExtensionContext): BeszelAccount | undefined {
     return { url, email, password };
 }
 
-function renderHosts(hosts: BeszelHost[], hubUrl: string, openInNewTab: boolean, now: Date): string {
+function renderHosts(
+    hosts: BeszelHost[],
+    hubUrl: string,
+    openInNewTab: boolean,
+    now: Date,
+): string {
     const upCount = hosts.filter((host) => host.status === 'up').length;
 
     return eta.render('hosts', {
@@ -127,11 +158,15 @@ function toHostView(host: BeszelHost, now: Date) {
     return {
         name: host.name,
         // Shown on hover, as there's no room for it
-        title: [host.address, host.agentVersion && `agent ${host.agentVersion}`].filter(Boolean).join(', '),
+        title: [host.address, host.agentVersion && `agent ${host.agentVersion}`]
+            .filter(Boolean)
+            .join(', '),
         status: host.status,
         statusLabel: STATUS_LABELS[host.status],
         icon: pickHostIcon(host.name),
-        detailParts: isUp ? describeRunningHost(host) : describeStoppedHost(host, now),
+        detailParts: isUp
+            ? describeRunningHost(host)
+            : describeStoppedHost(host, now),
         // A stopped host's stats are from before it stopped, so they're left out
         usages: [
             toUsageView('CPU', isUp ? host.cpuPercent : undefined),
@@ -142,7 +177,9 @@ function toHostView(host: BeszelHost, now: Date) {
 }
 
 export function pickHostIcon(hostName: string): HostIcon {
-    const match = HOST_ICON_PATTERNS.find(([, pattern]) => pattern.test(hostName));
+    const match = HOST_ICON_PATTERNS.find(([, pattern]) =>
+        pattern.test(hostName),
+    );
 
     return match ? match[0] : 'server';
 }
@@ -164,16 +201,26 @@ function describeRunningHost(host: BeszelHost): string[] {
 function describeStoppedHost(host: BeszelHost, now: Date): string[] {
     const statusLabel = STATUS_LABELS[host.status];
 
-    if (host.status !== 'down' || Number.isNaN(host.updatedAt.getTime())) return [statusLabel];
+    if (host.status !== 'down' || Number.isNaN(host.updatedAt.getTime()))
+        return [statusLabel];
 
-    const secondsSinceSeen = Math.max(0, (now.getTime() - host.updatedAt.getTime()) / 1000);
+    const secondsSinceSeen = Math.max(
+        0,
+        (now.getTime() - host.updatedAt.getTime()) / 1000,
+    );
 
     return [statusLabel, `seen ${formatDuration(secondsSinceSeen)} ago`];
 }
 
 function toUsageView(label: string, percent: number | undefined): UsageView {
     if (percent === undefined) {
-        return { label, hasValue: false, text: '', barPercent: 0, level: 'normal' };
+        return {
+            label,
+            hasValue: false,
+            text: '',
+            barPercent: 0,
+            level: 'normal',
+        };
     }
 
     const barPercent = Math.min(100, Math.max(0, percent));
@@ -198,8 +245,10 @@ function usageLevelOf(percent: number): UsageLevel {
  * "38 d", "5 h" or "12 min": only the largest unit, so a row's detail stays short.
  */
 export function formatDuration(seconds: number): string {
-    if (seconds >= SECONDS_PER_DAY) return `${Math.floor(seconds / SECONDS_PER_DAY)} d`;
-    if (seconds >= SECONDS_PER_HOUR) return `${Math.floor(seconds / SECONDS_PER_HOUR)} h`;
+    if (seconds >= SECONDS_PER_DAY)
+        return `${Math.floor(seconds / SECONDS_PER_DAY)} d`;
+    if (seconds >= SECONDS_PER_HOUR)
+        return `${Math.floor(seconds / SECONDS_PER_HOUR)} h`;
 
     return `${Math.floor(seconds / SECONDS_PER_MINUTE)} min`;
 }

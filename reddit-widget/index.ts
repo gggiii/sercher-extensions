@@ -12,8 +12,21 @@ import type {
     DashboardWidgetExtension,
     DashboardWidgetRequest,
 } from '../vendor-types.js';
-import { BROWSER_USER_AGENT, forgetGuestToken, lookUpGuestToken } from './guest-token.ts';
-import { parseSubredditListing, type SubredditListing, type SubredditPost } from './subreddit-listing.ts';
+import { BROWSER_USER_AGENT } from '../shared/browser-user-agent.ts';
+import {
+    HTTP_FORBIDDEN,
+    HTTP_NOT_FOUND,
+    HTTP_TOO_MANY_REQUESTS,
+    HTTP_UNAUTHORIZED,
+} from '../shared/http-status.ts';
+import { toLanguageTag } from '../shared/language-tag.ts';
+import { formatTimeAgo } from '../shared/time-ago.ts';
+import { forgetGuestToken, lookUpGuestToken } from './guest-token.ts';
+import {
+    parseSubredditListing,
+    type SubredditListing,
+    type SubredditPost,
+} from './subreddit-listing.ts';
 
 type PostSort = 'hot' | 'new' | 'top' | 'rising';
 
@@ -61,10 +74,6 @@ const MAX_POST_COUNT = 40;
 const CACHE_TTL_MS = 15 * 60 * 1000;
 // Bumped when SubredditListing changes, so older cached listings aren't rendered.
 const CACHE_KEY_PREFIX = 'v1:';
-const HTTP_UNAUTHORIZED = 401;
-const HTTP_FORBIDDEN = 403;
-const HTTP_NOT_FOUND = 404;
-const HTTP_TOO_MANY_REQUESTS = 429;
 // Subreddit names are letters, digits and underscores, so anything else can't name one.
 const SUBREDDIT_NAME_PATTERN = /^[A-Za-z0-9_]+$/;
 
@@ -78,11 +87,18 @@ export default {
     stream,
 } satisfies DashboardWidgetExtension;
 
-function render(_request: DashboardWidgetRequest, context: ExtensionContext): Promise<string> {
+function render(
+    _request: DashboardWidgetRequest,
+    context: ExtensionContext,
+): Promise<string> {
     const settings = readSettings(context);
 
     if (settings.subredditNames.length === 0) {
-        return Promise.resolve(renderMessage('No subreddits yet. Add one to "subreddits", e.g. selfhosted.'));
+        return Promise.resolve(
+            renderMessage(
+                'No subreddits yet. Add one to "subreddits", e.g. selfhosted.',
+            ),
+        );
     }
 
     return Promise.resolve(eta.render('shell', {}));
@@ -91,7 +107,10 @@ function render(_request: DashboardWidgetRequest, context: ExtensionContext): Pr
 /**
  * The whole panel with the posts of every subreddit that loaded, or with why none did.
  */
-async function* stream(request: DashboardWidgetRequest, context: ExtensionContext): AsyncGenerator<string> {
+async function* stream(
+    request: DashboardWidgetRequest,
+    context: ExtensionContext,
+): AsyncGenerator<string> {
     const settings = readSettings(context);
 
     if (settings.subredditNames.length === 0) return;
@@ -107,7 +126,15 @@ async function* stream(request: DashboardWidgetRequest, context: ExtensionContex
     }
 
     const results = await Promise.allSettled(
-        settings.subredditNames.map((name) => lookUpListing(name, settings.sort, guestToken, request.signal, context)),
+        settings.subredditNames.map((name) =>
+            lookUpListing(
+                name,
+                settings.sort,
+                guestToken,
+                request.signal,
+                context,
+            ),
+        ),
     );
     const loadedSubreddits: LoadedSubreddit[] = [];
     const failedNames: string[] = [];
@@ -117,7 +144,9 @@ async function* stream(request: DashboardWidgetRequest, context: ExtensionContex
         const name = `r/${settings.subredditNames[index]}`;
 
         if (result.status === 'fulfilled') {
-            loadedSubreddits.push(toLoadedSubreddit(`subreddit-${index}`, name, result.value));
+            loadedSubreddits.push(
+                toLoadedSubreddit(`subreddit-${index}`, name, result.value),
+            );
             return;
         }
 
@@ -184,7 +213,8 @@ function readSort(value: unknown): PostSort {
 }
 
 function readPostCount(value: unknown): number {
-    if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) return DEFAULT_POST_COUNT;
+    if (typeof value !== 'number' || !Number.isInteger(value) || value < 1)
+        return DEFAULT_POST_COUNT;
 
     return Math.min(value, MAX_POST_COUNT);
 }
@@ -204,7 +234,13 @@ async function lookUpListing(
 
     if (cached !== undefined) return cached;
 
-    const listing = await fetchListing(subredditName, sort, guestToken, signal, context);
+    const listing = await fetchListing(
+        subredditName,
+        sort,
+        guestToken,
+        signal,
+        context,
+    );
 
     await context.cache.set(cacheKey, listing, CACHE_TTL_MS);
 
@@ -218,27 +254,39 @@ async function fetchListing(
     signal: AbortSignal | undefined,
     context: ExtensionContext,
 ): Promise<SubredditListing> {
-    if (!SUBREDDIT_NAME_PATTERN.test(subredditName)) throw new Error(`r/${subredditName} isn't a subreddit's name`);
+    if (!SUBREDDIT_NAME_PATTERN.test(subredditName))
+        throw new Error(`r/${subredditName} isn't a subreddit's name`);
 
     const response = await context.fetch(listingUrl(subredditName, sort), {
-        headers: { Accept: 'application/json', Authorization: `Bearer ${guestToken}`, 'User-Agent': BROWSER_USER_AGENT },
+        headers: {
+            Accept: 'application/json',
+            Authorization: `Bearer ${guestToken}`,
+            'User-Agent': BROWSER_USER_AGENT,
+        },
         signal,
     });
 
     if (response.status === HTTP_UNAUTHORIZED) {
         await forgetGuestToken(context);
-        throw new Error("Reddit turned down the widget's guest token, so it gets a new one next time");
+        throw new Error(
+            "Reddit turned down the widget's guest token, so it gets a new one next time",
+        );
     }
 
-    if (response.status === HTTP_FORBIDDEN) throw new Error(await describeForbidden(subredditName, response));
-    if (!response.ok) throw new Error(describeErrorStatus(subredditName, response.status));
+    if (response.status === HTTP_FORBIDDEN)
+        throw new Error(await describeForbidden(subredditName, response));
+    if (!response.ok)
+        throw new Error(describeErrorStatus(subredditName, response.status));
 
     return parseSubredditListing(await response.json());
 }
 
 function listingUrl(subredditName: string, sort: PostSort): string {
     // raw_json keeps Reddit from escaping &, < and > in titles and thumbnail addresses.
-    const query = new URLSearchParams({ limit: String(FETCHED_POST_LIMIT), raw_json: '1' });
+    const query = new URLSearchParams({
+        limit: String(FETCHED_POST_LIMIT),
+        raw_json: '1',
+    });
 
     if (sort === 'top') query.set('t', 'day');
 
@@ -248,23 +296,34 @@ function listingUrl(subredditName: string, sort: PostSort): string {
 /**
  * A private subreddit's 403 comes with Reddit's JSON reason. Reddit blocking the widget itself comes as a page without one.
  */
-async function describeForbidden(subredditName: string, response: Response): Promise<string> {
-    const body = await response.json().catch(() => undefined) as { reason?: unknown } | undefined;
+async function describeForbidden(
+    subredditName: string,
+    response: Response,
+): Promise<string> {
+    const body = (await response.json().catch(() => undefined)) as
+        { reason?: unknown } | undefined;
 
     if (body?.reason === 'private') return `r/${subredditName} is private`;
-    if (typeof body?.reason === 'string') return `Reddit refused r/${subredditName}: ${body.reason}`;
+    if (typeof body?.reason === 'string')
+        return `Reddit refused r/${subredditName}: ${body.reason}`;
 
     return 'Reddit blocked the request';
 }
 
 function describeErrorStatus(subredditName: string, status: number): string {
-    if (status === HTTP_NOT_FOUND) return `Reddit has no subreddit r/${subredditName}`;
-    if (status === HTTP_TOO_MANY_REQUESTS) return 'Reddit asked to slow down, so try again in a few minutes';
+    if (status === HTTP_NOT_FOUND)
+        return `Reddit has no subreddit r/${subredditName}`;
+    if (status === HTTP_TOO_MANY_REQUESTS)
+        return 'Reddit asked to slow down, so try again in a few minutes';
 
     return `Reddit responded with ${status}`;
 }
 
-function toLoadedSubreddit(id: string, setName: string, listing: SubredditListing): LoadedSubreddit {
+function toLoadedSubreddit(
+    id: string,
+    setName: string,
+    listing: SubredditListing,
+): LoadedSubreddit {
     return { id, name: listing.subredditName || setName, posts: listing.posts };
 }
 
@@ -276,11 +335,17 @@ function renderPosts(
 ): string {
     const languageTag = toLanguageTag(locale) || undefined;
     const formats = {
-        relativeTime: new Intl.RelativeTimeFormat(languageTag, { numeric: 'auto' }),
-        compactNumber: new Intl.NumberFormat(languageTag, { notation: 'compact' }),
+        relativeTime: new Intl.RelativeTimeFormat(languageTag, {
+            numeric: 'auto',
+        }),
+        compactNumber: new Intl.NumberFormat(languageTag, {
+            notation: 'compact',
+        }),
     };
     const toShownPosts = (posts: SourcedPost[]): ShownPost[] =>
-        posts.slice(0, settings.postCount).map(toShownPost(Date.now(), formats));
+        posts
+            .slice(0, settings.postCount)
+            .map(toShownPost(Date.now(), formats));
 
     return eta.render('posts', {
         posts: toShownPosts(mergePosts(loadedSubreddits, settings.sort)),
@@ -310,7 +375,10 @@ function createTabs(
 /**
  * Every subreddit's posts in one list: newest first for New, and otherwise taking turns, so each keeps its own ranking.
  */
-function mergePosts(loadedSubreddits: LoadedSubreddit[], sort: PostSort): SourcedPost[] {
+function mergePosts(
+    loadedSubreddits: LoadedSubreddit[],
+    sort: PostSort,
+): SourcedPost[] {
     const postsBySubreddit = loadedSubreddits.map(sourcePosts);
 
     if (sort === 'new') return sortNewestFirst(postsBySubreddit.flat());
@@ -319,7 +387,10 @@ function mergePosts(loadedSubreddits: LoadedSubreddit[], sort: PostSort): Source
 }
 
 function sourcePosts(subreddit: LoadedSubreddit): SourcedPost[] {
-    return subreddit.posts.map((post) => ({ ...post, subredditName: subreddit.name }));
+    return subreddit.posts.map((post) => ({
+        ...post,
+        subredditName: subreddit.name,
+    }));
 }
 
 function sortNewestFirst(posts: SourcedPost[]): SourcedPost[] {
@@ -349,11 +420,18 @@ function takeTurns(postLists: SourcedPost[][]): SourcedPost[] {
 
 function toShownPost(
     now: number,
-    formats: { relativeTime: Intl.RelativeTimeFormat; compactNumber: Intl.NumberFormat },
+    formats: {
+        relativeTime: Intl.RelativeTimeFormat;
+        compactNumber: Intl.NumberFormat;
+    },
 ): (post: SourcedPost) => ShownPost {
     return (post) => ({
         ...post,
-        publishedAgo: formatPublishedAgo(post.publishedAt, now, formats.relativeTime),
+        publishedAgo: formatTimeAgo(
+            post.publishedAt,
+            now,
+            formats.relativeTime,
+        ),
         statParts: [
             countWithUnit(post.score, 'point', formats.compactNumber),
             countWithUnit(post.commentCount, 'comment', formats.compactNumber),
@@ -364,7 +442,11 @@ function toShownPost(
 /**
  * "1 point", "12 points" or "1.2K points".
  */
-function countWithUnit(count: number, unit: string, compactNumber: Intl.NumberFormat): string {
+function countWithUnit(
+    count: number,
+    unit: string,
+    compactNumber: Intl.NumberFormat,
+): string {
     const unitWithPlural = count === 1 ? unit : `${unit}s`;
 
     return `${compactNumber.format(count)} ${unitWithPlural}`;
@@ -373,48 +455,13 @@ function countWithUnit(count: number, unit: string, compactNumber: Intl.NumberFo
 function describeFailure(settings: RedditSettings, error: unknown): string {
     const reason = error instanceof Error ? error.message : String(error);
     const summary =
-        settings.subredditNames.length === 1 ? "Couldn't load the subreddit." : "Couldn't load any of the subreddits.";
+        settings.subredditNames.length === 1
+            ? "Couldn't load the subreddit."
+            : "Couldn't load any of the subreddits.";
 
     return `${summary} ${reason}.`;
 }
 
 function renderMessage(message: string): string {
     return eta.render('message', { message });
-}
-
-const RELATIVE_TIME_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
-    ['year', 365 * 24 * 60 * 60 * 1000],
-    ['month', 30 * 24 * 60 * 60 * 1000],
-    ['week', 7 * 24 * 60 * 60 * 1000],
-    ['day', 24 * 60 * 60 * 1000],
-    ['hour', 60 * 60 * 1000],
-    ['minute', 60 * 1000],
-];
-
-/**
- * "3 hours ago" in the largest unit that fits, as the server doesn't know the visitor's time zone for a date.
- */
-export function formatPublishedAgo(
-    publishedAt: string,
-    now: number,
-    relativeTimeFormat: Intl.RelativeTimeFormat,
-): string {
-    if (!publishedAt) return '';
-
-    // A date a little in the future, from a clock that's off, reads as just now.
-    const elapsedMs = Math.max(0, now - new Date(publishedAt).getTime());
-    const unit = RELATIVE_TIME_UNITS.find(([, unitMs]) => elapsedMs >= unitMs);
-
-    if (!unit) return relativeTimeFormat.format(0, 'minute');
-
-    const [unitName, unitMs] = unit;
-
-    return relativeTimeFormat.format(-Math.floor(elapsedMs / unitMs), unitName);
-}
-
-/**
- * "de-AT", or "de" without a region. Empty without either.
- */
-function toLanguageTag({ language, region }: SearchLocale): string {
-    return [language, region].filter(Boolean).join('-');
 }

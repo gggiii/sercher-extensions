@@ -28,7 +28,7 @@ const GEOCODER_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 // Enough results for "paris, texas" to find the Paris it means.
 const GEOCODER_RESULT_COUNT = 10;
 // Keeps places apart from forecasts in the extension's cache. Bumped when WeatherPlace changes.
-const PLACE_CACHE_PREFIX = 'place:v3:';
+const PLACE_CACHE_PREFIX = 'place:v1:';
 // Places don't move, so a configured one is looked up about once a month.
 const PLACE_CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const MAX_LATITUDE = 90;
@@ -61,7 +61,8 @@ export function parseCoordinates(location: string): WeatherPlace | null {
     const latitude = Number(match[1]);
     const longitude = Number(match[2]);
     const isOnEarth =
-        Math.abs(latitude) <= MAX_LATITUDE && Math.abs(longitude) <= MAX_LONGITUDE;
+        Math.abs(latitude) <= MAX_LATITUDE &&
+        Math.abs(longitude) <= MAX_LONGITUDE;
 
     return isOnEarth ? { name: location, latitude, longitude } : null;
 }
@@ -95,13 +96,19 @@ async function geocode(
     signal: AbortSignal | undefined,
     context: ExtensionContext,
 ): Promise<GeocodedPlace[]> {
-    const response = await context.fetch(geocoderUrl(name, language), { signal });
+    const response = await context.fetch(geocoderUrl(name, language), {
+        signal,
+    });
 
     if (!response.ok) {
-        throw new Error(`Open-Meteo's geocoder responded with ${response.status}`);
+        throw new Error(
+            `Open-Meteo's geocoder responded with ${response.status}`,
+        );
     }
 
-    const { results } = (await response.json()) as { results?: GeocodedPlace[] };
+    const { results } = (await response.json()) as {
+        results?: GeocodedPlace[];
+    };
 
     return results ?? [];
 }
@@ -120,7 +127,10 @@ function geocoderUrl(name: string, language: string): string {
 /**
  * The geocoder ranks the best known place first, so that's the one meant, unless a qualifier rules it out.
  */
-function pickPlace(places: GeocodedPlace[], qualifier: string): WeatherPlace | null {
+function pickPlace(
+    places: GeocodedPlace[],
+    qualifier: string,
+): WeatherPlace | null {
     const picked = places.find((place) => matchesQualifier(place, qualifier));
 
     if (!picked) return null;
@@ -137,7 +147,9 @@ function pickPlace(places: GeocodedPlace[], qualifier: string): WeatherPlace | n
  * "Paris, France" is Paris, qualified by its country or region. The geocoder only searches names.
  */
 function splitQualifier(location: string): { name: string; qualifier: string } {
-    const [name, qualifier = ''] = location.split(',').map((part) => part.trim());
+    const [name, qualifier = ''] = location
+        .split(',')
+        .map((part) => part.trim());
 
     return { name, qualifier: qualifier.toLowerCase() };
 }

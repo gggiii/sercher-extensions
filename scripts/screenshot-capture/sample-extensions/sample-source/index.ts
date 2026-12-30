@@ -25,7 +25,8 @@ const RESULTS_BY_QUERY = {
         {
             url: 'https://www.planetary.org/worlds/saturn',
             title: 'Saturn, the ringed planet - The Planetary Society',
-            description: 'Why we study Saturn, facts about the planet and its moons, and how to see it from Earth.',
+            description:
+                'Why we study Saturn, facts about the planet and its moons, and how to see it from Earth.',
         },
     ],
     jellyfin: [
@@ -39,7 +40,8 @@ const RESULTS_BY_QUERY = {
         {
             url: 'https://www.npmjs.com/package/eta',
             title: 'eta - npm',
-            description: 'Lightweight, fast and powerful embedded JS template engine.',
+            description:
+                'Lightweight, fast and powerful embedded JS template engine.',
         },
     ],
 };
@@ -50,5 +52,7 @@ export default {
     name: 'Sample',
     supportedTypes: ['web'],
     search: (query: { text: string }) =>
-        Promise.resolve(RESULTS_BY_QUERY[query.text as keyof typeof RESULTS_BY_QUERY] ?? []),
+        Promise.resolve(
+            RESULTS_BY_QUERY[query.text as keyof typeof RESULTS_BY_QUERY] ?? [],
+        ),
 };

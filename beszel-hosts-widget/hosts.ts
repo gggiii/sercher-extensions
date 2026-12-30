@@ -4,6 +4,11 @@
  */
 
 import type { ExtensionContext } from '../vendor-types.js';
+import {
+    HTTP_BAD_REQUEST,
+    HTTP_FORBIDDEN,
+    HTTP_UNAUTHORIZED,
+} from '../shared/http-status.ts';
 
 export interface BeszelAccount {
     // The hub's address, without a trailing slash.
@@ -54,7 +59,7 @@ const TOKEN_CACHE_TTL_MS = 30 * 60 * 1000;
 const TOKEN_CACHE_KEY_PREFIX = 'v1:token:';
 const MAX_HOSTS = 200;
 const HOST_STATUSES: HostStatus[] = ['up', 'down', 'paused', 'pending'];
-const UNAUTHORIZED_STATUSES = new Set([401, 403]);
+const UNAUTHORIZED_STATUSES = new Set([HTTP_UNAUTHORIZED, HTTP_FORBIDDEN]);
 
 /**
  * Every host the account can see, by name. The stats are never cached, so each render is current.
@@ -64,13 +69,20 @@ export async function fetchHosts(
     signal: AbortSignal | undefined,
     context: ExtensionContext,
 ): Promise<BeszelHost[]> {
-    const tokenCacheKey = TOKEN_CACHE_KEY_PREFIX + `${account.url} ${account.email}`;
+    const tokenCacheKey =
+        TOKEN_CACHE_KEY_PREFIX + `${account.url} ${account.email}`;
     const cachedToken = await context.cache.get<string>(tokenCacheKey);
 
     if (cachedToken) {
-        const response = await requestSystems(account, cachedToken, signal, context);
+        const response = await requestSystems(
+            account,
+            cachedToken,
+            signal,
+            context,
+        );
 
-        if (!UNAUTHORIZED_STATUSES.has(response.status)) return readHosts(response);
+        if (!UNAUTHORIZED_STATUSES.has(response.status))
+            return readHosts(response);
 
         // Expired or revoked early, e.g. after a password change, so it signs in again once
         await response.body?.cancel();
@@ -88,16 +100,24 @@ async function signIn(
     signal: AbortSignal | undefined,
     context: ExtensionContext,
 ): Promise<string> {
-    const response = await context.fetch(`${account.url}/api/collections/users/auth-with-password`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identity: account.email, password: account.password }),
-        signal,
-    });
+    const response = await context.fetch(
+        `${account.url}/api/collections/users/auth-with-password`,
+        {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                identity: account.email,
+                password: account.password,
+            }),
+            signal,
+        },
+    );
 
     // PocketBase answers a wrong email or password with 400
-    if (response.status === 400) throw new Error("Beszel didn't accept the email and password");
-    if (!response.ok) throw new Error(`Beszel responded with ${response.status}`);
+    if (response.status === HTTP_BAD_REQUEST)
+        throw new Error("Beszel didn't accept the email and password");
+    if (!response.ok)
+        throw new Error(`Beszel responded with ${response.status}`);
 
     const { token } = (await response.json()) as { token?: string };
 
@@ -122,7 +142,8 @@ function requestSystems(
 }
 
 async function readHosts(response: Response): Promise<BeszelHost[]> {
-    if (!response.ok) throw new Error(`Beszel responded with ${response.status}`);
+    if (!response.ok)
+        throw new Error(`Beszel responded with ${response.status}`);
 
     const { items } = (await response.json()) as { items?: SystemRecord[] };
 
@@ -149,5 +170,7 @@ function toHost(record: SystemRecord): BeszelHost {
 
 // A status from a newer Beszel that isn't known here reads as pending, which shows no stats.
 function toHostStatus(status: string): HostStatus {
-    return HOST_STATUSES.find((knownStatus) => knownStatus === status) ?? 'pending';
+    return (
+        HOST_STATUSES.find((knownStatus) => knownStatus === status) ?? 'pending'
+    );
 }

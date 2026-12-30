@@ -4,8 +4,8 @@
  */
 
 import type { ExtensionContext, SearchQuery } from '../vendor-types.js';
-import { findRegion } from './region.ts';
-import { USER_AGENT } from './user-agent.ts';
+import { BROWSER_USER_AGENT } from '../shared/browser-user-agent.ts';
+import { findRegion } from '../shared/duckduckgo-region.ts';
 
 const BASE_URL = 'https://duckduckgo.com';
 const SEARCH_TOKEN_PATTERN = /vqd=["']?([\d-]+)/;
@@ -32,19 +32,33 @@ export async function fetchJsonResults<RawResult>(
     context: ExtensionContext,
 ): Promise<RawResult[]> {
     const searchToken = await fetchSearchToken(endpoint, query, context);
-    const params = buildEndpointParams(endpoint, query, searchToken, extraParams);
-    const response = await context.fetch(`${BASE_URL}/${endpoint.path}?${params}`, {
-        headers: { 'User-Agent': USER_AGENT, Referer: `${BASE_URL}/` },
-        signal: query.signal,
-    });
+    const params = buildEndpointParams(
+        endpoint,
+        query,
+        searchToken,
+        extraParams,
+    );
+    const response = await context.fetch(
+        `${BASE_URL}/${endpoint.path}?${params}`,
+        {
+            headers: {
+                'User-Agent': BROWSER_USER_AGENT,
+                Referer: `${BASE_URL}/`,
+            },
+            signal: query.signal,
+        },
+    );
 
     if (!response.ok) {
-        throw new Error(`DuckDuckGo's ${endpoint.resultKind} search responded with ${response.status}`);
+        throw new Error(
+            `DuckDuckGo's ${endpoint.resultKind} search responded with ${response.status}`,
+        );
     }
 
     const { results } = (await response.json()) as { results?: RawResult[] };
 
-    if (!results) throw new Error(`DuckDuckGo returned no ${endpoint.resultKind} data`);
+    if (!results)
+        throw new Error(`DuckDuckGo returned no ${endpoint.resultKind} data`);
 
     return results;
 }
@@ -59,7 +73,7 @@ async function fetchSearchToken(
 ): Promise<string> {
     const params = new URLSearchParams({ q: text, ...searchPageParams });
     const response = await context.fetch(`${BASE_URL}/?${params}`, {
-        headers: { 'User-Agent': USER_AGENT },
+        headers: { 'User-Agent': BROWSER_USER_AGENT },
         signal,
     });
 

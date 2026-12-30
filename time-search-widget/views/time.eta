@@ -1,18 +1,18 @@
-<section class="panel" aria-label="Time" data-time data-time-zone="<%= it.zone %>" data-time-offset-minutes="<%= it.offsetMinutes %>" data-time-format="<%= it.timeFormat %>" data-time-seconds="<%= it.showSeconds %>" data-locale="<%= it.locale %>">
+<section class="panel time" aria-label="Time" data-time data-time-zone="<%= it.zone %>" data-time-offset-minutes="<%= it.offsetMinutes %>" data-time-format="<%= it.timeFormat %>" data-time-seconds="<%= it.showSeconds %>" data-locale="<%= it.locale %>">
   <%~ include('header') %>
-  <div data-time-body>
-    <div data-time-info>
-      <div data-time-place><%= it.placeName %></div>
-      <time data-time-now>&nbsp;</time>
-      <div class="ui-muted" data-time-meta>
+  <div class="time-body">
+    <div class="time-info">
+      <div class="time-place"><%= it.placeName %></div>
+      <time class="time-now" data-time-now>&nbsp;</time>
+      <div class="ui-muted time-meta">
         <span data-time-date>&nbsp;</span>
         <span data-time-offset-name></span>
       </div>
     </div>
-    <div data-time-map>
+    <div class="time-map" data-time-map>
       <%~ include('map') %>
     </div>
   </div>
   <%/* The map is drawn from timezone-boundary-builder, which is built from OpenStreetMap */%>
-  <p data-time-sources><small><% if (it.geocoded) { %><%~ include('source-link', { name: 'Open-Meteo', url: 'https://open-meteo.com' }) %> <% } %><%~ include('source-link', { name: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright' }) %></small></p>
+  <p class="time-sources"><small><% if (it.geocoded) { %><%~ include('source-link', { name: 'Open-Meteo', url: 'https://open-meteo.com' }) %> <% } %><%~ include('source-link', { name: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright' }) %></small></p>
 </section>

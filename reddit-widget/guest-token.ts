@@ -7,14 +7,13 @@
 
 import * as cheerio from 'cheerio';
 import type { ExtensionContext } from '../vendor-types.js';
+import { BROWSER_USER_AGENT } from '../shared/browser-user-agent.ts';
 
 const HOME_URL = 'https://www.reddit.com/';
 // Reddit's tokens last a day. Shorter, so a token Reddit stops taking early isn't kept long.
 const TOKEN_TTL_MS = 6 * 60 * 60 * 1000;
 const TOKEN_CACHE_KEY = 'guest-token';
 const TOKEN_COOKIE_PREFIX = 'token_v2=';
-// The check only lets browsers through.
-export const BROWSER_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:148.0) Gecko/20100101 Firefox/148.0';
 const SOLUTION_FIELD = 'solution';
 // The only hexadecimal string the page's script passes to a function.
 const SCRIPT_SEED_PATTERN = /\("([\da-f]+)"\)/;
@@ -22,7 +21,10 @@ const SCRIPT_SEED_PATTERN = /\("([\da-f]+)"\)/;
 /**
  * The cached token, or a new one from passing the check.
  */
-export async function lookUpGuestToken(signal: AbortSignal | undefined, context: ExtensionContext): Promise<string> {
+export async function lookUpGuestToken(
+    signal: AbortSignal | undefined,
+    context: ExtensionContext,
+): Promise<string> {
     const cached = await context.cache.get<string>(TOKEN_CACHE_KEY);
 
     if (cached !== undefined) return cached;
@@ -41,11 +43,16 @@ export function forgetGuestToken(context: ExtensionContext): Promise<void> {
     return context.cache.delete(TOKEN_CACHE_KEY);
 }
 
-async function requestGuestToken(signal: AbortSignal | undefined, context: ExtensionContext): Promise<string> {
+async function requestGuestToken(
+    signal: AbortSignal | undefined,
+    context: ExtensionContext,
+): Promise<string> {
     const checkPage = await fetchAsBrowser(HOME_URL, signal, context);
     const submitUrl = fillInCheckForm(await checkPage.text());
     const submitted = await fetchAsBrowser(submitUrl, signal, context);
-    const tokenCookie = submitted.headers.getSetCookie().find((cookie) => cookie.startsWith(TOKEN_COOKIE_PREFIX));
+    const tokenCookie = submitted.headers
+        .getSetCookie()
+        .find((cookie) => cookie.startsWith(TOKEN_COOKIE_PREFIX));
     const token = tokenCookie?.slice(TOKEN_COOKIE_PREFIX.length).split(';')[0];
 
     if (!token) throw new Error("Reddit's sign-in check gave no token");
@@ -61,21 +68,35 @@ function fillInCheckForm(html: string): string {
     const form = $('form').has(`input[name="${SOLUTION_FIELD}"]`).first();
     const seed = SCRIPT_SEED_PATTERN.exec($('script').text())?.[1];
 
-    if (!form.length || !seed) throw new Error("Reddit's sign-in check has changed, so the widget can't pass it");
+    if (!form.length || !seed)
+        throw new Error(
+            "Reddit's sign-in check has changed, so the widget can't pass it",
+        );
 
     const submitUrl = new URL(form.attr('action') ?? '', HOME_URL);
 
-    for (const { name, value } of form.serializeArray()) submitUrl.searchParams.set(name, value);
+    for (const { name, value } of form.serializeArray())
+        submitUrl.searchParams.set(name, value);
     // The script adds the seed to itself, which for a string repeats it.
     submitUrl.searchParams.set(SOLUTION_FIELD, seed.repeat(2));
 
     return submitUrl.href;
 }
 
-async function fetchAsBrowser(url: string, signal: AbortSignal | undefined, context: ExtensionContext): Promise<Response> {
-    const response = await context.fetch(url, { headers: { 'User-Agent': BROWSER_USER_AGENT }, signal });
+async function fetchAsBrowser(
+    url: string,
+    signal: AbortSignal | undefined,
+    context: ExtensionContext,
+): Promise<Response> {
+    const response = await context.fetch(url, {
+        headers: { 'User-Agent': BROWSER_USER_AGENT },
+        signal,
+    });
 
-    if (!response.ok) throw new Error(`Reddit's sign-in check responded with ${response.status}`);
+    if (!response.ok)
+        throw new Error(
+            `Reddit's sign-in check responded with ${response.status}`,
+        );
 
     return response;
 }

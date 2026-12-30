@@ -10,6 +10,7 @@ import type {
     DashboardWidgetExtension,
     DashboardWidgetRequest,
 } from '../vendor-types.js';
+import { toLanguageTag } from '../shared/language-tag.ts';
 
 const LOCAL_TIME_LABEL = 'Local time';
 
@@ -31,13 +32,19 @@ export default {
     render,
 } satisfies DashboardWidgetExtension;
 
-function render(request: DashboardWidgetRequest, context: ExtensionContext): Promise<string> {
+function render(
+    request: DashboardWidgetRequest,
+    context: ExtensionContext,
+): Promise<string> {
     return Promise.resolve(renderClock(readSettings(context), request.locale));
 }
 
 function renderClock(settings: ClockSettings, locale: SearchLocale): string {
     if (settings.zone && !isTimeZone(settings.zone)) {
-        return eta.render('unknown-zone', { zone: settings.zone, label: settings.label });
+        return eta.render('unknown-zone', {
+            zone: settings.zone,
+            label: settings.label,
+        });
     }
 
     return eta.render('clock', {
@@ -77,11 +84,4 @@ function defaultLabelFor(zone: string): string {
  */
 export function cityOf(zone: string): string {
     return (zone.split('/').at(-1) ?? zone).replaceAll('_', ' ');
-}
-
-/**
- * "de-AT", or "de" without a region. Empty without either, which leaves it to the browser.
- */
-function toLanguageTag({ language, region }: SearchLocale): string {
-    return [language, region].filter(Boolean).join('-');
 }

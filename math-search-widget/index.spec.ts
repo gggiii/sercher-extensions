@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { ExtensionContext, SearchWidgetExtension } from '../vendor-types.js';
+import type {
+    ExtensionContext,
+    SearchWidgetExtension,
+} from '../vendor-types.js';
 import mathExtension from './index.js';
 
 // Typed as the contract, so it's called the way the app calls it.

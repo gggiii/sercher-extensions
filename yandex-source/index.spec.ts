@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { parseImageResults, unblurThumbnail } from './index.js';
 
 function entity(id: string, title: string, pageUrl: string) {

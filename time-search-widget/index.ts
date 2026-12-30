@@ -9,6 +9,7 @@ import type {
     SearchQuery,
     SearchWidgetExtension,
 } from '../vendor-types.js';
+import { toLanguageTag } from '../shared/language-tag.ts';
 import { findPlace } from './places.ts';
 import { parseTimeQuery } from './query.ts';
 import type { TimePlace } from './zones.ts';
@@ -88,14 +89,12 @@ function renderTime(
     settings: ClockSettings,
     query: SearchQuery,
 ): string {
-    const { language, region } = query.locale;
-
     return eta.render('time', {
         placeName: place?.name ?? LOCAL_TIME_NAME,
         zone: place?.zone ?? '',
         offsetMinutes: place?.offsetMinutes ?? '',
         geocoded: place?.geocoded ?? false,
-        locale: [language, region].filter(Boolean).join('-'),
+        locale: toLanguageTag(query.locale),
         ...settings,
     });
 }

@@ -64,12 +64,18 @@ describe('parseTimeQuery', () => {
         expect(parseTimeQuery(text)).toEqual({ place, loose: true });
     });
 
-    it.each(['pst', 'PST', 'cet now', 'utc', 'gmt+2', 'utc-5', 'utc +5:30', 'UTC−3'])(
-        'reads the zone %j on its own',
-        (text) => {
-            expect(parseTimeQuery(text)?.loose).toBe(false);
-        },
-    );
+    it.each([
+        'pst',
+        'PST',
+        'cet now',
+        'utc',
+        'gmt+2',
+        'utc-5',
+        'utc +5:30',
+        'UTC−3',
+    ])('reads the zone %j on its own', (text) => {
+        expect(parseTimeQuery(text)?.loose).toBe(false);
+    });
 
     it.each([
         'tokyo',

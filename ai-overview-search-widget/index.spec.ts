@@ -1,8 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type {
-    ExtensionContext,
-    SearchQuery,
-} from '../vendor-types.js';
+import type { ExtensionContext, SearchQuery } from '../vendor-types.js';
 import { withoutCodeFence } from './code-fence.js';
 import aiOverview, { isOptedOut } from './index.js';
 import {
@@ -296,6 +293,18 @@ describe('ai overview stream', () => {
 
         await streamHtml('cats', context);
         context.settings.system_prompt = 'Answer in one sentence of HTML.';
+        await streamHtml('cats', context);
+
+        expect(fetch).toHaveBeenCalledTimes(2);
+    });
+
+    it('asks again after switching to a provider with the same model name', async () => {
+        const { context, fetch } = contextFor(
+            streamedResponse(['<p>Cats purr.</p>']),
+        );
+
+        await streamHtml('cats', context);
+        context.settings.base_url = 'https://openrouter.ai/api/v1';
         await streamHtml('cats', context);
 
         expect(fetch).toHaveBeenCalledTimes(2);

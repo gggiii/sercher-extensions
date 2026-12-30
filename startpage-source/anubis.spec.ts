@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { parseAnubisChallenge, solveProofOfWork } from './anubis.js';
 
 function challengePage(difficulty: number): string {

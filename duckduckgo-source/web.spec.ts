@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { parseWebResults } from './web.js';
 
 function buildResultHtml(target: string, icon = ''): string {
@@ -31,7 +32,9 @@ describe('parseWebResults', () => {
     });
 
     it('leaves the favicon out when the result has none', () => {
-        const [parsed] = parseWebResults(buildResultHtml('https://example.com/'));
+        const [parsed] = parseWebResults(
+            buildResultHtml('https://example.com/'),
+        );
 
         expect(parsed.faviconUrl).toBeUndefined();
     });

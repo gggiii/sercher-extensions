@@ -4,7 +4,11 @@
  */
 
 import { Eta } from 'eta';
-import type { SearchLocale, DashboardWidgetExtension, DashboardWidgetRequest } from '../vendor-types.js';
+import type {
+    DashboardWidgetExtension,
+    DashboardWidgetRequest,
+} from '../vendor-types.js';
+import { toLanguageTag } from '../shared/language-tag.ts';
 
 const eta = new Eta({ views: `${import.meta.dirname}/views`, cache: true });
 
@@ -16,12 +20,7 @@ export default {
 } satisfies DashboardWidgetExtension;
 
 function render(request: DashboardWidgetRequest): Promise<string> {
-    return Promise.resolve(eta.render('calendar', { locale: toLanguageTag(request.locale) }));
-}
-
-/**
- * "de-AT", or "de" without a region. Empty without either, which leaves it to the browser.
- */
-function toLanguageTag({ language, region }: SearchLocale): string {
-    return [language, region].filter(Boolean).join('-');
+    return Promise.resolve(
+        eta.render('calendar', { locale: toLanguageTag(request.locale) }),
+    );
 }

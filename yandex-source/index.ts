@@ -9,11 +9,9 @@ import type {
     SearchQuery,
     SourceExtension,
 } from '../vendor-types.js';
+import { BROWSER_USER_AGENT } from '../shared/browser-user-agent.ts';
 
 const SEARCH_URL = 'https://yandex.com/images/search';
-
-const USER_AGENT =
-    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 const CAPTCHA_FORM_SELECTOR = 'form[action*="checkcaptcha"]';
 const PAGE_STATE_SELECTOR = '[data-state*="serpList"]';
@@ -52,7 +50,7 @@ async function search(
 ): Promise<ImageResult[]> {
     const response = await context.fetch(buildSearchUrl(query), {
         signal: query.signal,
-        headers: { 'User-Agent': USER_AGENT },
+        headers: { 'User-Agent': BROWSER_USER_AGENT },
     });
 
     if (!response.ok) {

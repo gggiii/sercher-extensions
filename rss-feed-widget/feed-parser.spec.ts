@@ -57,7 +57,7 @@ const RDF_FEED = `<?xml version="1.0"?>
 </rdf:RDF>`;
 
 describe('parseFeed', () => {
-    it('reads an RSS feed\'s title and items, skipping items without a link', () => {
+    it("reads an RSS feed's title and items, skipping items without a link", () => {
         const feed = parseFeed(RSS_FEED, FEED_URL);
 
         expect(feed.title).toBe('Example News');
@@ -68,7 +68,7 @@ describe('parseFeed', () => {
         ]);
     });
 
-    it('reads an RSS item\'s summary as plain text, with its date and Media RSS thumbnail', () => {
+    it("reads an RSS item's summary as plain text, with its date and Media RSS thumbnail", () => {
         const [first] = parseFeed(RSS_FEED, FEED_URL).items;
 
         expect(first).toEqual({
@@ -88,7 +88,7 @@ describe('parseFeed', () => {
         expect(second.publishedAt).toBe('');
     });
 
-    it('takes the first picture in the summary, resolved against the item\'s link, over a non-image enclosure', () => {
+    it("takes the first picture in the summary, resolved against the item's link, over a non-image enclosure", () => {
         const third = parseFeed(RSS_FEED, FEED_URL).items[2];
 
         expect(third.imageUrl).toBe('https://example.com/inline.png');
@@ -120,7 +120,7 @@ describe('parseFeed', () => {
         });
     });
 
-    it('drops links that aren\'t http(s)', () => {
+    it("drops links that aren't http(s)", () => {
         const feed = parseFeed(
             '<rss><channel><item><title>Bad</title><link>javascript:alert(1)</link></item></channel></rss>',
             FEED_URL,
@@ -129,9 +129,9 @@ describe('parseFeed', () => {
         expect(feed.items).toEqual([]);
     });
 
-    it('throws for a page that isn\'t a feed', () => {
-        expect(() => parseFeed('<html><body>Not a feed</body></html>', FEED_URL)).toThrow(
-            'not an RSS or Atom feed',
-        );
+    it("throws for a page that isn't a feed", () => {
+        expect(() =>
+            parseFeed('<html><body>Not a feed</body></html>', FEED_URL),
+        ).toThrow('not an RSS or Atom feed');
     });
 });

@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { parseNewsResults } from './news.js';
 
 describe('parseNewsResults', () => {

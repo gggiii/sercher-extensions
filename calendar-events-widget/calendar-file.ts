@@ -2,7 +2,11 @@
  * An iCalendar (.ics) file, read with the vendored ical.js: the calendar's name and zone, and the next times its events take place.
  */
 
-import ICAL, { type IcalComponent, type IcalEvent, type IcalTime } from './ical.js';
+import ICAL, {
+    type IcalComponent,
+    type IcalEvent,
+    type IcalTime,
+} from './ical.js';
 import { DAY_MS, isTimeZone, toInstantMs } from './wall-clock.ts';
 
 // The parsed file as jCal, which is plain JSON, so it can be cached.
@@ -35,7 +39,9 @@ export function parseCalendarFile(text: string): CalendarFile {
     } catch (error) {
         const reason = error instanceof Error ? error.message : String(error);
 
-        throw new Error(`The link doesn't lead to an iCalendar file that can be read: ${reason}`);
+        throw new Error(
+            `The link doesn't lead to an iCalendar file that can be read: ${reason}`,
+        );
     }
 }
 
@@ -44,14 +50,20 @@ export function parseCalendarFile(text: string): CalendarFile {
  */
 export function readCalendarName(calendarFile: CalendarFile): string {
     // ical.js leaves the text of properties outside the standard escaped.
-    return readText(new ICAL.Component(calendarFile), 'x-wr-calname').replace(/\\([,;\\])/g, '$1');
+    return readText(new ICAL.Component(calendarFile), 'x-wr-calname').replace(
+        /\\([,;\\])/g,
+        '$1',
+    );
 }
 
 /**
  * The IANA zone the calendar's owner keeps it in. Empty when the file names none.
  */
 export function readCalendarTimeZone(calendarFile: CalendarFile): string {
-    const timeZone = readText(new ICAL.Component(calendarFile), 'x-wr-timezone');
+    const timeZone = readText(
+        new ICAL.Component(calendarFile),
+        'x-wr-timezone',
+    );
 
     return isTimeZone(timeZone) ? timeZone : '';
 }
@@ -73,8 +85,20 @@ export function listUpcomingOccurrences(
     const replacedStartsByUid = collectReplacedStarts(events, timeZone);
 
     return events
-        .filter((event) => readText(event.component, 'status').toUpperCase() !== CANCELLED_STATUS)
-        .flatMap((event) => listEventOccurrences(event, replacedStartsByUid.get(event.uid), now, timeZone, limit))
+        .filter(
+            (event) =>
+                readText(event.component, 'status').toUpperCase() !==
+                CANCELLED_STATUS,
+        )
+        .flatMap((event) =>
+            listEventOccurrences(
+                event,
+                replacedStartsByUid.get(event.uid),
+                now,
+                timeZone,
+                limit,
+            ),
+        )
         .sort((first, second) => first.startsAt - second.startsAt)
         .slice(0, limit);
 }
@@ -83,7 +107,10 @@ export function listUpcomingOccurrences(
  * The repeats of each repeating event that another event replaces, by the repeating event's uid.
  * A cancelled replacement counts too, as that's how one repeat gets cancelled.
  */
-function collectReplacedStarts(events: IcalEvent[], timeZone: string): Map<string | null, Set<number>> {
+function collectReplacedStarts(
+    events: IcalEvent[],
+    timeZone: string,
+): Map<string | null, Set<number>> {
     const replacedStartsByUid = new Map<string | null, Set<number>>();
 
     for (const event of events) {
@@ -91,7 +118,9 @@ function collectReplacedStarts(events: IcalEvent[], timeZone: string): Map<strin
 
         const replacedStarts = replacedStartsByUid.get(event.uid) ?? new Set();
 
-        replacedStarts.add(toInstant(event.recurrenceId, timeZoneOf(event, timeZone)));
+        replacedStarts.add(
+            toInstant(event.recurrenceId, timeZoneOf(event, timeZone)),
+        );
         replacedStartsByUid.set(event.uid, replacedStarts);
     }
 
@@ -151,7 +180,11 @@ function* listEventStarts(event: IcalEvent): Generator<IcalTime> {
     try {
         const iterator = event.iterator();
 
-        for (let repeatIndex = 0; repeatIndex < MAX_REPEATS_READ; repeatIndex++) {
+        for (
+            let repeatIndex = 0;
+            repeatIndex < MAX_REPEATS_READ;
+            repeatIndex++
+        ) {
             const start = iterator.next();
 
             if (!start) return;
@@ -168,7 +201,8 @@ function* listEventStarts(event: IcalEvent): Generator<IcalTime> {
  * and otherwise the given one.
  */
 function timeZoneOf(event: IcalEvent, timeZone: string): string {
-    const startTimeZone = event.component.getFirstProperty('dtstart')?.getParameter('tzid') ?? '';
+    const startTimeZone =
+        event.component.getFirstProperty('dtstart')?.getParameter('tzid') ?? '';
 
     return isTimeZone(startTimeZone) ? startTimeZone : timeZone;
 }
@@ -176,7 +210,9 @@ function timeZoneOf(event: IcalEvent, timeZone: string): string {
 function toInstant(time: IcalTime, floatingTimeZone: string): number {
     const unixMs = time.toUnixTime() * SECOND_MS;
 
-    return time.zone.tzid === FLOATING_TIME_ZONE_ID ? toInstantMs(unixMs, floatingTimeZone) : unixMs;
+    return time.zone.tzid === FLOATING_TIME_ZONE_ID
+        ? toInstantMs(unixMs, floatingTimeZone)
+        : unixMs;
 }
 
 function readText(component: IcalComponent, propertyName: string): string {

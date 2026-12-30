@@ -10,8 +10,8 @@ import type {
     SearchQuery,
     TimeRange,
 } from '../vendor-types.js';
+import { ANY_REGION, findRegion } from '../shared/duckduckgo-region.ts';
 import { fetchJsonResults } from './json-endpoint.ts';
-import { ANY_REGION, findRegion } from './region.ts';
 
 const NEWS_ENDPOINT = {
     resultKind: 'news',
@@ -47,11 +47,18 @@ interface DuckDuckGoArticle {
     image?: string;
 }
 
-export async function searchNews(query: SearchQuery, context: ExtensionContext): Promise<NewsResult[]> {
+export async function searchNews(
+    query: SearchQuery,
+    context: ExtensionContext,
+): Promise<NewsResult[]> {
     const articles = await fetchJsonResults<DuckDuckGoArticle>(
         NEWS_ENDPOINT,
         query,
-        { l: findNewsRegion(query.locale), noamp: '1', ...timeRangeParams(query.timeRange) },
+        {
+            l: findNewsRegion(query.locale),
+            noamp: '1',
+            ...timeRangeParams(query.timeRange),
+        },
         context,
     );
 
@@ -64,7 +71,9 @@ function findNewsRegion(locale: SearchLocale): string {
     return REGIONS_WITHOUT_NEWS.has(region) ? ANY_REGION : region;
 }
 
-function timeRangeParams(timeRange: TimeRange | undefined): Record<string, string> {
+function timeRangeParams(
+    timeRange: TimeRange | undefined,
+): Record<string, string> {
     return timeRange ? { df: TIME_RANGE_FILTERS[timeRange] } : {};
 }
 

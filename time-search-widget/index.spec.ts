@@ -84,7 +84,10 @@ describe('time extension', () => {
     it('passes the clock settings to the browser', async () => {
         const html = await render(
             'time',
-            createContext(tokyoResponse, { time_format: '24', show_seconds: false }),
+            createContext(tokyoResponse, {
+                time_format: '24',
+                show_seconds: false,
+            }),
         );
 
         expect(html).toContain('data-time-format="24"');

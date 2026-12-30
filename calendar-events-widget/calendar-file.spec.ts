@@ -1,14 +1,30 @@
 import { describe, expect, it } from 'vitest';
-import { listUpcomingOccurrences, parseCalendarFile, readCalendarName, readCalendarTimeZone } from './calendar-file.js';
+import {
+    listUpcomingOccurrences,
+    parseCalendarFile,
+    readCalendarName,
+    readCalendarTimeZone,
+} from './calendar-file.js';
 
 const NOW = Date.parse('2026-12-18T12:00:00Z');
 
-function listUpcoming(eventLineGroups: string[][], timeZone = 'Europe/Vienna', limit = 10): string[] {
-    const eventLines = eventLineGroups.flatMap((lines) => ['BEGIN:VEVENT', ...lines, 'END:VEVENT']);
-    const calendarFile = parseCalendarFile(['BEGIN:VCALENDAR', ...eventLines, 'END:VCALENDAR'].join('\r\n'));
+function listUpcoming(
+    eventLineGroups: string[][],
+    timeZone = 'Europe/Vienna',
+    limit = 10,
+): string[] {
+    const eventLines = eventLineGroups.flatMap((lines) => [
+        'BEGIN:VEVENT',
+        ...lines,
+        'END:VEVENT',
+    ]);
+    const calendarFile = parseCalendarFile(
+        ['BEGIN:VCALENDAR', ...eventLines, 'END:VCALENDAR'].join('\r\n'),
+    );
 
     return listUpcomingOccurrences(calendarFile, NOW, timeZone, limit).map(
-        ({ title, startsAt, endsAt }) => `${title} ${toMinuteText(startsAt)} to ${toMinuteText(endsAt)}`,
+        ({ title, startsAt, endsAt }) =>
+            `${title} ${toMinuteText(startsAt)} to ${toMinuteText(endsAt)}`,
     );
 }
 
@@ -18,25 +34,53 @@ function toMinuteText(instantMs: number): string {
 
 describe('parseCalendarFile', () => {
     it("reads the calendar's name and time zone, when it names them", () => {
-        const named = parseCalendarFile('BEGIN:VCALENDAR\r\nX-WR-CALNAME:Team\\, all\r\nX-WR-TIMEZONE:Europe/Vienna\r\nEND:VCALENDAR');
-        const unnamed = parseCalendarFile('BEGIN:VCALENDAR\r\nX-WR-TIMEZONE:Nowhere\r\nEND:VCALENDAR');
+        const named = parseCalendarFile(
+            'BEGIN:VCALENDAR\r\nX-WR-CALNAME:Team\\, all\r\nX-WR-TIMEZONE:Europe/Vienna\r\nEND:VCALENDAR',
+        );
+        const unnamed = parseCalendarFile(
+            'BEGIN:VCALENDAR\r\nX-WR-TIMEZONE:Nowhere\r\nEND:VCALENDAR',
+        );
 
-        expect([readCalendarName(named), readCalendarTimeZone(named)]).toEqual(['Team, all', 'Europe/Vienna']);
-        expect([readCalendarName(unnamed), readCalendarTimeZone(unnamed)]).toEqual(['', '']);
+        expect([readCalendarName(named), readCalendarTimeZone(named)]).toEqual([
+            'Team, all',
+            'Europe/Vienna',
+        ]);
+        expect([
+            readCalendarName(unnamed),
+            readCalendarTimeZone(unnamed),
+        ]).toEqual(['', '']);
     });
 
     it("throws for text that isn't a calendar", () => {
-        expect(() => parseCalendarFile('<html>Sign in</html>')).toThrow("The link doesn't lead to an iCalendar file that can be read");
+        expect(() => parseCalendarFile('<html>Sign in</html>')).toThrow(
+            "The link doesn't lead to an iCalendar file that can be read",
+        );
     });
 });
 
 describe('listUpcomingOccurrences', () => {
     it('lists running and coming events soonest first, without the ended and cancelled ones', () => {
         const upcoming = listUpcoming([
-            ['SUMMARY:Later', 'DTSTART:20261219T100000Z', 'DTEND:20261219T110000Z'],
-            ['SUMMARY:Ended', 'DTSTART:20261218T100000Z', 'DTEND:20261218T120000Z'],
-            ['SUMMARY:Running', 'DTSTART:20261218T113000Z', 'DTEND:20261218T123000Z'],
-            ['SUMMARY:Cancelled', 'DTSTART:20261218T130000Z', 'STATUS:CANCELLED'],
+            [
+                'SUMMARY:Later',
+                'DTSTART:20261219T100000Z',
+                'DTEND:20261219T110000Z',
+            ],
+            [
+                'SUMMARY:Ended',
+                'DTSTART:20261218T100000Z',
+                'DTEND:20261218T120000Z',
+            ],
+            [
+                'SUMMARY:Running',
+                'DTSTART:20261218T113000Z',
+                'DTEND:20261218T123000Z',
+            ],
+            [
+                'SUMMARY:Cancelled',
+                'DTSTART:20261218T130000Z',
+                'STATUS:CANCELLED',
+            ],
         ]);
 
         expect(upcoming).toEqual([
@@ -47,7 +91,11 @@ describe('listUpcomingOccurrences', () => {
 
     it("reads an event's times by its own zone's clocks", () => {
         const upcoming = listUpcoming([
-            ['SUMMARY:Call', 'DTSTART;TZID=America/New_York:20261218T090000', 'DTEND;TZID=America/New_York:20261218T100000'],
+            [
+                'SUMMARY:Call',
+                'DTSTART;TZID=America/New_York:20261218T090000',
+                'DTEND;TZID=America/New_York:20261218T100000',
+            ],
         ]);
 
         expect(upcoming).toEqual(['Call 2026-12-18T14:00 to 2026-12-18T15:00']);
@@ -64,12 +112,21 @@ describe('listUpcomingOccurrences', () => {
             'Dinner 2026-12-18T18:00 to 2026-12-18T18:00',
         ]);
         // In Tokyo it's 21:00, so dinner at 19:00 is over.
-        expect(listUpcoming(eventLineGroups, 'Asia/Tokyo')).toEqual(['Today 2026-12-17T15:00 to 2026-12-18T15:00']);
+        expect(listUpcoming(eventLineGroups, 'Asia/Tokyo')).toEqual([
+            'Today 2026-12-17T15:00 to 2026-12-18T15:00',
+        ]);
     });
 
     it('lists the next repeats of a repeating event, up to the limit', () => {
         const upcoming = listUpcoming(
-            [['SUMMARY:Standup', 'DTSTART;TZID=Europe/Vienna:20200106T093000', 'DURATION:PT15M', 'RRULE:FREQ=WEEKLY;BYDAY=MO,TH']],
+            [
+                [
+                    'SUMMARY:Standup',
+                    'DTSTART;TZID=Europe/Vienna:20200106T093000',
+                    'DURATION:PT15M',
+                    'RRULE:FREQ=WEEKLY;BYDAY=MO,TH',
+                ],
+            ],
             'Europe/Vienna',
             2,
         );
@@ -81,9 +138,13 @@ describe('listUpcomingOccurrences', () => {
     });
 
     it('keeps a repeating event at its time of day when the clocks change', () => {
-        const upcoming = listUpcoming(
-            [['SUMMARY:Standup', 'DTSTART;TZID=Europe/Vienna:20270322T093000', 'RRULE:FREQ=WEEKLY;COUNT=2']],
-        );
+        const upcoming = listUpcoming([
+            [
+                'SUMMARY:Standup',
+                'DTSTART;TZID=Europe/Vienna:20270322T093000',
+                'RRULE:FREQ=WEEKLY;COUNT=2',
+            ],
+        ]);
 
         // Vienna goes from UTC+1 to UTC+2 on 28 March 2027.
         expect(upcoming).toEqual([
@@ -145,7 +206,12 @@ describe('listUpcomingOccurrences', () => {
                 'END:VCALENDAR',
             ].join('\r\n'),
         );
-        const [occurrence] = listUpcomingOccurrences(calendarFile, NOW, 'Europe/Vienna', 1);
+        const [occurrence] = listUpcomingOccurrences(
+            calendarFile,
+            NOW,
+            'Europe/Vienna',
+            1,
+        );
 
         expect(toMinuteText(occurrence.startsAt)).toBe('2026-12-19T00:00');
         expect(toMinuteText(occurrence.endsAt)).toBe('2026-12-19T01:00');
@@ -188,6 +254,14 @@ describe('listUpcomingOccurrences', () => {
     });
 
     it('ends for a repeating event whose repeats are all over', () => {
-        expect(listUpcoming([['SUMMARY:Old', 'DTSTART:20200101T090000Z', 'RRULE:FREQ=DAILY;COUNT=10']])).toEqual([]);
+        expect(
+            listUpcoming([
+                [
+                    'SUMMARY:Old',
+                    'DTSTART:20200101T090000Z',
+                    'RRULE:FREQ=DAILY;COUNT=10',
+                ],
+            ]),
+        ).toEqual([]);
     });
 });

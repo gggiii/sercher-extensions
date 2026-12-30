@@ -5,10 +5,23 @@
   "type": "module",
   "scripts": {
     "dev": "./scripts/dev",
-    "screenshots": "./scripts/screenshots"
+    "screenshots": "./scripts/screenshots",
+    "format": "prettier --write \"**/*.ts\"",
+    "format:check": "prettier --check \"**/*.ts\"",
+    "lint": "oxlint --deny-warnings",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
   },
   "dependencies": {
     "cheerio": "^1.2.0",
     "eta": "^4.6.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "oxlint": "^1.100.0",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.12"
   }
 }

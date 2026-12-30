@@ -42,7 +42,10 @@ export default {
     render,
 } satisfies DashboardWidgetExtension;
 
-function render(_request: DashboardWidgetRequest, context: ExtensionContext): Promise<string> {
+function render(
+    _request: DashboardWidgetRequest,
+    context: ExtensionContext,
+): Promise<string> {
     return Promise.resolve(eta.render('launchpad', readSettings(context)));
 }
 
@@ -68,7 +71,8 @@ function readApps(value: unknown): LaunchpadApp[] {
 
 // Falls back to the default for anything but a whole number above 0, which would break the grid.
 function readColumns(value: unknown): number {
-    if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) return DEFAULT_COLUMNS;
+    if (typeof value !== 'number' || !Number.isInteger(value) || value < 1)
+        return DEFAULT_COLUMNS;
 
     return Math.min(value, MAX_COLUMNS);
 }

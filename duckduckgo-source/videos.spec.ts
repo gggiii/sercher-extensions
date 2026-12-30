@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { parseDurationSeconds, parseVideoResults } from './videos.js';
 
 describe('parseVideoResults', () => {

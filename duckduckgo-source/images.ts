@@ -29,8 +29,16 @@ interface DuckDuckGoImage {
     height?: number;
 }
 
-export async function searchImages(query: SearchQuery, context: ExtensionContext): Promise<ImageResult[]> {
-    const images = await fetchJsonResults<DuckDuckGoImage>(IMAGE_ENDPOINT, query, { f: NO_IMAGE_FILTERS }, context);
+export async function searchImages(
+    query: SearchQuery,
+    context: ExtensionContext,
+): Promise<ImageResult[]> {
+    const images = await fetchJsonResults<DuckDuckGoImage>(
+        IMAGE_ENDPOINT,
+        query,
+        { f: NO_IMAGE_FILTERS },
+        context,
+    );
 
     return parseImageResults(images);
 }

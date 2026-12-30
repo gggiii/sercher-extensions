@@ -29,7 +29,8 @@ export interface ChannelFeed {
 export function parseChannelFeed(xml: string): ChannelFeed {
     const $ = cheerio.load(xml, { xml: true });
 
-    if ($('feed').length === 0) throw new Error('YouTube sent something other than a channel feed');
+    if ($('feed').length === 0)
+        throw new Error('YouTube sent something other than a channel feed');
 
     return {
         channelName: $('feed > title').first().text().trim(),
@@ -47,7 +48,9 @@ function readVideo(entry: EntryElement): ChannelVideo {
         title: entry.children('title').first().text().trim(),
         url: readVideoUrl(entry, videoId),
         thumbnailUrl: videoId ? thumbnailUrl(videoId) : '',
-        publishedAt: toIsoDate(entry.children('published').first().text().trim()),
+        publishedAt: toIsoDate(
+            entry.children('published').first().text().trim(),
+        ),
     };
 }
 
@@ -55,7 +58,11 @@ function readVideo(entry: EntryElement): ChannelVideo {
  * The entry's own link, which keeps a Short on its Shorts page, or else the watch page.
  */
 function readVideoUrl(entry: EntryElement, videoId: string): string {
-    const link = entry.children('link[rel="alternate"]').first().attr('href')?.trim();
+    const link = entry
+        .children('link[rel="alternate"]')
+        .first()
+        .attr('href')
+        ?.trim();
 
     if (link) return link;
     if (!videoId) return '';

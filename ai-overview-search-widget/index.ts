@@ -79,7 +79,13 @@ async function cacheKeyFor(
 ): Promise<string> {
     const fingerprint = await promptFingerprint(provider.systemPrompt);
 
-    return `${provider.model}:${fingerprint}:${query.locale.language ?? ''}:${query.text}`;
+    return [
+        provider.baseUrl,
+        provider.model,
+        fingerprint,
+        query.locale.language ?? '',
+        query.text,
+    ].join(':');
 }
 
 /**

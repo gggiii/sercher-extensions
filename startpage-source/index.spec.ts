@@ -1,7 +1,5 @@
-import type {
-    Cache,
-    ExtensionContext,
-} from '../vendor-types.js';
+import { describe, expect, it, vi } from 'vitest';
+import type { Cache, ExtensionContext } from '../vendor-types.js';
 import startpage, {
     buildSearchUrl,
     findRegion,
@@ -184,7 +182,11 @@ describe('search', () => {
                 headers: [['set-cookie', 'verify=1; Path=/']],
             });
         });
-        const context: ExtensionContext = { fetch, cache: memoryCache(), settings: {} };
+        const context: ExtensionContext = {
+            fetch,
+            cache: memoryCache(),
+            settings: {},
+        };
         const query = {
             text: 'rust',
             type: 'web' as const,

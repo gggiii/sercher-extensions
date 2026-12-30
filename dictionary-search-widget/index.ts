@@ -14,7 +14,8 @@ import {
     urbanDictionaryTab,
 } from './urban-dictionary.ts';
 
-const DEFINE_PATTERN = /\b(?:define|explain)\s+([\p{L}'-]+)/iu;
+// The whole query, because in "how to define a function" the words around it say it isn't about a word.
+const DEFINE_PATTERN = /^\s*(?:define|explain)\s+([\p{L}'-]+)[\s?!.]*$/iu;
 const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 // Keep each dictionary's entries apart. Bumped when what that dictionary caches changes.
 const OPEN_DICTIONARY_CACHE_PREFIX = 'open-dictionary:v1:';
@@ -74,7 +75,7 @@ async function render(
 }
 
 /**
- * The word after "define" or "explain" in the query, if any.
+ * The word in a query like "define awesome". Undefined when the query says anything more.
  */
 export function findWord(text: string): string | undefined {
     return DEFINE_PATTERN.exec(text)?.[1].toLowerCase();

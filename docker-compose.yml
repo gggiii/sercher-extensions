@@ -12,8 +12,8 @@ services:
       NODE_ENV: development
       SETTINGS_PASSWORD: ${SETTINGS_PASSWORD:-test}
     volumes:
-      # The mount keeps the folder name, because sercher keys settings and trust by it.
-      - .:/app/extensions/sercher-extensions
+      # sercher finds extension repos as <owner>/<repo>.
+      - .:/app/extensions/gggiii/sercher-extensions
       - storage:/app/storage
       - deno-cache:/app/.cache
 

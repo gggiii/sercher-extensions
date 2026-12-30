@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type {
-    ExtensionContext,
-    SearchQuery,
-} from '../vendor-types.js';
+import type { ExtensionContext, SearchQuery } from '../vendor-types.js';
 import { findPlace, pickPlace, type GeocodedPlace } from './places.js';
 
 function geocodedPlace(
@@ -79,7 +76,9 @@ describe('pickPlace', () => {
     });
 
     it('needs the exact name for loose searches', () => {
-        expect(pickPlace([geocodedPlace('Dinneri')], 'dinner', true)).toBeNull();
+        expect(
+            pickPlace([geocodedPlace('Dinneri')], 'dinner', true),
+        ).toBeNull();
     });
 
     it('takes big cities under another name for explicit searches only', () => {
@@ -183,8 +182,12 @@ describe('findPlace', () => {
     it('remembers unknown places too', async () => {
         const { context, requestedUrls } = createContext(undefined);
 
-        expect(await findPlace('nowhereville', false, query, context)).toBeNull();
-        expect(await findPlace('nowhereville', false, query, context)).toBeNull();
+        expect(
+            await findPlace('nowhereville', false, query, context),
+        ).toBeNull();
+        expect(
+            await findPlace('nowhereville', false, query, context),
+        ).toBeNull();
         expect(requestedUrls).toHaveLength(1);
     });
 

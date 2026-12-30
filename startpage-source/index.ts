@@ -13,6 +13,7 @@ import type {
     TimeRange,
     WebResult,
 } from '../vendor-types.js';
+import { BROWSER_USER_AGENT } from '../shared/browser-user-agent.ts';
 import {
     type AnubisChallenge,
     parseAnubisChallenge,
@@ -23,8 +24,7 @@ const ORIGIN = 'https://www.startpage.com';
 const SEARCH_URL = `${ORIGIN}/sp/search`;
 
 const HEADERS = {
-    'User-Agent':
-        'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36',
+    'User-Agent': BROWSER_USER_AGENT,
     Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
     'Accept-Language': 'en-US,en;q=0.5',
     'Upgrade-Insecure-Requests': '1',

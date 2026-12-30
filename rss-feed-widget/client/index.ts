@@ -11,7 +11,9 @@ const ACTIVE_CLASS = 'is-active';
 // The tabs arrive by stream after mounting, so one listener on the widget handles every tab.
 const mount: WidgetClient = (element) => {
     element.addEventListener('click', (event) => {
-        const clickedTab = (event.target as Element).closest<HTMLElement>(TAB_SELECTOR);
+        const clickedTab = (event.target as Element).closest<HTMLElement>(
+            TAB_SELECTOR,
+        );
 
         if (!clickedTab) return;
 
@@ -33,6 +35,9 @@ function showTab(shownTab: HTMLElement, element: HTMLElement) {
 
     // A class, not hidden, as sanitizing drops hidden from the server's markup
     for (const panel of element.querySelectorAll<HTMLElement>(PANEL_SELECTOR)) {
-        panel.classList.toggle(ACTIVE_CLASS, panel.dataset.rssFeedPanel === shownFeedId);
+        panel.classList.toggle(
+            ACTIVE_CLASS,
+            panel.dataset.rssFeedPanel === shownFeedId,
+        );
     }
 }

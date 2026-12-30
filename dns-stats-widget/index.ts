@@ -12,6 +12,8 @@ import type {
     DashboardWidgetExtension,
     DashboardWidgetRequest,
 } from '../vendor-types.js';
+import { toLanguageTag } from '../shared/language-tag.ts';
+import { readText } from '../shared/read-text.ts';
 import { adGuardHome } from './adguard-home.ts';
 import type {
     DnsServerSettings,
@@ -20,7 +22,11 @@ import type {
     DomainCount,
     HistoryUnit,
 } from './dns-service.ts';
-import { type QueryChart, type QueryChartBar, toQueryChart } from './query-chart.ts';
+import {
+    type QueryChart,
+    type QueryChartBar,
+    toQueryChart,
+} from './query-chart.ts';
 
 type DnsServiceId = keyof typeof DNS_SERVICES;
 
@@ -32,7 +38,7 @@ interface DnsStatsSettings {
 
 const DEFAULT_DNS_SERVICE_ID: DnsServiceId = 'adguard_home';
 // Keeps stats apart by server and account. Bumped when DnsStats changes.
-const DNS_STATS_CACHE_PREFIX = 'stats:v2:';
+const DNS_STATS_CACHE_PREFIX = 'stats:v1:';
 // Short, as the counts grow with every query, but long enough that reloading a dashboard doesn't hit the server.
 const DNS_STATS_CACHE_TTL_MS = 60 * 1000;
 const TOP_BLOCKED_DOMAINS_SHOWN = 5;
@@ -55,17 +61,25 @@ export default {
     stream,
 } satisfies DashboardWidgetExtension;
 
-function render(_request: DashboardWidgetRequest, context: ExtensionContext): Promise<string> {
+function render(
+    _request: DashboardWidgetRequest,
+    context: ExtensionContext,
+): Promise<string> {
     const settings = readSettings(context);
 
     if (!settings.server.url) {
-        return Promise.resolve(renderMessage(noServerMessage(DNS_SERVICES[settings.serviceId])));
+        return Promise.resolve(
+            renderMessage(noServerMessage(DNS_SERVICES[settings.serviceId])),
+        );
     }
 
     return Promise.resolve(eta.render('shell', {}));
 }
 
-async function* stream(request: DashboardWidgetRequest, context: ExtensionContext): AsyncGenerator<string> {
+async function* stream(
+    request: DashboardWidgetRequest,
+    context: ExtensionContext,
+): AsyncGenerator<string> {
     const settings = readSettings(context);
     const service = DNS_SERVICES[settings.serviceId];
 
@@ -81,7 +95,8 @@ async function* stream(request: DashboardWidgetRequest, context: ExtensionContex
 }
 
 function readSettings(context: ExtensionContext): DnsStatsSettings {
-    const { service, url, username, password, open_in_new_tab } = context.settings;
+    const { service, url, username, password, open_in_new_tab } =
+        context.settings;
 
     return {
         serviceId: readServiceId(service),
@@ -95,7 +110,8 @@ function readSettings(context: ExtensionContext): DnsStatsSettings {
 }
 
 function readServiceId(value: unknown): DnsServiceId {
-    const isKnownService = typeof value === 'string' && Object.hasOwn(DNS_SERVICES, value);
+    const isKnownService =
+        typeof value === 'string' && Object.hasOwn(DNS_SERVICES, value);
 
     return isKnownService ? (value as DnsServiceId) : DEFAULT_DNS_SERVICE_ID;
 }
@@ -113,7 +129,11 @@ async function lookUpStats(
 
     if (cached) return cached;
 
-    const stats = await DNS_SERVICES[serviceId].fetchStats(server, signal, context);
+    const stats = await DNS_SERVICES[serviceId].fetchStats(
+        server,
+        signal,
+        context,
+    );
 
     await context.cache.set(key, stats, DNS_STATS_CACHE_TTL_MS);
 
@@ -136,21 +156,44 @@ function renderStats(
         openInNewTab,
         languageTag: languageTag ?? '',
         protectionEnabled: stats.protectionEnabled,
-        period: formatPeriod(stats.history.length * HOURS_PER_HISTORY_UNIT[stats.historyUnit]),
+        period: formatPeriod(
+            stats.history.length * HOURS_PER_HISTORY_UNIT[stats.historyUnit],
+        ),
         totalQueries: countFormat.format(stats.totalQueries),
         blockedQueries: countFormat.format(stats.blockedQueries),
-        blockedShare: formatShare(share(stats.blockedQueries, stats.totalQueries), languageTag, 1),
-        averageResponse: formatAverageResponse(stats.averageResponseMs, languageTag),
+        blockedShare: formatShare(
+            share(stats.blockedQueries, stats.totalQueries),
+            languageTag,
+            1,
+        ),
+        averageResponse: formatAverageResponse(
+            stats.averageResponseMs,
+            languageTag,
+        ),
         chart: chart && toChartView(chart, stats.historyUnit, countFormat),
         topBlockedDomains: stats.topBlockedDomains
             .slice(0, TOP_BLOCKED_DOMAINS_SHOWN)
-            .map((domainCount) => toBlockedDomainView(domainCount, stats.blockedQueries, countFormat, languageTag)),
+            .map((domainCount) =>
+                toBlockedDomainView(
+                    domainCount,
+                    stats.blockedQueries,
+                    countFormat,
+                    languageTag,
+                ),
+            ),
     });
 }
 
-function toChartView(chart: QueryChart, historyUnit: HistoryUnit, countFormat: Intl.NumberFormat) {
+function toChartView(
+    chart: QueryChart,
+    historyUnit: HistoryUnit,
+    countFormat: Intl.NumberFormat,
+) {
     return {
-        bars: chart.bars.map((bar) => ({ ...bar, summary: summarizeBar(bar, countFormat) })),
+        bars: chart.bars.map((bar) => ({
+            ...bar,
+            summary: summarizeBar(bar, countFormat),
+        })),
         historyUnit,
     };
 }
@@ -158,7 +201,10 @@ function toChartView(chart: QueryChart, historyUnit: HistoryUnit, countFormat: I
 /**
  * "1,234 queries, 98 blocked", shown when hovering the bar. client/index.ts puts its time in front.
  */
-function summarizeBar(bar: QueryChartBar, countFormat: Intl.NumberFormat): string {
+function summarizeBar(
+    bar: QueryChartBar,
+    countFormat: Intl.NumberFormat,
+): string {
     return `${countFormat.format(bar.totalQueries)} queries, ${countFormat.format(bar.blockedQueries)} blocked`;
 }
 
@@ -181,7 +227,8 @@ function toBlockedDomainView(
         share: formatShare(shareOfBlocked, languageTag, 0),
         shareBarWidth: SHARE_BAR_WIDTH,
         // At least a dot, so a small share still shows.
-        shareBarFilledWidth: Math.round(Math.max(filledWidth, SHARE_BAR_HEIGHT) * 100) / 100,
+        shareBarFilledWidth:
+            Math.round(Math.max(filledWidth, SHARE_BAR_HEIGHT) * 100) / 100,
         shareBarHeight: SHARE_BAR_HEIGHT,
     };
 }
@@ -204,7 +251,8 @@ function unavailableMessage(service: DnsService, error: unknown): string {
  * "24 h", or in days once it's whole days past one, e.g. "7 days".
  */
 export function formatPeriod(periodHours: number): string {
-    const isWholeDays = periodHours > HOURS_PER_DAY && periodHours % HOURS_PER_DAY === 0;
+    const isWholeDays =
+        periodHours > HOURS_PER_DAY && periodHours % HOURS_PER_DAY === 0;
 
     if (isWholeDays) return `${periodHours / HOURS_PER_DAY} days`;
 
@@ -214,7 +262,10 @@ export function formatPeriod(periodHours: number): string {
 /**
  * "http-intake.logs." and "datadoghq.com". Only the last two labels count as registrable, so "co.uk" domains split one too far right.
  */
-export function splitDomain(domain: string): { subdomain: string; registrableDomain: string } {
+export function splitDomain(domain: string): {
+    subdomain: string;
+    registrableDomain: string;
+} {
     const labels = domain.split('.');
 
     if (labels.length <= 2) return { subdomain: '', registrableDomain: domain };
@@ -235,7 +286,11 @@ function share(part: number, whole: number): number {
 /**
  * "12.3%", with up to the given decimals.
  */
-function formatShare(value: number, languageTag: string | undefined, fractionDigits: number): string {
+function formatShare(
+    value: number,
+    languageTag: string | undefined,
+    fractionDigits: number,
+): string {
     return new Intl.NumberFormat(languageTag, {
         style: 'percent',
         maximumFractionDigits: fractionDigits,
@@ -245,23 +300,15 @@ function formatShare(value: number, languageTag: string | undefined, fractionDig
 /**
  * "12" milliseconds, with a decimal for the quick answers a cache gives, e.g. "0.4". The view adds the unit.
  */
-function formatAverageResponse(averageResponseMs: number, languageTag: string | undefined): string {
+function formatAverageResponse(
+    averageResponseMs: number,
+    languageTag: string | undefined,
+): string {
     const fractionDigits = averageResponseMs < 10 ? 1 : 0;
 
     return new Intl.NumberFormat(languageTag, {
         maximumFractionDigits: fractionDigits,
     }).format(averageResponseMs);
-}
-
-function readText(value: unknown): string {
-    return typeof value === 'string' ? value.trim() : '';
-}
-
-/**
- * "de-AT", or "de" without a region. Empty without either, which leaves it to the runtime.
- */
-function toLanguageTag({ language, region }: SearchLocale): string {
-    return [language, region].filter(Boolean).join('-');
 }
 
 // Keyed by the "service" setting's values in manifest.json.

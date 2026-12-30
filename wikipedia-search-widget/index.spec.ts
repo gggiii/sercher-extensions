@@ -167,15 +167,19 @@ describe('wikipedia extension', () => {
         );
     });
 
-    it('throws when the infobox request fails', async () => {
-        const { context } = contextFor(
+    it('shows the article without facts when the infobox request fails, and tries again next time', async () => {
+        const { context, fetch } = contextFor(
             pagesResponse(EINSTEIN),
             new Response('', { status: 429 }),
         );
 
-        await expect(render('albert einstein', context)).rejects.toThrow(
-            'rate limit',
-        );
+        const html = await render('albert einstein', context);
+
+        expect(html).toContain('German-born theoretical physicist');
+        expect(html).not.toContain('<table');
+
+        await render('albert einstein', context);
+        expect(fetch).toHaveBeenCalledTimes(4);
     });
 
     it('finds an article whose title differs from the query in case', async () => {
@@ -186,9 +190,9 @@ describe('wikipedia extension', () => {
         expect(await render('franz joseph', context)).toContain(
             'Franz Joseph I',
         );
-        expect(
-            new URL(fetch.mock.calls[1][0]).searchParams.get('page'),
-        ).toBe('Franz Joseph I');
+        expect(new URL(fetch.mock.calls[1][0]).searchParams.get('page')).toBe(
+            'Franz Joseph I',
+        );
     });
 
     it('caches misses', async () => {

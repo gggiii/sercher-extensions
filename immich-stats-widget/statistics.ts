@@ -3,6 +3,7 @@
  */
 
 import type { ExtensionContext } from '../vendor-types.js';
+import { HTTP_FORBIDDEN, HTTP_UNAUTHORIZED } from '../shared/http-status.ts';
 
 /**
  * How to reach the user's own server.
@@ -57,8 +58,6 @@ export interface ImmichServerUserUsage {
 }
 
 const IMMICH_STATISTICS_PATH = '/api/server/statistics';
-const HTTP_UNAUTHORIZED = 401;
-const HTTP_FORBIDDEN = 403;
 
 /**
  * The server's statistics. Throws when the server can't be reached or refuses the request.
@@ -68,10 +67,13 @@ export async function fetchStatistics(
     signal: AbortSignal | undefined,
     context: ExtensionContext,
 ): Promise<ImmichStatistics> {
-    const response = await context.fetch(`${server.url}${IMMICH_STATISTICS_PATH}`, {
-        headers: { 'x-api-key': server.apiKey, Accept: 'application/json' },
-        signal,
-    });
+    const response = await context.fetch(
+        `${server.url}${IMMICH_STATISTICS_PATH}`,
+        {
+            headers: { 'x-api-key': server.apiKey, Accept: 'application/json' },
+            signal,
+        },
+    );
 
     if (response.status === HTTP_UNAUTHORIZED) {
         throw new Error('Immich refused the API key');
@@ -79,17 +81,23 @@ export async function fetchStatistics(
 
     // Immich only gives its statistics to admins, and to keys that are allowed to read them.
     if (response.status === HTTP_FORBIDDEN) {
-        throw new Error('The API key needs to be an admin\'s, with the "server.statistics" permission');
+        throw new Error(
+            'The API key needs to be an admin\'s, with the "server.statistics" permission',
+        );
     }
 
     if (!response.ok) {
         throw new Error(`Immich responded with ${response.status}`);
     }
 
-    return toImmichStatistics((await response.json()) as ImmichServerStatistics);
+    return toImmichStatistics(
+        (await response.json()) as ImmichServerStatistics,
+    );
 }
 
-export function toImmichStatistics(statistics: ImmichServerStatistics): ImmichStatistics {
+export function toImmichStatistics(
+    statistics: ImmichServerStatistics,
+): ImmichStatistics {
     return {
         photoCount: statistics.photos,
         videoCount: statistics.videos,
