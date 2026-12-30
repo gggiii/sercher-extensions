@@ -4,73 +4,250 @@ These are the official extensions for [sercher](https://github.com/gggiii/serche
 
 ## What's included
 
+Click one with an arrow to see a screenshot of it.
+
 ### Sources
 
-| Extension           | What you get                       |
-| ------------------- | ---------------------------------- |
-| `bing-source`       | Web, image and news results        |
-| `brave-source`      | Image, news and video results      |
-| `duckduckgo-source` | Web, image, news and video results |
-| `startpage-source`  | Web results                        |
-| `yandex-source`     | Image results                      |
+- **Bing**: Web, image and news results (`bing-source`)
+- **Brave**: Image, news and video results (`brave-source`)
+- **DuckDuckGo**: Web, image, news and video results (`duckduckgo-source`)
+- **Startpage**: Web results (`startpage-source`)
+- **Yandex**: Image results (`yandex-source`)
 
 ### Suggestions
 
-| Extension                | What you get |
-| ------------------------ | ------------ |
-| `bing-suggestions`       | Suggestions  |
-| `duckduckgo-suggestions` | Suggestions  |
+- **Bing Suggestions**: Search suggestions (`bing-suggestions`)
+- **DuckDuckGo Suggestions**: Search suggestions (`duckduckgo-suggestions`)
 
 ### Search widgets
 
-| Extension                   | What it does                                                              |
-| --------------------------- | ------------------------------------------------------------------------- |
-| `ai-overview-search-widget` | Sums up the results with AI, using any OpenAI-compatible provider         |
-| `dictionary-search-widget`  | Looks up "define awesome" in Open Dictionary and Urban Dictionary         |
-| `math-search-widget`        | Works out "2 + 2" or "15% of 200", and draws a graph for "plot sin x"     |
-| `time-search-widget`        | Shows a clock and time zone map for "time", "time in tokyo" or "pst"      |
-| `wikipedia-search-widget`   | Adds a Wikipedia panel to the sidebar when your search matches an article |
+<details>
+<summary><b>AI Overview</b>: AI summary of the results, from any OpenAI-compatible provider</summary>
+<br>
+<p><code>ai-overview-search-widget</code></p>
+<img src="screenshots/ai-overview-search-widget.png" width="712" alt="Screenshot of AI Overview">
+</details>
+
+<details>
+<summary><b>Dictionary</b>: Definitions from Open Dictionary and Urban Dictionary</summary>
+<br>
+<p><code>dictionary-search-widget</code></p>
+<p>Example searches: <code>define awesome</code></p>
+<img src="screenshots/dictionary-search-widget.png" width="712" alt="Screenshot of Dictionary">
+</details>
+
+<details>
+<summary><b>Math</b>: Calculator and function graphs</summary>
+<br>
+<p><code>math-search-widget</code></p>
+<p>Example searches: <code>2 + 2</code>, <code>15% of 200</code>, <code>plot sin x</code></p>
+<img src="screenshots/math-search-widget.png" width="712" alt="Screenshot of Math">
+</details>
+
+<details>
+<summary><b>Time</b>: Current time in a place or time zone</summary>
+<br>
+<p><code>time-search-widget</code></p>
+<p>Example searches: <code>time</code>, <code>time in tokyo</code>, <code>pst</code></p>
+<img src="screenshots/time-search-widget.png" width="712" alt="Screenshot of Time">
+</details>
+
+<details>
+<summary><b>Wikipedia</b>: Summary and key facts from the matching Wikipedia article</summary>
+<br>
+<p><code>wikipedia-search-widget</code></p>
+<img src="screenshots/wikipedia-search-widget.png" width="300" alt="Screenshot of Wikipedia">
+</details>
 
 ### Dashboard widgets
 
-| Extension                | What it does                                                                      |
-| ------------------------ | --------------------------------------------------------------------------------- |
-| `beszel-hosts-widget`    | Shows which of your Beszel hosts are up, plus their CPU, memory, disk and uptime  |
-| `calendar-events-widget` | Lists what's coming up in your iCal calendars, with a colour for each one         |
-| `calendar-widget`        | A plain month calendar you can page through                                       |
-| `clock-widget`           | Tells the time, either yours or in a time zone you pick                           |
-| `dns-stats-widget`       | Shows how many queries AdGuard Home has blocked, and which domains it blocks most |
-| `immich-stats-widget`    | Counts your Immich photos and videos, and how much space they take up             |
-| `launchpad-widget`       | Links to your apps, with icons from selfh.st or your own                          |
-| `media-server-widget`    | Shows what's next up, recently added or playing now on Jellyfin                   |
-| `reddit-widget`          | Posts from your favourite subreddits, all together or in a tab each               |
-| `releases-widget`        | Keeps an eye on new releases from GitHub, GitLab, Codeberg and Docker Hub         |
-| `rss-feed-widget`        | The latest from your RSS and Atom feeds in one list                               |
-| `uptime-kuma-widget`     | Shows the monitors on an Uptime Kuma status page, with uptime and heartbeats      |
-| `weather-widget`         | The weather right now and for the next few hours                                  |
-| `youtube-widget`         | New videos from the YouTube channels you follow                                   |
+<details>
+<summary><b>Beszel Hosts</b>: Status, CPU, memory, disk and uptime of your Beszel hosts</summary>
+<br>
+<p><code>beszel-hosts-widget</code></p>
+<img src="screenshots/beszel-hosts-widget.png" width="624" alt="Screenshot of Beszel Hosts">
+</details>
+
+<details>
+<summary><b>Calendar Events</b>: Upcoming events from iCal calendars</summary>
+<br>
+<p><code>calendar-events-widget</code></p>
+<img src="screenshots/calendar-events-widget.png" width="400" alt="Screenshot of Calendar Events">
+</details>
+
+<details>
+<summary><b>Calendar</b>: Month calendar</summary>
+<br>
+<p><code>calendar-widget</code></p>
+<img src="screenshots/calendar-widget.png" width="400" alt="Screenshot of Calendar">
+</details>
+
+<details>
+<summary><b>Clock</b>: Current time, local or in a set time zone</summary>
+<br>
+<p><code>clock-widget</code></p>
+<img src="screenshots/clock-widget.png" width="400" alt="Screenshot of Clock">
+</details>
+
+<details>
+<summary><b>DNS Stats</b>: Query and blocking stats from AdGuard Home</summary>
+<br>
+<p><code>dns-stats-widget</code></p>
+<img src="screenshots/dns-stats-widget.png" width="400" alt="Screenshot of DNS Stats">
+</details>
+
+<details>
+<summary><b>Immich Stats</b>: Photo count, video count and storage use of an Immich server</summary>
+<br>
+<p><code>immich-stats-widget</code></p>
+<img src="screenshots/immich-stats-widget.png" width="400" alt="Screenshot of Immich Stats">
+</details>
+
+<details>
+<summary><b>Launchpad</b>: Links to your apps, with icons</summary>
+<br>
+<p><code>launchpad-widget</code></p>
+<img src="screenshots/launchpad-widget.png" width="944" alt="Screenshot of Launchpad">
+</details>
+
+<details>
+<summary><b>Media Server</b>: Next up, recently added or now playing on Jellyfin</summary>
+<br>
+<p><code>media-server-widget</code></p>
+<img src="screenshots/media-server-widget.png" width="944" alt="Screenshot of Media Server">
+</details>
+
+<details>
+<summary><b>Reddit</b>: Posts from chosen subreddits</summary>
+<br>
+<p><code>reddit-widget</code></p>
+<img src="screenshots/reddit-widget.png" width="624" alt="Screenshot of Reddit">
+</details>
+
+<details>
+<summary><b>Releases</b>: Latest releases from GitHub, GitLab, Codeberg and Docker Hub</summary>
+<br>
+<p><code>releases-widget</code></p>
+<img src="screenshots/releases-widget.png" width="400" alt="Screenshot of Releases">
+</details>
+
+<details>
+<summary><b>RSS Feed</b>: Latest items from RSS and Atom feeds</summary>
+<br>
+<p><code>rss-feed-widget</code></p>
+<img src="screenshots/rss-feed-widget.png" width="624" alt="Screenshot of RSS Feed">
+</details>
+
+<details>
+<summary><b>Uptime Kuma</b>: Monitors from an Uptime Kuma status page</summary>
+<br>
+<p><code>uptime-kuma-widget</code></p>
+<img src="screenshots/uptime-kuma-widget.png" width="624" alt="Screenshot of Uptime Kuma">
+</details>
+
+<details>
+<summary><b>Weather</b>: Current weather and hourly forecast</summary>
+<br>
+<p><code>weather-widget</code></p>
+<img src="screenshots/weather-widget.png" width="400" alt="Screenshot of Weather">
+</details>
+
+<details>
+<summary><b>YouTube</b>: Latest videos from chosen YouTube channels</summary>
+<br>
+<p><code>youtube-widget</code></p>
+<img src="screenshots/youtube-widget.png" width="944" alt="Screenshot of YouTube">
+</details>
 
 ### Enrichers
 
-| Extension         | What it does                                 |
-| ----------------- | -------------------------------------------- |
-| `github-enricher` | Adds a repository card to github.com results |
-| `npm-enricher`    | Adds a package card to npmjs.com results     |
+<details>
+<summary><b>GitHub</b>: Repository cards for github.com results</summary>
+<br>
+<p><code>github-enricher</code></p>
+<img src="screenshots/github-enricher.png" width="744" alt="Screenshot of GitHub">
+</details>
+
+<details>
+<summary><b>npm</b>: Package cards for npmjs.com results</summary>
+<br>
+<p><code>npm-enricher</code></p>
+<img src="screenshots/npm-enricher.png" width="744" alt="Screenshot of npm">
+</details>
 
 ### Themes
 
-| Extension                    | What it looks like                                                                             |
-| ---------------------------- | ---------------------------------------------------------------------------------------------- |
-| `catppuccin-frappe-theme`    | Catppuccin Frappé, or Latte in light mode, with pastel letters and pills, set in Nunito        |
-| `catppuccin-macchiato-theme` | The same, but with Macchiato as the dark side                                                  |
-| `catppuccin-mocha-theme`     | The same again with Mocha, the darkest of the three                                            |
-| `dracula-theme`              | Dracula, or Alucard in light mode, with a purple-pink logo, set in DM Sans and DM Mono         |
-| `google-theme`               | Looks like Google Search, from the logo and search box to the tabs and results                 |
-| `gruvbox-theme`              | Medium-contrast Gruvbox with a retro feel, set in Fira Code and Roboto Slab                    |
-| `ishi-theme`                 | A flat, quiet theme inspired by rock gardens, rice paper and moss, set in Newsreader and Inter |
-| `matcha-theme`               | Matcha green with a touch of hanko red, set in Shippori Mincho and Zen Kaku Gothic             |
-| `nord-theme`                 | Frosted Nord, set in Nord's own Rubik, Inter and Source Code Pro                               |
-| `paper-theme`                | Black ink on cream paper and no other colours, set in Bricolage Grotesque and EB Garamond      |
+The screenshots show light mode on the left and dark mode on the right.
+
+<details>
+<summary><b>Catppuccin Frappé</b></summary>
+<br>
+<p><code>catppuccin-frappe-theme</code></p>
+<img src="screenshots/catppuccin-frappe-theme.png" alt="Screenshot of Catppuccin Frappé">
+</details>
+
+<details>
+<summary><b>Catppuccin Macchiato</b></summary>
+<br>
+<p><code>catppuccin-macchiato-theme</code></p>
+<img src="screenshots/catppuccin-macchiato-theme.png" alt="Screenshot of Catppuccin Macchiato">
+</details>
+
+<details>
+<summary><b>Catppuccin Mocha</b></summary>
+<br>
+<p><code>catppuccin-mocha-theme</code></p>
+<img src="screenshots/catppuccin-mocha-theme.png" alt="Screenshot of Catppuccin Mocha">
+</details>
+
+<details>
+<summary><b>Dracula</b></summary>
+<br>
+<p><code>dracula-theme</code></p>
+<img src="screenshots/dracula-theme.png" alt="Screenshot of Dracula">
+</details>
+
+<details>
+<summary><b>Google</b></summary>
+<br>
+<p><code>google-theme</code></p>
+<img src="screenshots/google-theme.png" alt="Screenshot of Google">
+</details>
+
+<details>
+<summary><b>Gruvbox</b></summary>
+<br>
+<p><code>gruvbox-theme</code></p>
+<img src="screenshots/gruvbox-theme.png" alt="Screenshot of Gruvbox">
+</details>
+
+<details>
+<summary><b>Ishi</b></summary>
+<br>
+<p><code>ishi-theme</code></p>
+<img src="screenshots/ishi-theme.png" alt="Screenshot of Ishi">
+</details>
+
+<details>
+<summary><b>Matcha</b></summary>
+<br>
+<p><code>matcha-theme</code></p>
+<img src="screenshots/matcha-theme.png" alt="Screenshot of Matcha">
+</details>
+
+<details>
+<summary><b>Nord</b></summary>
+<br>
+<p><code>nord-theme</code></p>
+<img src="screenshots/nord-theme.png" alt="Screenshot of Nord">
+</details>
+
+<details>
+<summary><b>Paper</b></summary>
+<br>
+<p><code>paper-theme</code></p>
+<img src="screenshots/paper-theme.png" alt="Screenshot of Paper">
+</details>
 
 ## License
 

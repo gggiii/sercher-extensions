@@ -4,7 +4,8 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "./scripts/dev"
+    "dev": "./scripts/dev",
+    "screenshots": "./scripts/screenshots"
   },
   "dependencies": {
     "cheerio": "^1.2.0",

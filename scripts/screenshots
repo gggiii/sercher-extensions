@@ -1,0 +1,32 @@
+#!/bin/sh
+# Takes the README's screenshots and saves them to screenshots/<extension>.png.
+# Name extensions to take only theirs, e.g. ./scripts/screenshots weather-widget nord-theme
+set -eu
+
+checkout_dir=$(cd "$(dirname "$0")/.." && pwd)
+capture_dir=scripts/screenshot-capture
+extensions_dir=/app/extensions/gggiii/sercher-extensions
+output_dir=/tmp/screenshots
+cd "$checkout_dir"
+
+# Uses the image as it is. After changing sercher itself, run `docker compose build`.
+docker image inspect sercher-base > /dev/null 2>&1 || docker compose build
+
+# homelab.example.com gets a public address, as sercher blocks private ones, but homelab.ts answers for it.
+container=$(docker run --rm --detach \
+  --add-host homelab.example.com:203.0.113.1 \
+  --env NODE_OPTIONS="--import $extensions_dir/$capture_dir/homelab.ts" \
+  --env DEFAULT_DRIVER=fetch \
+  --volume "$checkout_dir:$extensions_dir" \
+  --volume "$checkout_dir/$capture_dir/sample-extensions:/app/extensions/screenshots/samples:ro" \
+  sercher-base)
+trap 'docker stop "$container" > /dev/null' EXIT
+trap 'exit 130' INT TERM
+
+capture_status=0
+docker exec "$container" node "$extensions_dir/$capture_dir/capture.ts" "$output_dir" "$@" || capture_status=$?
+
+# Copied out instead of written to the mount, so the files belong to whoever runs this.
+mkdir -p screenshots
+docker cp --quiet "$container:$output_dir/." screenshots
+exit "$capture_status"

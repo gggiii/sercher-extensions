@@ -44,6 +44,17 @@ Under the [Apache License 2.0](#apache-license-20):
 
 - **[selfh.st/icons](https://selfh.st/icons/)**: the app icons `launchpad-widget` shows by name, loaded from their repository, https://github.com/selfhst/icons, unchanged. Under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/).
 
+## Screenshots
+
+What the pictures in `screenshots` show from others:
+
+- **Film posters** (`media-server-widget`), from [Wikimedia Commons](https://commons.wikimedia.org):
+  - Big Buck Bunny, Sintel and Tears of Steel: (CC) Blender Foundation. Under [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/).
+  - Spring: (CC) Blender Foundation. Under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/).
+  - The Kid and Safety Last!: in the public domain.
+- **NASA's videos and pictures** (`youtube-widget`, `rss-feed-widget`): courtesy of NASA, which doesn't endorse this project.
+- **Wikipedia and Wiktionary text** (`wikipedia-search-widget`, `dictionary-search-widget` and the themes): by their contributors, under [Creative Commons Attribution-ShareAlike 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
 Logos and product names belong to their owners, and showing them doesn't mean they endorse this project.
 
 ## Licence texts
