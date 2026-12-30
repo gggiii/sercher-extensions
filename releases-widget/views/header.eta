@@ -1,0 +1,3 @@
+<%/* The title row's content: the widget's name and, once the releases loaded, how many repositories it lists */%>
+<span class="releases-title">Releases</span>
+<% if (it.summary) { %><span class="releases-summary"><%= it.summary %></span><% } %>

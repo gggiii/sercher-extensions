@@ -1,0 +1,6 @@
+{
+  "name": "Google",
+  "permissions": {
+    "hosts": ["www.google.com"]
+  }
+}

@@ -1,0 +1,22 @@
+<%/* Laid out like the releases widget's rows: a tile, a name over its detail, and the value at the end */%>
+<section class="panel calendar-events" aria-label="Upcoming events">
+  <div class="calendar-events-heading"><%~ include('header') %></div>
+  <% if (it.rows.length === 0) { %>
+  <p class="ui-muted">No upcoming events.</p>
+  <% } else { %>
+  <ul class="calendar-events-list">
+    <% it.rows.forEach((row) => { %>
+    <li class="calendar-events-item">
+      <% if (row.url) { %>
+      <a class="calendar-events-row" href="<%= row.url %>"><%~ include('event', { row }) %></a>
+      <% } else { %>
+      <div class="calendar-events-row"><%~ include('event', { row }) %></div>
+      <% } %>
+    </li>
+    <% }) %>
+  </ul>
+  <% } %>
+  <% if (it.failedCalendarNames.length) { %>
+  <p class="ui-muted"><small>Couldn't load <%= it.failedCalendarNames.join(', ') %>.</small></p>
+  <% } %>
+</section>

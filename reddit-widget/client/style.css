@@ -1,0 +1,91 @@
+/* Linked into the widget's frame, so every rule stays under .reddit */
+
+/* Only the picked tab's list shows. client/index.ts moves .is-active. */
+.reddit .reddit-panel:not(.is-active) {
+  display: none;
+}
+
+.reddit .reddit-posts {
+  display: grid;
+  gap: var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+/* The rules below follow the RSS feed's items, through the same tokens */
+.reddit .reddit-post {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.reddit .reddit-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.reddit .reddit-link {
+  display: block;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.reddit .reddit-link:hover .ui-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.reddit .reddit-link:visited .ui-title {
+  color: var(--color-link-visited);
+}
+
+.reddit .reddit-link:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 4px;
+}
+
+.reddit .reddit-site {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.reddit .reddit-subreddit {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foreground);
+}
+
+.reddit .reddit-published {
+  flex-shrink: 0;
+  color: var(--color-subtle-foreground);
+}
+
+/* Smaller than a result's title, as a panel is narrower than the results column */
+.reddit .reddit-link .ui-title {
+  margin: 2px 0 var(--space-1);
+  font-size: var(--font-size-base);
+}
+
+.reddit .reddit-stats {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-subtle-foreground);
+}
+
+.reddit .reddit-stat + .reddit-stat::before {
+  margin: 0 var(--space-1);
+  content: "·";
+}
+
+/* Reddit's thumbnails are small, so a square keeps them sharp beside the subreddit line, title and stats */
+.reddit .reddit-thumbnail {
+  flex-shrink: 0;
+  width: 56px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: var(--color-muted);
+  border-radius: var(--radius-sm);
+}

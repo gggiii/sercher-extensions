@@ -1,0 +1,22 @@
+{
+  "name": "Dictionary",
+  "settings": [
+    {
+      "key": "open_dictionary",
+      "type": "boolean",
+      "label": "Open Dictionary",
+      "description": "Show definitions from Open Dictionary.",
+      "default": true
+    },
+    {
+      "key": "urban_dictionary",
+      "type": "boolean",
+      "label": "Urban Dictionary",
+      "description": "Show slang definitions from Urban Dictionary.",
+      "default": true
+    }
+  ],
+  "permissions": {
+    "hosts": ["raw.githubusercontent.com", "api.urbandictionary.com"]
+  }
+}

@@ -1,0 +1,133 @@
+/* Gruvbox at medium contrast, light and dark, overriding the app's tokens in public/styles/theme.css.
+   Each colour is named after its Gruvbox swatch: the faded accents in light, the bright ones in dark. */
+
+/* Retro type, after the Gruvbox web themes: Fira Code for the interface, Roboto Slab for reading.
+   Both from Google Fonts, served by sercher from ../fonts/. */
+@font-face {
+  font-family: 'Fira Code';
+  src: url('../fonts/FiraCode-Latin.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Fira Code';
+  src: url('../fonts/FiraCode-LatinExt.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Roboto Slab';
+  src: url('../fonts/RobotoSlab-Latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Roboto Slab';
+  src: url('../fonts/RobotoSlab-LatinExt.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  /* Base: the page, its text and panels */
+  --color-background: light-dark(#fbf1c7, #282828); /* bg0 */
+  --color-foreground: light-dark(#3c3836, #ebdbb2); /* fg */
+  --color-card: light-dark(#f2e5bc, #32302f); /* bg0_s */
+  --color-primary: light-dark(#af3a03, #fe8019); /* orange */
+  --color-primary-foreground: light-dark(#fbf1c7, #282828); /* bg0 */
+  --color-destructive: light-dark(#9d0006, #fb4934); /* red */
+  --color-success: light-dark(#79740e, #b8bb26); /* green */
+  --color-success-foreground: light-dark(#fbf1c7, #282828); /* bg0 */
+  --color-overlay-bg: rgb(29 32 33 / 0.6); /* dark bg0_h */
+  --color-backdrop: rgb(29 32 33 / 0.35);
+  --color-overlay-text: #ebdbb2; /* dark fg */
+
+  /* Gruvbox's bg and fg steps, in place of the greys the app mixes. Light lines sit a step darker,
+     because its card is already darker than the page. */
+  --color-muted: light-dark(#ebdbb2, #3c3836); /* bg1 */
+  --color-muted-foreground: light-dark(#504945, #d5c4a1); /* fg2 */
+  --color-subtle-foreground: light-dark(#7c6f64, #a89984); /* fg4 */
+  --color-accent: light-dark(#d5c4a1, #504945); /* bg2 */
+  --color-border: light-dark(#d5c4a1, #3c3836); /* bg2, bg1 */
+  --color-input: light-dark(#bdae93, #504945); /* bg3, bg2 */
+  --color-link: light-dark(#076678, #83a598); /* blue */
+  --color-link-visited: light-dark(#8f3f71, #d3869b); /* purple */
+
+  /* Code as Gruvbox colours it: aqua keys, green strings, gray comments */
+  --color-syntax-key: light-dark(#427b58, #8ec07c); /* aqua */
+  --color-syntax-comment: #928374; /* gray */
+
+  /* Slab for reading, Fira Code for code and everything around the results */
+  --font-sans: 'Roboto Slab', Georgia, serif;
+  --font-mono: 'Fira Code', ui-monospace, monospace;
+  --font-weight-title: var(--font-weight-normal);
+
+  /* Squared off like an old terminal: barely rounded corners, pills included */
+  --radius: 4px;
+  --radius-pill: var(--radius);
+
+  /* Hard offset shadows in place of soft ones, and a solid top bar without blur */
+  --shadow-sm: 2px 2px 0 light-dark(#d5c4a1, #1d2021); /* bg2, dark bg0_h */
+  --shadow-md: 4px 4px 0 light-dark(#d5c4a1, #1d2021); /* bg2, dark bg0_h */
+  --color-header-bg: var(--color-background);
+  --top-bar-blur: 0px;
+
+  /* Plain text tabs, the active one underlined in orange */
+  --tab-hover-bg: transparent;
+  --tab-active-bg: transparent;
+  --tab-indicator-width: 2px;
+}
+
+/* Interface: Fira Code on everything around the reading text */
+
+.logo,
+.search-form,
+.suggestion-list,
+.tab,
+.filters-toggle,
+.filters-form,
+.button,
+.panel-title,
+.pagination,
+.page-title,
+.result-title,
+.result-site,
+.source-badge {
+  font-family: var(--font-mono);
+}
+
+/* Logo: orange with a hard yellow shadow, like an old arcade title */
+.logo {
+  letter-spacing: -0.02em;
+  text-shadow: 0.06em 0.06em 0 light-dark(#b57614, #fabd2f); /* yellow */
+}
+
+/* The open suggestions keep the box's square corners instead of the pill's curve */
+.search-form {
+  --open-corner-radius: var(--radius);
+}
+
+.tab {
+  border-radius: 0;
+}
+
+::selection {
+  background: light-dark(#d5c4a1, #504945); /* bg2 */
+}

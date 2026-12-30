@@ -1,0 +1,4 @@
+<section class="panel">
+  <%~ include('header') %>
+  <p class="ui-muted"><%= it.message %></p>
+</section>

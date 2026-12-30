@@ -1,0 +1,21 @@
+<%/* Laid out like the RSS feed's items: the subreddit line and title as one link, the stats under it, the thumbnail at the end */%>
+<ul class="reddit-posts">
+  <% it.posts.forEach((post) => { %>
+  <li class="reddit-post">
+    <div class="reddit-body">
+      <a class="reddit-link" href="<%= post.url %>"<% if (it.openInNewTab) { %> target="_blank" rel="noopener noreferrer"<% } %>>
+        <% if (it.showSubredditNames || post.publishedAgo) { %>
+        <span class="reddit-site">
+          <% if (it.showSubredditNames) { %><span class="reddit-subreddit"><%= post.subredditName %></span><% } %>
+          <% if (post.publishedAgo) { %><span class="reddit-published"><% if (it.showSubredditNames) { %><span aria-hidden="true">·</span> <% } %><time datetime="<%= post.publishedAt %>"><%= post.publishedAgo %></time></span><% } %>
+        </span>
+        <% } %>
+        <h3 class="ui-title"><%= post.title %></h3>
+      </a>
+      <%/* On one line, so no whitespace between the parts: CSS spaces them */%>
+      <p class="reddit-stats"><% post.statParts.forEach((part) => { %><span class="reddit-stat"><%= part %></span><% }) %></p>
+    </div>
+    <% if (it.showThumbnails && post.thumbnailUrl) { %><img class="reddit-thumbnail ui-image" src="<%= post.thumbnailUrl %>" alt="" loading="lazy"><% } %>
+  </li>
+  <% }) %>
+</ul>

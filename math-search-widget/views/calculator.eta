@@ -1,0 +1,49 @@
+<section class="panel math math-calculator" aria-label="Calculator" data-math-calculator data-math-answer="<%= it.answer %>" data-math-expression="<%= it.expression ?? '' %>">
+  <%~ include('header') %>
+  <div class="math-display">
+    <button class="math-history" type="button" title="Edit this calculation" data-math-history><%= it.history %></button>
+    <%/* The sanitizer drops value, so the client fills it in from data-math-value */%>
+    <input class="math-input" type="text" aria-label="Expression" placeholder="0" data-math-input data-math-value="<%= it.value %>">
+  </div>
+  <div class="math-keys">
+    <button class="button button-ghost math-mode-key" type="button" data-math-action="angle" data-math-angle="rad">Rad</button>
+    <button class="button button-ghost math-mode-key" type="button" data-math-action="angle" data-math-angle="deg">Deg</button>
+    <button class="button button-ghost" type="button" aria-label="Factorial" data-math-key="!">x!</button>
+    <button class="button button-ghost" type="button" data-math-key="(">(</button>
+    <button class="button button-ghost" type="button" data-math-key=")">)</button>
+    <button class="button button-ghost" type="button" aria-label="Percent" data-math-key="%">%</button>
+    <button class="button button-secondary math-key-operator" type="button" aria-label="All clear" data-math-action="clear">AC</button>
+
+    <button class="button button-ghost math-mode-key" type="button" aria-label="Inverse functions" data-math-action="inverse">Inv</button>
+    <button class="button button-ghost" type="button" data-math-key="sin(" data-math-inverse-key="sin⁻¹(" data-math-inverse-label="sin⁻¹">sin</button>
+    <button class="button button-ghost" type="button" data-math-key="ln(" data-math-inverse-key="e^(" data-math-inverse-label="eˣ">ln</button>
+    <button class="button button-secondary" type="button" data-math-key="7">7</button>
+    <button class="button button-secondary" type="button" data-math-key="8">8</button>
+    <button class="button button-secondary" type="button" data-math-key="9">9</button>
+    <button class="button button-secondary math-key-operator" type="button" aria-label="Divide" data-math-key="÷">÷</button>
+
+    <button class="button button-ghost" type="button" aria-label="Pi" data-math-key="π">π</button>
+    <button class="button button-ghost" type="button" data-math-key="cos(" data-math-inverse-key="cos⁻¹(" data-math-inverse-label="cos⁻¹">cos</button>
+    <button class="button button-ghost" type="button" data-math-key="log(" data-math-inverse-key="10^(" data-math-inverse-label="10ˣ">log</button>
+    <button class="button button-secondary" type="button" data-math-key="4">4</button>
+    <button class="button button-secondary" type="button" data-math-key="5">5</button>
+    <button class="button button-secondary" type="button" data-math-key="6">6</button>
+    <button class="button button-secondary math-key-operator" type="button" aria-label="Multiply" data-math-key="×">×</button>
+
+    <button class="button button-ghost" type="button" aria-label="Euler's number" data-math-key="e">e</button>
+    <button class="button button-ghost" type="button" data-math-key="tan(" data-math-inverse-key="tan⁻¹(" data-math-inverse-label="tan⁻¹">tan</button>
+    <button class="button button-ghost" type="button" data-math-key="√(" data-math-inverse-key="²" data-math-inverse-label="x²">√</button>
+    <button class="button button-secondary" type="button" data-math-key="1">1</button>
+    <button class="button button-secondary" type="button" data-math-key="2">2</button>
+    <button class="button button-secondary" type="button" data-math-key="3">3</button>
+    <button class="button button-secondary math-key-operator" type="button" aria-label="Subtract" data-math-key="−">−</button>
+
+    <button class="button button-ghost" type="button" aria-label="Previous answer" data-math-key="Ans">Ans</button>
+    <button class="button button-ghost" type="button" aria-label="Times ten to the power of" data-math-key="E">EXP</button>
+    <button class="button button-ghost" type="button" aria-label="Power" data-math-key="^">xʸ</button>
+    <button class="button button-secondary" type="button" data-math-key="0">0</button>
+    <button class="button button-secondary" type="button" aria-label="Decimal point" data-math-key=".">.</button>
+    <button class="button button-primary" type="button" aria-label="Equals" data-math-action="equals">=</button>
+    <button class="button button-secondary math-key-operator" type="button" aria-label="Add" data-math-key="+">+</button>
+  </div>
+</section>

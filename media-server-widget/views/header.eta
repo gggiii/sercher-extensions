@@ -1,0 +1,5 @@
+<%/* The title row: the mode's name, opening the server once there is one, and the server's name beside it */%>
+<div class="media-server-heading">
+  <h2 class="media-server-title"><% if (it.serverUrl) { %><a href="<%= it.serverUrl %>"><%= it.title %></a><% } else { %><%= it.title %><% } %></h2>
+  <% if (it.serviceName) { %><span class="media-server-service"><%= it.serviceName %></span><% } %>
+</div>

@@ -1,0 +1,20 @@
+<%/* Laid out like the app's news results: the site line and title as one link, the summary under it, the picture at the end */%>
+<ul class="rss-feed-items">
+  <% it.items.forEach((item) => { %>
+  <li class="rss-feed-item">
+    <div class="rss-feed-body">
+      <a class="rss-feed-link" href="<%= item.url %>"<% if (it.openInNewTab) { %> target="_blank" rel="noopener noreferrer"<% } %>>
+        <% if (it.showFeedNames || item.publishedAgo) { %>
+        <span class="rss-feed-site">
+          <% if (it.showFeedNames) { %><span class="rss-feed-source"><%= item.feedName %></span><% } %>
+          <% if (item.publishedAgo) { %><span class="rss-feed-published"><% if (it.showFeedNames) { %><span aria-hidden="true">·</span> <% } %><time datetime="<%= item.publishedAt %>"><%= item.publishedAgo %></time></span><% } %>
+        </span>
+        <% } %>
+        <h3 class="ui-title"><%= item.title %></h3>
+      </a>
+      <% if (it.showSummaries && item.summary) { %><p class="ui-description"><%= item.summary %></p><% } %>
+    </div>
+    <% if (it.showImages && item.imageUrl) { %><img class="rss-feed-thumbnail ui-image" src="<%= item.imageUrl %>" alt="" loading="lazy"><% } %>
+  </li>
+  <% }) %>
+</ul>

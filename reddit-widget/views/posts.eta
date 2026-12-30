@@ -1,0 +1,30 @@
+<%
+const listOptions = { showThumbnails: it.showThumbnails, openInNewTab: it.openInNewTab };
+const hasTabs = it.tabs.length > 1;
+%>
+<section class="panel reddit" aria-label="Reddit">
+  <% if (it.posts.length === 0) { %>
+  <p class="ui-muted">No posts yet.</p>
+  <% } else if (!hasTabs) { %>
+  <%~ include('post-list', { ...listOptions, posts: it.posts, showSubredditNames: false }) %>
+  <% } else { %>
+  <%/* Each tab has a whole list of its own. client/index.ts shows the picked one. */%>
+  <div class="tab-bar">
+    <button class="button button-ghost tab is-active" type="button" data-reddit-tab="all">All</button>
+    <% it.tabs.forEach((tab) => { %>
+    <button class="button button-ghost tab" type="button" data-reddit-tab="<%= tab.subredditId %>"><%= tab.subredditName %></button>
+    <% }) %>
+  </div>
+  <div class="reddit-panel is-active" data-reddit-panel="all">
+    <%~ include('post-list', { ...listOptions, posts: it.posts, showSubredditNames: true }) %>
+  </div>
+  <% it.tabs.forEach((tab) => { %>
+  <div class="reddit-panel" data-reddit-panel="<%= tab.subredditId %>">
+    <%~ include('post-list', { ...listOptions, posts: tab.posts, showSubredditNames: false }) %>
+  </div>
+  <% }) %>
+  <% } %>
+  <% if (it.failedNames.length) { %>
+  <p class="ui-muted"><small>Couldn't load <%= it.failedNames.join(', ') %>.</small></p>
+  <% } %>
+</section>

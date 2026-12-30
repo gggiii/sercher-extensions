@@ -1,0 +1,22 @@
+<%/* The large, filled picture of one of the WeatherIcon names in conditions.ts. client/style.css colours each part by its class.
+   Same-coloured circles and rects overlap into one cloud, as nothing in them is stroked or see-through. */%>
+<%
+const cloud = '<g class="weather-art-cloud"><circle cx="24" cy="43" r="17"></circle><circle cx="47" cy="33" r="24"></circle><circle cx="68" cy="50" r="16"></circle><rect x="7" y="42" width="70" height="24" rx="12"></rect></g>';
+// Smaller and higher, to leave room for what falls from it.
+const raisedCloud = '<g class="weather-art-cloud"><circle cx="27" cy="30" r="13"></circle><circle cx="45" cy="22" r="18"></circle><circle cx="61" cy="33" r="12"></circle><rect x="14" y="29" width="56" height="18" rx="9"></rect></g>';
+const backCloud = '<g class="weather-art-cloud-back"><circle cx="58" cy="22" r="18"></circle><circle cx="77" cy="31" r="13"></circle><rect x="42" y="22" width="48" height="22" rx="11"></rect></g>';
+// A moon is a disc with a bite out of it, in the panel's own colour.
+const moon = (cx, cy, r) => `<circle class="weather-art-moon" cx="${cx}" cy="${cy}" r="${r}"></circle><circle class="weather-art-moon-bite" cx="${cx + r * 0.55}" cy="${cy - r * 0.45}" r="${r * 0.8}"></circle>`;
+const pictures = {
+  clear: '<path class="weather-art-sun-rays" d="M48 11V4M48 59v7M24 35h-7M72 35h7M65 18l5-5M31 18l-5-5M65 52l5 5M31 52l-5 5"></path><circle class="weather-art-sun" cx="48" cy="35" r="18"></circle>',
+  'clear-night': moon(48, 35, 24),
+  'partly-cloudy': '<circle class="weather-art-sun" cx="66" cy="22" r="17"></circle>' + cloud,
+  'partly-cloudy-night': moon(66, 22, 17) + cloud,
+  cloudy: backCloud + cloud,
+  fog: raisedCloud + '<path class="weather-art-fog" d="M18 55h52M28 64h36"></path>',
+  rain: raisedCloud + '<path class="weather-art-rain" d="M29 53l-4 10M43 53l-4 10M57 53l-4 10"></path>',
+  snow: raisedCloud + '<g class="weather-art-snow"><circle cx="28" cy="57" r="3"></circle><circle cx="42" cy="63" r="3"></circle><circle cx="56" cy="57" r="3"></circle></g>',
+  thunderstorm: raisedCloud + '<path class="weather-art-bolt" d="M46 42l-10 14h8l-4 12 14-18h-8l4-8z"></path>',
+};
+%>
+<svg class="weather-art" viewBox="0 0 96 70" aria-hidden="true"><%~ pictures[it.icon] %></svg>

@@ -1,0 +1,132 @@
+/* Dracula, with its official light variant Alucard, overriding the app's tokens in
+   public/styles/theme.css. Each colour is named after its swatch in Dracula's spec. */
+
+/* DM Sans and DM Mono, the pair draculatheme.com itself is set in. From Google Fonts, served by
+   sercher from ../fonts/. */
+@font-face {
+  font-family: 'DM Sans';
+  src: url('../fonts/DMSans-Latin.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'DM Sans';
+  src: url('../fonts/DMSans-LatinExt.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* DM Mono has no variable file, so its two weights in use come separately */
+@font-face {
+  font-family: 'DM Mono';
+  src: url('../fonts/DMMono-Latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'DM Mono';
+  src: url('../fonts/DMMono-LatinExt.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'DM Mono';
+  src: url('../fonts/DMMono-Medium-Latin.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'DM Mono';
+  src: url('../fonts/DMMono-Medium-LatinExt.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  /* Base: the page, its text and panels, which take the darker background Dracula gives sidebars */
+  --color-background: light-dark(#fffbeb, #282a36); /* background */
+  --color-foreground: light-dark(#1f1f1f, #f8f8f2); /* foreground */
+  --color-card: light-dark(#ffffff, #21222c); /* background dark */
+  --color-primary: light-dark(#644ac9, #bd93f9); /* purple */
+  --color-primary-foreground: light-dark(#fffbeb, #282a36); /* background */
+  --color-destructive: light-dark(#cb3a2a, #ff5555); /* red */
+  --color-success: light-dark(#14710a, #50fa7b); /* green */
+  --color-success-foreground: light-dark(#fffbeb, #282a36); /* background */
+
+  /* Lines take the selection colour, the greys between stay mixed from the base */
+  --color-border: light-dark(#cfcfde, #44475a); /* selection */
+  /* Links are cyan in Dracula, visited ones its signature pink */
+  --color-link: light-dark(#036a96, #8be9fd); /* cyan */
+  --color-link-visited: light-dark(#a3144d, #ff79c6); /* pink */
+
+  /* Code as Dracula colours it: cyan keys, yellow strings, comment purple-grey */
+  --color-syntax-key: var(--color-link);
+  --color-syntax-value: light-dark(#846e15, #f1fa8c); /* yellow */
+  --color-syntax-comment: light-dark(#635d97, #6272a4); /* comment */
+
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, monospace;
+
+  /* The spec wants shadows in the background's own hue and no darker than the surface below */
+  --shadow-sm: 0 1px 2px
+    light-dark(rgb(100 74 201 / 0.08), rgb(25 26 33 / 0.5)); /* purple, background darker */
+  --shadow-md: 0 2px 10px
+    light-dark(rgb(100 74 201 / 0.12), rgb(25 26 33 / 0.6)); /* purple, background darker */
+}
+
+/* Logo: Dracula's purple fading into its pink */
+.logo {
+  background: linear-gradient(
+    90deg,
+    light-dark(#644ac9, #bd93f9),
+    light-dark(#a3144d, #ff79c6)
+  ); /* purple, pink */
+  background-clip: text;
+  color: transparent;
+}
+
+/* The spec underlines links, so result titles carry a faint one that firms up on hover */
+.result-title {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+  text-underline-offset: 3px;
+}
+
+.result-link:hover .result-title {
+  text-decoration-color: currentColor;
+}
+
+/* The active tab takes the selection colour, with a pink marker under it */
+.tab.is-active {
+  background: light-dark(#cfcfde, #44475a); /* selection */
+  box-shadow: inset 0 -2px 0 light-dark(#a3144d, #ff79c6); /* pink */
+}
+
+::selection {
+  background: light-dark(#cfcfde, #44475a); /* selection */
+}

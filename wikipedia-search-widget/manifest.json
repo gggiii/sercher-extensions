@@ -1,0 +1,6 @@
+{
+  "name": "Wikipedia",
+  "permissions": {
+    "hosts": ["en.wikipedia.org"]
+  }
+}

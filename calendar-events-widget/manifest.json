@@ -1,0 +1,47 @@
+{
+  "name": "Calendar Events",
+  "settings": [
+    {
+      "key": "calendars",
+      "type": "array",
+      "itemType": "object",
+      "label": "Calendars",
+      "description": "The calendars whose upcoming events are merged into one list. A calendar without a link is skipped.",
+      "fields": [
+        {
+          "key": "name",
+          "label": "Name",
+          "description": "Shown under each of its events. Left empty, the calendar's own name."
+        },
+        {
+          "key": "url",
+          "label": "iCal link",
+          "description": "The calendar's .ics address, e.g. Google Calendar's \"Secret address in iCal format\". A webcal:// link works with https:// in its place."
+        },
+        {
+          "key": "color",
+          "label": "Colour",
+          "description": "Marks its events, as a hex colour such as #3b82f6 or a CSS colour name such as teal. Left empty, a colour is picked by the calendar's place in the list."
+        }
+      ],
+      "default": []
+    },
+    {
+      "key": "limit",
+      "type": "integer",
+      "label": "Number of events",
+      "description": "How many of the next events to show, across all calendars.",
+      "default": 4
+    },
+    {
+      "key": "time_zone",
+      "type": "string",
+      "label": "Time zone",
+      "description": "The time zone the events' days and times are shown in, such as Europe/Vienna. Left empty, the first calendar's own, or UTC when it names none.",
+      "default": ""
+    }
+  ],
+  "permissions": {
+    "settingHosts": ["calendars.url"]
+  }
+}

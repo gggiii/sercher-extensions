@@ -1,0 +1,173 @@
+/* Linked page-wide wherever the widget renders, so every rule stays under .immich-stats or is named immich-stats- */
+
+/* Laid out like the DNS stats, so both widgets line up side by side */
+.immich-stats {
+  --immich-stats-share-bar-width: 64px;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font-variant-numeric: tabular-nums;
+
+  /* Sizes below follow the widget's own width, as a dashboard column can be narrow or wide */
+  container: immich-stats / inline-size;
+}
+
+.immich-stats :is(h2, h3, dl, dd, ol) {
+  margin: 0;
+}
+
+.immich-stats ol {
+  padding: 0;
+  list-style: none;
+}
+
+/* Header: the service, linking to the server. Sized like the weather's and calendar's, so titles line up. */
+.immich-stats .immich-stats-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.immich-stats .immich-stats-service {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.immich-stats .immich-stats-service a {
+  color: var(--color-foreground);
+  text-decoration: none;
+}
+
+.immich-stats .immich-stats-service a:hover {
+  text-decoration: underline;
+}
+
+/* Photos, videos and storage as cards in one row, spaced like the weather's stat cards */
+.immich-stats .immich-stats-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.immich-stats .immich-stats-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3);
+  background: var(--color-muted);
+  border-radius: var(--radius-md);
+}
+
+.immich-stats .immich-stats-card :is(dt, .immich-stats-card-note) {
+  overflow: hidden;
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-snug);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.immich-stats .immich-stats-card-note {
+  color: var(--color-subtle-foreground);
+}
+
+.immich-stats .immich-stats-card-value {
+  overflow: hidden;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
+  color: var(--color-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.immich-stats .immich-stats-card-unit {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-muted-foreground);
+}
+
+/* The top users, under a title like the app's .panel-title.
+   Spacing steps down with closeness: space-4 between sections, space-3 from a title to its content, space-2 between rows. */
+.immich-stats .immich-stats-section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.immich-stats .immich-stats-section-title {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--leading-snug);
+  color: var(--color-muted-foreground);
+}
+
+/* Each user with their storage, its share of the server's as a bar, and as a number at the end */
+.immich-stats .immich-stats-users {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.immich-stats .immich-stats-user {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto var(--immich-stats-share-bar-width) 4ch;
+  align-items: center;
+  gap: var(--space-3);
+  line-height: var(--leading-snug);
+}
+
+/* The name gives way to the rest, cutting a long one off */
+.immich-stats .immich-stats-user-name {
+  overflow: hidden;
+  color: var(--color-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The row's size, ranked below the name by colour alone, so the row keeps one baseline */
+.immich-stats .immich-stats-user-size {
+  color: var(--color-muted-foreground);
+  text-align: right;
+}
+
+/* As wide as the share-bar SVG units in index.ts, so its rounded ends stay round */
+.immich-stats .immich-stats-share-bar {
+  display: block;
+  width: var(--immich-stats-share-bar-width);
+  height: 4px;
+}
+
+.immich-stats .immich-stats-share-track {
+  fill: var(--color-muted);
+}
+
+.immich-stats .immich-stats-share-fill {
+  fill: var(--color-primary);
+}
+
+.immich-stats .immich-stats-user-share {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foreground);
+  text-align: right;
+}
+
+/* A narrow widget, like a dashboard's small column: smaller numbers, and no share bars */
+@container immich-stats (width < 400px) {
+  .immich-stats .immich-stats-card-value {
+    font-size: var(--font-size-base);
+  }
+
+  .immich-stats .immich-stats-user {
+    grid-template-columns: minmax(0, 1fr) auto 4ch;
+  }
+
+  .immich-stats .immich-stats-share-bar {
+    display: none;
+  }
+}

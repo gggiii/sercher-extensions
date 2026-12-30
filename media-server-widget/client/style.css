@@ -1,0 +1,213 @@
+/* Linked page-wide wherever the widget renders, so every rule stays under .media-server or is named media-server- */
+
+/* The panel stacks the title row and the items with the gap other widgets use under their titles */
+.media-server {
+  --media-server-overlay-inset: var(--space-2);
+  --media-server-progress-height: 4px;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font-variant-numeric: tabular-nums;
+
+  /* Sizes below follow the widget's own width, as a dashboard column can be narrow or wide */
+  container: media-server / inline-size;
+}
+
+.media-server :is(p, h2, ul) {
+  margin: 0;
+}
+
+/* The title row, sized like the DNS stats' and Uptime Kuma's, so titles line up */
+.media-server .media-server-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.media-server .media-server-title {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--color-foreground);
+}
+
+.media-server .media-server-title a {
+  color: var(--color-foreground);
+  text-decoration: none;
+}
+
+.media-server .media-server-title a:hover {
+  text-decoration: underline;
+}
+
+/* Sized like the title, so the row reads as one line */
+.media-server .media-server-service {
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-snug);
+  color: var(--color-muted-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A fixed number of equal cards per row, the same gap both ways as the weather's and DNS stats' cards.
+   The counts follow the widget's width below, and each divides the default 6 items, so rows come out whole. */
+.media-server .media-server-items {
+  --media-server-landscape-columns: 2;
+  --media-server-poster-columns: 3;
+  --media-server-columns: var(--media-server-landscape-columns);
+
+  display: grid;
+  grid-template-columns: repeat(var(--media-server-columns), minmax(0, 1fr));
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.media-server .media-server-items.is-poster {
+  --media-server-columns: var(--media-server-poster-columns);
+}
+
+/* A card: its picture across the top, with any progress on it, then its name over one line of detail */
+.media-server .media-server-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-md);
+}
+
+.media-server .media-server-link:hover .media-server-name {
+  text-decoration: underline;
+}
+
+.media-server .media-server-link:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 4px;
+}
+
+.media-server .media-server-image {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  color: var(--color-subtle-foreground);
+  background: var(--color-muted);
+  border-radius: var(--radius-md);
+}
+
+.media-server .is-poster .media-server-image {
+  aspect-ratio: 2 / 3;
+}
+
+.media-server .is-landscape .media-server-image {
+  aspect-ratio: 16 / 9;
+}
+
+.media-server .media-server-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.media-server .media-server-placeholder {
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+}
+
+/* Along the picture's bottom border, its ends cut off by the picture's rounded corners.
+   An SVG doesn't stretch between left and right like a box does, so its width is set outright. */
+.media-server .media-server-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: var(--media-server-progress-height);
+  background: var(--color-overlay-bg);
+}
+
+.media-server .media-server-progress-fill {
+  fill: var(--color-primary);
+}
+
+.media-server .media-server-item.is-paused .media-server-progress-fill {
+  fill: var(--color-overlay-text);
+}
+
+/* In the picture's corner, in the app's colours for text over pictures */
+.media-server .media-server-paused {
+  position: absolute;
+  top: var(--media-server-overlay-inset);
+  left: var(--media-server-overlay-inset);
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+  padding: 3px;
+  color: var(--color-overlay-text);
+  background: var(--color-overlay-bg);
+  border-radius: var(--radius-pill);
+}
+
+/* In the picture's corner, just above the progress */
+.media-server .media-server-time-left {
+  position: absolute;
+  right: var(--media-server-overlay-inset);
+  bottom: calc(var(--media-server-progress-height) + var(--media-server-overlay-inset));
+  padding: 2px var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--color-overlay-text);
+  white-space: nowrap;
+  background: var(--color-overlay-bg);
+  border-radius: var(--radius-sm);
+}
+
+/* Lets the text shrink and cut off instead of widening the row */
+.media-server .media-server-text {
+  display: grid;
+  min-width: 0;
+}
+
+.media-server :is(.media-server-name, .media-server-detail) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-server .media-server-name {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--color-foreground);
+}
+
+/* Holds its line even when empty, so every card in a row is as tall */
+.media-server .media-server-detail {
+  min-height: 1lh;
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-snug);
+  color: var(--color-muted-foreground);
+}
+
+/* Inline, so a long line still cuts off with an ellipsis */
+.media-server .media-server-detail-part + .media-server-detail-part::before {
+  margin: 0 var(--space-1);
+  content: "·";
+}
+
+@container media-server (width >= 480px) {
+  .media-server .media-server-items {
+    --media-server-landscape-columns: 3;
+  }
+}
+
+@container media-server (width >= 640px) {
+  .media-server .media-server-items {
+    --media-server-poster-columns: 6;
+  }
+}

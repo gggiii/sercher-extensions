@@ -1,0 +1,28 @@
+<%/* The query history from query-chart.ts, one SVG per bar so CSS can size their widths. client/index.ts fills in
+   the labels and puts each bar's time in front of its hover summary, in the visitor's own zone. */%>
+<div class="dns-stats-section">
+  <div class="dns-stats-section-header">
+    <h3 class="dns-stats-section-title">Activity</h3>
+    <ul class="dns-stats-legend">
+      <li><span class="dns-stats-legend-swatch is-allowed"></span>Allowed</li>
+      <li><span class="dns-stats-legend-swatch is-blocked"></span>Blocked</li>
+    </ul>
+  </div>
+  <div class="dns-stats-chart" data-dns-stats-chart data-dns-stats-unit="<%= it.historyUnit %>">
+    <ol class="dns-stats-chart-bars">
+      <% it.bars.forEach((bar) => { %>
+      <li class="dns-stats-chart-bar" title="<%= bar.summary %>" data-dns-stats-starts-at="<%= bar.startsAt %>">
+        <svg aria-hidden="true">
+          <% if (bar.whole.height) { %><rect class="dns-stats-chart-allowed" y="<%= bar.whole.y %>" width="100%" height="<%= bar.whole.height %>" rx="2"></rect><% } %>
+          <% if (bar.blocked.height) { %><rect class="dns-stats-chart-blocked" y="<%= bar.blocked.y %>" width="100%" height="<%= bar.blocked.height %>" rx="2"></rect><% } %>
+        </svg>
+      </li>
+      <% }) %>
+    </ol>
+    <ol class="dns-stats-chart-labels" aria-hidden="true">
+      <% it.bars.forEach((bar) => { %>
+      <li><% if (bar.isLabeled) { %><time datetime="<%= bar.startsAt %>" data-dns-stats-label>&nbsp;</time><% } %></li>
+      <% }) %>
+    </ol>
+  </div>
+</div>

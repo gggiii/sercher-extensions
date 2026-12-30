@@ -1,0 +1,338 @@
+/* Linked page-wide wherever the widget renders, so every rule stays under .dns-stats or is named dns-stats- */
+
+/* The panel stacks its sections with one gap between them all, so the rhythm stays even */
+.dns-stats {
+  /* Blocking is the widget's good news, so it takes the app's accent rather than the error colour */
+  --dns-stats-allowed-color: color-mix(in srgb, var(--color-subtle-foreground) 45%, transparent);
+  --dns-stats-allowed-hover-color: var(--color-subtle-foreground);
+  --dns-stats-blocked-color: var(--color-primary);
+  --dns-stats-share-bar-width: 64px;
+  /* Matches QUERY_CHART_HEIGHT in query-chart.ts */
+  --dns-stats-chart-height: 64px;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font-variant-numeric: tabular-nums;
+
+  /* Sizes below follow the widget's own width, as a dashboard column can be narrow or wide */
+  container: dns-stats / inline-size;
+}
+
+.dns-stats :is(p, h2, h3, dl, dd, ol, ul) {
+  margin: 0;
+}
+
+.dns-stats :is(ol, ul) {
+  padding: 0;
+  list-style: none;
+}
+
+/* Header: the service, linking to its dashboard, and whether it's blocking at the end. Sized like the weather's and calendar's, so titles line up. */
+.dns-stats .dns-stats-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.dns-stats .dns-stats-service {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dns-stats .dns-stats-service a {
+  color: var(--color-foreground);
+  text-decoration: none;
+}
+
+.dns-stats .dns-stats-service a:hover {
+  text-decoration: underline;
+}
+
+/* Shaped like the app's .ui-tag, which the widget's frame doesn't load, with a dot in the status colour */
+.dns-stats .dns-stats-status {
+  --dns-stats-status-color: var(--color-success);
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 1px var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--dns-stats-status-color);
+  background: color-mix(in srgb, var(--dns-stats-status-color) 12%, transparent);
+  border-radius: var(--radius-pill);
+}
+
+.dns-stats .dns-stats-status.is-unprotected {
+  --dns-stats-status-color: var(--color-destructive);
+}
+
+.dns-stats .dns-stats-status::before {
+  width: 6px;
+  height: 6px;
+  content: '';
+  background: currentcolor;
+  border-radius: 50%;
+}
+
+/* Queries, blocked and latency as cards in one row, spaced like the weather's stat cards */
+.dns-stats .dns-stats-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.dns-stats .dns-stats-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3);
+  background: var(--color-muted);
+  border-radius: var(--radius-md);
+}
+
+.dns-stats .dns-stats-card :is(dt, .dns-stats-card-note) {
+  overflow: hidden;
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-snug);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dns-stats .dns-stats-card-note {
+  color: var(--color-subtle-foreground);
+}
+
+.dns-stats .dns-stats-card-value {
+  overflow: hidden;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
+  color: var(--color-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dns-stats .dns-stats-card-value.is-blocked {
+  color: var(--dns-stats-blocked-color);
+}
+
+.dns-stats .dns-stats-card-unit {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-muted-foreground);
+}
+
+/* The chart and the top blocked list, each under a title like the app's .panel-title.
+   Spacing steps down with closeness: space-4 between sections, space-3 from a title to its content, space-2 between rows. */
+.dns-stats .dns-stats-section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.dns-stats .dns-stats-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.dns-stats .dns-stats-section-title {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--leading-snug);
+  color: var(--color-muted-foreground);
+}
+
+.dns-stats .dns-stats-legend {
+  display: flex;
+  gap: var(--space-3);
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-snug);
+  color: var(--color-muted-foreground);
+}
+
+.dns-stats .dns-stats-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.dns-stats .dns-stats-legend-swatch {
+  width: 8px;
+  height: 8px;
+  background: var(--dns-stats-allowed-color);
+  border-radius: 2px;
+}
+
+.dns-stats .dns-stats-legend-swatch.is-blocked {
+  background: var(--dns-stats-blocked-color);
+}
+
+/* The bars and their labels share one row of equal columns, so each label sits under its bar.
+   The gap grows with the widget, so wide bars don't run together. */
+.dns-stats .dns-stats-chart {
+  --dns-stats-bar-gap: clamp(2px, 0.75cqi, 6px);
+
+  display: grid;
+  gap: var(--space-2);
+}
+
+.dns-stats :is(.dns-stats-chart-bars, .dns-stats-chart-labels) {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  column-gap: var(--dns-stats-bar-gap);
+}
+
+.dns-stats .dns-stats-chart-bars {
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Each bar is its own SVG without a viewBox, so its corners stay round however wide it gets */
+.dns-stats .dns-stats-chart-bar svg {
+  display: block;
+  width: 100%;
+  height: var(--dns-stats-chart-height);
+}
+
+.dns-stats .dns-stats-chart-allowed {
+  fill: var(--dns-stats-allowed-color);
+  transition: fill var(--transition);
+}
+
+.dns-stats .dns-stats-chart-bar:hover .dns-stats-chart-allowed {
+  fill: var(--dns-stats-allowed-hover-color);
+}
+
+.dns-stats .dns-stats-chart-blocked {
+  fill: var(--dns-stats-blocked-color);
+}
+
+/* Centred under its bar, hanging past it on both sides when the bar is narrower than its text */
+.dns-stats .dns-stats-chart-labels li {
+  display: flex;
+  justify-content: center;
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-snug);
+  color: var(--color-subtle-foreground);
+  white-space: nowrap;
+}
+
+/* The top blocked title opens its list, keeping the title's look. The chevron turns up while it's open. */
+.dns-stats .dns-stats-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  transition: color var(--transition);
+}
+
+.dns-stats .dns-stats-toggle:hover {
+  color: var(--color-foreground);
+}
+
+.dns-stats .dns-stats-toggle:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.dns-stats .dns-stats-toggle svg {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+  transition: transform var(--transition);
+}
+
+.dns-stats .dns-stats-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.dns-stats .dns-stats-top-blocked:not(.is-expanded) .dns-stats-domains {
+  display: none;
+}
+
+/* Each domain with its count, its share as a bar, and as a number at the end */
+.dns-stats .dns-stats-domains {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.dns-stats .dns-stats-domain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto var(--dns-stats-share-bar-width) 4ch;
+  align-items: center;
+  gap: var(--space-3);
+  line-height: var(--leading-snug);
+}
+
+/* The domain gives way to the rest, cutting a long name off */
+.dns-stats .dns-stats-domain-name {
+  overflow: hidden;
+  color: var(--color-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dns-stats .dns-stats-subdomain {
+  color: var(--color-subtle-foreground);
+}
+
+/* The row's size, ranked below the name by colour alone, so the row keeps one baseline */
+.dns-stats .dns-stats-domain-count {
+  color: var(--color-muted-foreground);
+  text-align: right;
+}
+
+/* As wide as the share-bar SVG units in index.ts, so its rounded ends stay round */
+.dns-stats .dns-stats-share-bar {
+  display: block;
+  width: var(--dns-stats-share-bar-width);
+  height: 4px;
+}
+
+.dns-stats .dns-stats-share-track {
+  fill: var(--color-muted);
+}
+
+.dns-stats .dns-stats-share-fill {
+  fill: var(--dns-stats-blocked-color);
+}
+
+.dns-stats .dns-stats-domain-share {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foreground);
+  text-align: right;
+}
+
+/* A narrow widget, like a dashboard's small column: smaller numbers, and no share bars.
+   The cards keep their spacing, as the weather's do, so both widgets line up side by side. */
+@container dns-stats (width < 400px) {
+  .dns-stats .dns-stats-card-value {
+    font-size: var(--font-size-base);
+  }
+
+  .dns-stats .dns-stats-domain {
+    grid-template-columns: minmax(0, 1fr) auto 4ch;
+  }
+
+  .dns-stats .dns-stats-share-bar {
+    display: none;
+  }
+}

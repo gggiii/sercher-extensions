@@ -1,0 +1,88 @@
+/**
+ * Wikipedia panel in the sidebar for queries that name an article.
+ */
+
+import { Eta } from 'eta';
+import type {
+    ExtensionContext,
+    SearchQuery,
+    SearchWidgetExtension,
+} from '../vendor-types.js';
+import { type Fact, fetchFacts } from './infobox.ts';
+import { type Summary, fetchSummary } from './summary.ts';
+
+const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+// Bumped when Article changes, so older cached articles aren't rendered.
+const CACHE_KEY_PREFIX = 'v5:';
+// Wikipedia's longest allowed title, so longer queries can't name an article.
+const MAX_TITLE_LENGTH = 255;
+
+/**
+ * What the panel shows: the article's summary and the first rows of its infobox.
+ */
+export interface Article extends Summary {
+    facts: Fact[];
+}
+
+const eta = new Eta({ views: `${import.meta.dirname}/views`, cache: true });
+
+async function render(
+    query: SearchQuery,
+    context: ExtensionContext,
+): Promise<string> {
+    const title = query.text.trim();
+
+    if (!title || title.length > MAX_TITLE_LENGTH) return '';
+
+    const article = await lookUp(title, query.signal, context);
+
+    return article ? renderArticle(article) : '';
+}
+
+/**
+ * The article the title names, cached, misses included.
+ */
+async function lookUp(
+    title: string,
+    signal: AbortSignal | undefined,
+    context: ExtensionContext,
+): Promise<Article | null> {
+    // Misses are kept since most queries aren't article titles.
+    const cached = await context.cache.get<Article | null>(
+        CACHE_KEY_PREFIX + title,
+    );
+
+    if (cached !== undefined) return cached;
+
+    const article = await fetchArticle(title, signal, context);
+
+    await context.cache.set(CACHE_KEY_PREFIX + title, article, CACHE_TTL_MS);
+
+    return article;
+}
+
+async function fetchArticle(
+    title: string,
+    signal: AbortSignal | undefined,
+    context: ExtensionContext,
+): Promise<Article | null> {
+    const summary = await fetchSummary(title, signal, context);
+
+    if (!summary) return null;
+
+    // The infobox is looked up by the resolved title, so it has to wait for the summary.
+    const facts = await fetchFacts(summary.title, signal, context);
+
+    return { ...summary, facts };
+}
+
+export function renderArticle(article: Article): string {
+    return eta.render('article', article);
+}
+
+export default {
+    type: 'search-widget',
+    id: 'wikipedia',
+    name: 'Wikipedia',
+    render,
+} satisfies SearchWidgetExtension;

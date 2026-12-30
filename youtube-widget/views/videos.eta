@@ -1,0 +1,21 @@
+<section class="panel youtube" aria-label="Latest videos">
+  <ul class="youtube-videos">
+    <% it.cards.forEach((card) => { %>
+    <li class="youtube-video">
+      <a class="youtube-link" href="<%= card.url %>">
+        <span class="youtube-thumbnail">
+          <% if (card.thumbnailUrl) { %><img class="ui-image" src="<%= card.thumbnailUrl %>" alt="" loading="lazy"><% } else { %><%~ include('video-placeholder') %><% } %>
+        </span>
+        <span class="youtube-text">
+          <span class="youtube-name" title="<%= card.title %>"><%= card.title %></span>
+          <%/* Always there, so cards line up, and on one line, so no whitespace between the parts: CSS spaces them */%>
+          <span class="youtube-detail"><% card.detailParts.forEach((part) => { %><span class="youtube-detail-part"><%= part %></span><% }) %></span>
+        </span>
+      </a>
+    </li>
+    <% }) %>
+  </ul>
+  <% if (it.failedChannelIds.length) { %>
+  <p class="ui-muted"><small>Couldn't load <%= it.failedChannelIds.join(', ') %>.</small></p>
+  <% } %>
+</section>

@@ -1,0 +1,4 @@
+<section class="panel releases" aria-label="Latest releases">
+  <div class="releases-heading"><%~ include('header', { summary: '' }) %></div>
+  <p class="ui-muted"><%= it.message %></p>
+</section>

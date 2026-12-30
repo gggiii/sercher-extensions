@@ -1,0 +1,73 @@
+/* Linked page-wide wherever the calendar renders, so every rule stays under .calendar */
+
+/* Header: the month and its year, and the buttons to page through months at the end */
+.calendar .calendar-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.calendar .calendar-title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--color-foreground);
+}
+
+.calendar .calendar-year {
+  margin-left: var(--space-1);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-muted-foreground);
+}
+
+/* Overhang the title's line, so the header is as tall as other widgets' and their titles line up */
+.calendar .calendar-header .button {
+  margin-block: calc((var(--font-size-sm) * var(--leading-snug) - var(--control-height)) / 2);
+}
+
+/* Fixed layout gives all seven columns the same width, whatever their numbers */
+.calendar .calendar-grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.calendar .calendar-grid th {
+  padding-bottom: var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  color: var(--color-subtle-foreground);
+  text-align: center;
+}
+
+.calendar .calendar-grid td {
+  height: 32px;
+  padding: 0;
+  color: var(--color-foreground);
+  text-align: center;
+}
+
+.calendar .calendar-day {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  vertical-align: middle;
+  border-radius: var(--radius-sm);
+}
+
+/* Saturday and Sunday, as weeks start on Monday */
+.calendar .calendar-grid td:nth-child(n + 6) {
+  color: var(--color-muted-foreground);
+}
+
+.calendar .calendar-grid td.is-today .calendar-day {
+  font-weight: 600;
+  color: var(--color-primary-foreground);
+  background: var(--color-primary);
+}

@@ -1,0 +1,230 @@
+/* Linked page-wide wherever the widget renders, so every rule stays under .beszel-hosts or is named beszel- */
+
+/* The panel stacks the title row and its content with the gap other widgets use under their titles */
+.beszel-hosts {
+  /* The app's warning colour, as .status-dot.is-warning uses */
+  --beszel-hosts-warning-color: var(--color-primary);
+  --beszel-hosts-icon-size: var(--avatar-size);
+  --beszel-hosts-usage-gap: var(--space-6);
+  /* As big as the app's .status-dot, ringed in the panel's colour */
+  --beszel-hosts-status-size: 8px;
+  --beszel-hosts-status-ring: 2px;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font-variant-numeric: tabular-nums;
+
+  /* Sizes below follow the widget's own width, as a dashboard column can be narrow or wide */
+  container: beszel-hosts / inline-size;
+}
+
+.beszel-hosts :is(p, table) {
+  margin: 0;
+}
+
+/* The title row: "Hosts" and how many are up */
+.beszel-hosts .beszel-hosts-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.beszel-hosts .beszel-hosts-title {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--color-foreground);
+}
+
+.beszel-hosts .beszel-hosts-title a {
+  color: var(--color-foreground);
+  text-decoration: none;
+}
+
+.beszel-hosts .beszel-hosts-title a:hover {
+  text-decoration: underline;
+}
+
+.beszel-hosts .beszel-hosts-summary {
+  overflow: hidden;
+  color: var(--color-muted-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Fixed, so every usage column is as wide as its heading's share, whatever the values */
+.beszel-hosts .beszel-hosts-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.beszel-hosts .beszel-hosts-table :is(th, td) {
+  padding: var(--space-2) 0;
+  font-weight: var(--font-weight-normal);
+  text-align: left;
+  vertical-align: middle;
+}
+
+/* The panel's padding is the only space around the table, so its edges match the other widgets' */
+.beszel-hosts .beszel-hosts-table thead th {
+  padding-top: 0;
+}
+
+.beszel-hosts .beszel-hosts-table tbody tr:last-child :is(th, td) {
+  padding-bottom: 0;
+}
+
+/* Like the app's .panel-title */
+.beszel-hosts .beszel-usage-heading {
+  width: 18%;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-snug);
+  color: var(--color-muted-foreground);
+}
+
+.beszel-hosts .beszel-usage-heading abbr {
+  text-decoration: none;
+}
+
+/* Scoped to the table, so it outweighs the cells' padding reset above */
+.beszel-hosts .beszel-hosts-table :is(.beszel-usage-heading, .beszel-usage) {
+  padding-left: var(--beszel-hosts-usage-gap);
+}
+
+/* A host: its icon with the status dot on its corner, then its name over uptime or status */
+.beszel-hosts .beszel-host {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.beszel-hosts .beszel-host-icon {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--beszel-hosts-icon-size);
+  height: var(--beszel-hosts-icon-size);
+  color: var(--color-muted-foreground);
+  background: var(--color-muted);
+  border-radius: var(--radius-sm);
+}
+
+.beszel-hosts .beszel-host-icon svg {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+}
+
+/* Ringed in the panel's colour, so it stands off the icon's tile. Grey for paused, like .status-dot. */
+.beszel-hosts .beszel-host-status {
+  position: absolute;
+  right: calc(-1.5 * var(--beszel-hosts-status-ring));
+  bottom: calc(-1.5 * var(--beszel-hosts-status-ring));
+  width: calc(var(--beszel-hosts-status-size) + 2 * var(--beszel-hosts-status-ring));
+  height: calc(var(--beszel-hosts-status-size) + 2 * var(--beszel-hosts-status-ring));
+  background: var(--color-subtle-foreground);
+  border: var(--beszel-hosts-status-ring) solid var(--panel-bg);
+  border-radius: var(--radius-pill);
+}
+
+.beszel-hosts .beszel-host-row.is-up .beszel-host-status {
+  background: var(--color-success);
+}
+
+.beszel-hosts .beszel-host-row.is-down .beszel-host-status {
+  background: var(--color-destructive);
+}
+
+.beszel-hosts .beszel-host-row.is-pending .beszel-host-status {
+  background: var(--color-primary);
+}
+
+/* Lets the name and detail shrink and cut off instead of widening the column */
+.beszel-hosts .beszel-host-text {
+  display: grid;
+  min-width: 0;
+}
+
+.beszel-hosts :is(.beszel-host-name, .beszel-host-detail) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.beszel-hosts .beszel-host-name {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--color-foreground);
+}
+
+.beszel-hosts .beszel-host-detail {
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-snug);
+  color: var(--color-muted-foreground);
+}
+
+/* Inline, so a long line still cuts off with an ellipsis */
+.beszel-hosts .beszel-host-detail-part + .beszel-host-detail-part {
+  margin-left: var(--space-3);
+}
+
+.beszel-hosts .beszel-host-row.is-down .beszel-host-detail {
+  color: var(--color-destructive);
+}
+
+/* A usage: its percentage over a thin bar, grey until it runs high */
+.beszel-hosts .beszel-usage {
+  --beszel-usage-color: var(--color-subtle-foreground);
+}
+
+.beszel-hosts .beszel-usage.is-warning {
+  --beszel-usage-color: var(--beszel-hosts-warning-color);
+}
+
+.beszel-hosts .beszel-usage.is-critical {
+  --beszel-usage-color: var(--color-destructive);
+}
+
+.beszel-hosts .beszel-usage-value {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--color-foreground);
+}
+
+.beszel-hosts .beszel-usage:is(.is-warning, .is-critical) .beszel-usage-value {
+  color: var(--beszel-usage-color);
+}
+
+.beszel-hosts .beszel-usage-bar {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: var(--space-1);
+}
+
+.beszel-hosts .beszel-usage-track {
+  fill: var(--color-muted);
+}
+
+.beszel-hosts .beszel-usage-fill {
+  fill: var(--beszel-usage-color);
+}
+
+.beszel-hosts .beszel-usage.is-empty {
+  color: var(--color-subtle-foreground);
+}
+
+/* In a narrow column the names need the room more than the icons do. The icon stays, as it carries the status. */
+@container beszel-hosts (width < 400px) {
+  .beszel-hosts .beszel-hosts-table {
+    --beszel-hosts-icon-size: var(--control-height-sm);
+    --beszel-hosts-usage-gap: var(--space-4);
+  }
+}

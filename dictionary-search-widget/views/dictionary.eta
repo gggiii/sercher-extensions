@@ -1,0 +1,30 @@
+<section class="panel" aria-label="Definition of <%= it.word %>">
+  <div class="panel-header">
+    <span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5z"></path><path d="M12 6v13"></path></svg></span>
+    <h2 class="panel-title">Dictionary</h2>
+  </div>
+  <% if (it.tabs.length > 1) { %>
+  <div class="tab-bar">
+    <% it.tabs.forEach((tab, index) => { %>
+    <button class="button button-ghost tab<%= index === 0 ? ' is-active' : '' %>" type="button" data-dictionary-tab="<%= tab.id %>"><%= tab.label %></button>
+    <% }) %>
+  </div>
+  <% } %>
+  <% it.tabs.forEach((tab) => { %>
+  <div data-dictionary-panel="<%= tab.id %>">
+    <h3><%= it.word %></h3>
+    <% tab.sections.forEach((section) => { %>
+    <% if (section.heading !== undefined) { %><h4 class="ui-muted"><%= section.heading %></h4><% } %>
+    <ol>
+      <% section.entries.forEach((entry) => { %>
+      <li>
+        <%= entry.text %>
+        <% if (entry.example) { %><br><small class="ui-muted"><i><%= entry.example %></i></small><% } %>
+      </li>
+      <% }) %>
+    </ol>
+    <% }) %>
+    <p><small><a class="ui-muted" href="<%= tab.sourceUrl %>"><%= tab.sourceName %><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4l-9 9"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></a></small></p>
+  </div>
+  <% }) %>
+</section>

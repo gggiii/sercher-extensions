@@ -1,0 +1,2 @@
+<%/* Marks a paused session on its picture, labelled, as the grey bar alone says nothing to a screen reader. Sanitizing drops role, so the label stands alone. */%>
+<svg class="media-server-paused" viewBox="0 0 24 24" fill="currentColor" aria-label="Paused"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>

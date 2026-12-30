@@ -1,0 +1,30 @@
+{
+  "name": "Releases",
+  "settings": [
+    {
+      "key": "repository",
+      "type": "array",
+      "itemType": "string",
+      "label": "Repositories",
+      "description": "GitHub repositories as owner/name, e.g. glanceapp/glance. Others take their source in front: gitlab:owner/name, codeberg:owner/name or dockerhub:owner/name. A Docker Hub one may end in the tag to follow, e.g. dockerhub:gotify/server:latest. Releases are listed newest first.",
+      "default": []
+    },
+    {
+      "key": "show_source_icons",
+      "type": "boolean",
+      "label": "Source icons",
+      "description": "Show the icon of GitHub, GitLab, Codeberg or Docker Hub beside each repository.",
+      "default": true
+    },
+    {
+      "key": "github_token",
+      "type": "string",
+      "label": "GitHub token",
+      "description": "Optional. Without one, GitHub allows 60 requests an hour from your server's address. A token with no permissions is enough for public repositories.",
+      "default": ""
+    }
+  ],
+  "permissions": {
+    "hosts": ["api.github.com", "gitlab.com", "codeberg.org", "hub.docker.com"]
+  }
+}

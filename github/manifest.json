@@ -1,0 +1,6 @@
+{
+  "name": "GitHub",
+  "permissions": {
+    "hosts": ["api.github.com"]
+  }
+}

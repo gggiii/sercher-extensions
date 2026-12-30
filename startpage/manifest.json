@@ -1,0 +1,6 @@
+{
+  "name": "Startpage",
+  "permissions": {
+    "hosts": ["www.startpage.com"]
+  }
+}

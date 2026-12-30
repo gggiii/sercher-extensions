@@ -1,0 +1,12 @@
+#!/bin/sh
+# Starts sercher with this checkout's extensions and follows its logs until Ctrl+C.
+set -eu
+
+docker compose up --detach
+
+sercher_address=$(docker compose port sercher 3000 | sed 's/^0.0.0.0/localhost/')
+echo "sercher runs at http://$sercher_address"
+
+# Ctrl+C only ends the log stream, so the detached container has to be stopped explicitly.
+trap 'docker compose stop; exit 0' INT TERM
+docker compose logs --follow

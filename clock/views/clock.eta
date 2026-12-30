@@ -1,0 +1,6 @@
+<section class="panel" aria-label="<%= it.label %>" data-clock data-clock-zone="<%= it.zone %>" data-clock-format="<%= it.timeFormat %>" data-clock-seconds="<%= it.showSeconds %>" data-locale="<%= it.locale %>">
+  <h2 class="panel-title"><%= it.label %></h2>
+  <%/* Filled in by client.ts. The spaces keep their height until then. */%>
+  <time class="ui-large" data-clock-time>&nbsp;</time>
+  <p class="ui-muted" data-clock-date>&nbsp;</p>
+</section>

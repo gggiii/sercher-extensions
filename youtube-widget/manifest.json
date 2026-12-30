@@ -1,0 +1,23 @@
+{
+  "name": "YouTube",
+  "settings": [
+    {
+      "key": "channel",
+      "type": "array",
+      "itemType": "string",
+      "label": "Channels",
+      "description": "Channel IDs, e.g. UCXuqSBlHAE6Xw-yeJA0Tunw. Find one on the channel's page under About → Share channel → Copy channel ID. Videos from several channels are merged, newest first.",
+      "default": []
+    },
+    {
+      "key": "video_count",
+      "type": "integer",
+      "label": "Number of videos",
+      "description": "How many of the newest videos to show, across all channels, up to 30. 6 or 12 fill whole rows.",
+      "default": 6
+    }
+  ],
+  "permissions": {
+    "hosts": ["www.youtube.com"]
+  }
+}

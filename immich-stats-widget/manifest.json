@@ -1,0 +1,22 @@
+{
+  "name": "Immich Stats",
+  "settings": [
+    {
+      "key": "url",
+      "type": "string",
+      "label": "URL",
+      "description": "Your server's address, e.g. https://immich.example.com. Private addresses such as 192.168.1.2 are blocked.",
+      "default": ""
+    },
+    {
+      "key": "api_key",
+      "type": "string",
+      "label": "API key",
+      "description": "In Immich, an admin creates one under Account Settings → API Keys. The \"server.statistics\" permission is enough.",
+      "default": ""
+    }
+  ],
+  "permissions": {
+    "settingHosts": ["url"]
+  }
+}

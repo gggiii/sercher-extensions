@@ -1,0 +1,15 @@
+{
+  "name": "Uptime Kuma",
+  "settings": [
+    {
+      "key": "status_page",
+      "type": "string",
+      "label": "Status page URL",
+      "description": "The full URL of an Uptime Kuma status page, e.g. https://kuma.example.com/status/home. The widget shows that page's monitors, so pick which ones in Uptime Kuma. It must be reachable on a public address.",
+      "default": ""
+    }
+  ],
+  "permissions": {
+    "settingHosts": ["status_page"]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "Weather",
+  "settings": [
+    {
+      "key": "location",
+      "type": "string",
+      "label": "Location",
+      "description": "A place such as Vienna or Paris, France, or coordinates such as 48.21, 16.37.",
+      "default": ""
+    },
+    {
+      "key": "units",
+      "type": "select",
+      "label": "Units",
+      "options": [
+        { "value": "metric", "label": "Metric (°C, km/h)" },
+        { "value": "imperial", "label": "Imperial (°F, mph)" }
+      ],
+      "default": "metric"
+    }
+  ],
+  "permissions": {
+    "hosts": ["geocoding-api.open-meteo.com", "api.open-meteo.com"]
+  }
+}

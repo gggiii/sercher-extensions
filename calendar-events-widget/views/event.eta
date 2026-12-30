@@ -1,0 +1,15 @@
+<%/* An event's row, between the tags of its link or, for an event without a page, of its plain wrapper */%>
+<span class="calendar-events-date">
+  <%/* An SVG, as sanitizing drops style: a tint of the calendar's colour behind the date, and a bar of it at the edge */%>
+  <svg class="calendar-events-color" aria-hidden="true"><rect width="100%" height="100%" fill="<%= it.row.color %>" fill-opacity="0.16"></rect><rect width="4" height="100%" fill="<%= it.row.color %>"></rect></svg>
+  <span class="calendar-events-month"><%= it.row.monthLabel %></span>
+  <span class="calendar-events-day"><%= it.row.dayLabel %></span>
+</span>
+<span class="calendar-events-text">
+  <span class="calendar-events-name" title="<%= it.row.title %>"><%= it.row.title %></span>
+  <span class="calendar-events-detail" title="<%= it.row.detail %>"><%= it.row.detail %></span>
+</span>
+<span class="calendar-events-when">
+  <time class="calendar-events-time" datetime="<%= it.row.startsAt %>"><%= it.row.timeLabel %></time>
+  <span class="calendar-events-distance"><%= it.row.dayDistanceLabel %></span>
+</span>

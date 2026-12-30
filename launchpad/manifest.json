@@ -1,0 +1,46 @@
+{
+  "name": "Launchpad",
+  "settings": [
+    {
+      "key": "apps",
+      "type": "array",
+      "itemType": "object",
+      "label": "Apps",
+      "description": "Shown in order. An app without a title or URL is skipped.",
+      "fields": [
+        { "key": "title", "label": "Title" },
+        { "key": "url", "label": "URL" },
+        {
+          "key": "icon",
+          "label": "Icon",
+          "description": "An image URL, or a selfh.st/icons name such as jellyfin. Left empty, a generic icon."
+        }
+      ],
+      "default": []
+    },
+    {
+      "key": "variant",
+      "type": "select",
+      "label": "Variant",
+      "options": [
+        { "value": "default", "label": "Default (big tiles with the app's address)" },
+        { "value": "small", "label": "Small (one line per app)" }
+      ],
+      "default": "default"
+    },
+    {
+      "key": "columns",
+      "type": "integer",
+      "label": "Columns",
+      "description": "How many apps fit side by side in a row, from 1 to 8.",
+      "default": 4
+    },
+    {
+      "key": "open_in_new_tab",
+      "type": "boolean",
+      "label": "Open in a new tab",
+      "description": "Open each app in a new tab instead of in place of the page.",
+      "default": false
+    }
+  ]
+}

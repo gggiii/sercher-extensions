@@ -1,0 +1,53 @@
+<section class="panel uptime-kuma" aria-label="Uptime Kuma monitors">
+  <% if (it.groups.length === 0) { %>
+  <div class="uptime-kuma-heading"><%~ include('header', { pageUrl: it.pageUrl, title: it.title, summary: it.summary }) %></div>
+  <p class="ui-muted">No monitors on this status page yet. Add them in Uptime Kuma.</p>
+  <% } else { %>
+  <%/* A table, so the charts line up with each other and with their axis */%>
+  <table class="uptime-kuma-table">
+    <thead>
+      <tr>
+        <th><div class="uptime-kuma-heading"><%~ include('header', { pageUrl: it.pageUrl, title: it.title, summary: it.summary }) %></div></th>
+        <%/* Empty, as each value says what it is, but there so the fixed layout gets the column's width from it */%>
+        <td class="uptime-kuma-uptime-column"></td>
+      </tr>
+    </thead>
+    <% it.groups.forEach((group) => { %>
+    <tbody>
+      <% if (it.showsGroupNames) { %>
+      <tr class="uptime-kuma-group-row"><th colspan="2" class="uptime-kuma-group-name"><%= group.name %></th></tr>
+      <% } %>
+      <% group.monitors.forEach((monitor) => { %>
+      <tr class="uptime-kuma-monitor-row is-<%= monitor.status %>">
+        <th>
+          <div class="uptime-kuma-monitor">
+            <span class="uptime-kuma-monitor-icon">
+              <%~ include('monitor-icon', { icon: monitor.icon }) %>
+              <span class="uptime-kuma-monitor-status" aria-label="<%= monitor.statusLabel %>" title="<%= monitor.statusLabel %>"></span>
+            </span>
+            <span class="uptime-kuma-monitor-text">
+              <span class="uptime-kuma-monitor-name"<% if (monitor.title) { %> title="<%= monitor.title %>"<% } %>><%= monitor.name %></span>
+              <%/* One line, so no whitespace between the parts: CSS spaces them */%>
+              <span class="uptime-kuma-monitor-detail"><% monitor.detailParts.forEach((part) => { %><span class="uptime-kuma-monitor-detail-part"><%= part %></span><% }) %></span>
+            </span>
+          </div>
+        </th>
+        <td class="uptime-kuma-uptime is-<%= monitor.uptime.level %>">
+          <% if (monitor.uptime.hasValue) { %><span class="uptime-kuma-value"><%= monitor.uptime.text %><span class="uptime-kuma-period">last 24 h</span></span><% } else { %><span class="uptime-kuma-value is-empty" title="No data">—</span><% } %>
+          <%/* An SVG, as sanitizing drops style, and its rects' percentage positions follow the bar's width */%>
+          <svg class="uptime-kuma-bar" aria-hidden="true"><% monitor.heartbeatBars.forEach((bar) => { %><rect class="uptime-kuma-heartbeat is-<%= bar.status %>" x="<%= bar.x %>%" width="<%= bar.width %>%" height="100%" rx="1"></rect><% }) %></svg>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+    <% }) %>
+    <%/* The charts' time axis, once under them all, as every chart covers the same window. A tbody, as sanitizing drops tfoot. */%>
+    <tbody class="uptime-kuma-axis">
+      <tr>
+        <th></th>
+        <td class="uptime-kuma-uptime"><div class="uptime-kuma-axis-labels"><span><%= it.chartStartLabel %></span><span>now</span></div></td>
+      </tr>
+    </tbody>
+  </table>
+  <% } %>
+</section>

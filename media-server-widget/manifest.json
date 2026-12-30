@@ -1,0 +1,55 @@
+{
+  "name": "Media Server",
+  "settings": [
+    {
+      "key": "service",
+      "type": "select",
+      "label": "Service",
+      "options": [{ "value": "jellyfin", "label": "Jellyfin" }],
+      "default": "jellyfin"
+    },
+    {
+      "key": "mode",
+      "type": "select",
+      "label": "Show",
+      "description": "Next up: the next episode of each show you're watching. Recently added: what was added most recently. Now playing: what plays on any device right now.",
+      "options": [
+        { "value": "next_up", "label": "Next up" },
+        { "value": "recently_added", "label": "Recently added" },
+        { "value": "now_playing", "label": "Now playing" }
+      ],
+      "default": "next_up"
+    },
+    {
+      "key": "url",
+      "type": "string",
+      "label": "URL",
+      "description": "Your server's address, e.g. https://jellyfin.example.com. Private addresses such as 192.168.1.2 are blocked.",
+      "default": ""
+    },
+    {
+      "key": "api_key",
+      "type": "string",
+      "label": "API key",
+      "description": "In Jellyfin, create one under Dashboard → API Keys.",
+      "default": ""
+    },
+    {
+      "key": "username",
+      "type": "string",
+      "label": "Username",
+      "description": "Whose next up and recently added items to show. Now playing shows every user's.",
+      "default": ""
+    },
+    {
+      "key": "item_count",
+      "type": "integer",
+      "label": "Number of items",
+      "description": "How many items to show, up to 20. 6 or 12 fill whole rows.",
+      "default": 6
+    }
+  ],
+  "permissions": {
+    "settingHosts": ["url"]
+  }
+}

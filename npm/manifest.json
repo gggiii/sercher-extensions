@@ -1,0 +1,6 @@
+{
+  "name": "npm",
+  "permissions": {
+    "hosts": ["registry.npmjs.org", "api.npmjs.org"]
+  }
+}

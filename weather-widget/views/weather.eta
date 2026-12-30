@@ -1,0 +1,56 @@
+<section class="panel weather" aria-label="Weather in <%= it.placeName %>">
+  <div class="weather-header">
+    <h2 class="weather-place"><%= it.placeName %><% if (it.placeCountry) { %> <span class="weather-country"><%= it.placeCountry %></span><% } %></h2>
+    <time class="weather-date" datetime="<%= it.current.measuredAtWallTime %>"><%= it.current.date %></time>
+  </div>
+
+  <div class="weather-hero">
+    <p class="weather-hero-temperature"><%= it.current.temperature %></p>
+    <div class="weather-hero-summary">
+      <p class="weather-hero-description"><%= it.current.description %></p>
+      <p class="ui-muted">Feels like <%= it.current.apparentTemperature %></p>
+    </div>
+    <%~ include('art', { icon: it.current.icon }) %>
+  </div>
+
+  <dl class="weather-stats">
+    <div class="weather-stat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5s-3 3.5-3 5.5a7 7 0 0 0 7 7z"></path></svg>
+      <div>
+        <dt class="ui-muted">Humidity</dt>
+        <dd><%= it.current.relativeHumidity %>%</dd>
+      </div>
+    </div>
+    <div class="weather-stat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.8 19.6A2 2 0 1 0 14 16H2"></path><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"></path><path d="M9.8 4.4A2 2 0 1 1 11 8H2"></path></svg>
+      <div>
+        <dt class="ui-muted">Wind</dt>
+        <dd><%= it.current.windSpeed %> <span class="weather-stat-unit"><%= it.current.windSpeedUnit %></span></dd>
+      </div>
+    </div>
+  </dl>
+
+  <%/* The attribution Open-Meteo's licence asks for sits right under the hours it's for */%>
+  <div class="weather-hourly">
+    <ol class="weather-hours" aria-label="Hourly forecast">
+      <li class="weather-hour is-now" title="<%= it.current.description %>">
+        <span class="weather-hour-time">Now</span>
+        <%~ include('icon', { icon: it.current.icon }) %>
+        <span class="weather-hour-temperature"><%= it.current.temperature %></span>
+        <span class="weather-hour-precipitation"></span>
+      </li>
+      <% it.hours.forEach((hour) => { %>
+      <li class="weather-hour" title="<%= hour.description %>">
+        <span class="weather-hour-time"><%= hour.label %></span>
+        <%~ include('icon', { icon: hour.icon }) %>
+        <span class="weather-hour-temperature"><%= hour.temperature %></span>
+        <%/* Kept when empty, so every hour has the same rows. The drop stands in for a "chance of rain" legend. */%>
+        <% if (hour.precipitationChance) { %><span class="weather-hour-precipitation" aria-label="<%= hour.precipitationChance %> chance of rain"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.5a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5s-3 3.5-3 5.5a7 7 0 0 0 7 7z"></path></svg><span><%= hour.precipitationChance %></span></span><% } else { %><span class="weather-hour-precipitation"></span><% } %>
+      </li>
+      <% }) %>
+    </ol>
+    <p class="weather-attribution">
+      <a class="ui-muted" href="https://open-meteo.com">Open-Meteo<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4l-9 9"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></a>
+    </p>
+  </div>
+</section>

@@ -1,0 +1,25 @@
+<%/* Laid out like the Uptime Kuma widget's monitors: an icon tile, a name over its detail, and the value at the end */%>
+<section class="panel releases" aria-label="Latest releases">
+  <div class="releases-heading"><%~ include('header', { summary: it.summary }) %></div>
+  <ul class="releases-list">
+    <% it.rows.forEach((row) => { %>
+    <li class="releases-item">
+      <a class="releases-link" href="<%= row.url %>">
+        <% if (it.showSourceIcons) { %><span class="releases-source-icon"><%~ include('source-icon', { source: row.source }) %></span><% } %>
+        <span class="releases-text">
+          <span class="releases-name" title="<%= row.repositoryName %>"><%= row.repositoryName %></span>
+          <span class="releases-detail"><%= row.sourceName %></span>
+        </span>
+        <span class="releases-release">
+          <span class="releases-version" title="<%= row.version %>"><%= row.version %></span>
+          <%/* Always there, so the versions line up across rows */%>
+          <span class="releases-published"><% if (row.publishedAgo) { %><time datetime="<%= row.publishedAt %>"><%= row.publishedAgo %></time><% } %></span>
+        </span>
+      </a>
+    </li>
+    <% }) %>
+  </ul>
+  <% if (it.failedRepositoryNames.length) { %>
+  <p class="ui-muted"><small>Couldn't load <%= it.failedRepositoryNames.join(', ') %>.</small></p>
+  <% } %>
+</section>

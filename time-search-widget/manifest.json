@@ -1,0 +1,27 @@
+{
+  "name": "Time",
+  "settings": [
+    {
+      "key": "time_format",
+      "type": "select",
+      "label": "Time format",
+      "description": "Automatic follows each visitor's language.",
+      "options": [
+        { "value": "auto", "label": "Automatic" },
+        { "value": "12", "label": "12-hour (3:00 PM)" },
+        { "value": "24", "label": "24-hour (15:00)" }
+      ],
+      "default": "auto"
+    },
+    {
+      "key": "show_seconds",
+      "type": "boolean",
+      "label": "Seconds",
+      "description": "Show seconds on the clock.",
+      "default": true
+    }
+  ],
+  "permissions": {
+    "hosts": ["geocoding-api.open-meteo.com"]
+  }
+}

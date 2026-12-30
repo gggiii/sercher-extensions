@@ -1,0 +1,11 @@
+<a class="ui-media ui-card-link" href="<%= it.url %>">
+  <% if (it.avatarUrl) { %><img class="ui-avatar ui-image" src="<%= it.avatarUrl %>" alt="" width="40" height="40"><% } %>
+  <div>
+    <h3 class="ui-title"><span class="ui-muted"><%= it.owner %> /</span> <%= it.name %></h3>
+    <div class="ui-meta">
+      <span aria-label="<%= it.stars %> stars"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"></path></svg><%= it.stars %></span>
+      <% if (it.language) { %><span><%= it.language %></span><% } %>
+    </div>
+  </div>
+</a>
+<% if (it.description) { %><p class="ui-muted"><%= it.description %></p><% } %>

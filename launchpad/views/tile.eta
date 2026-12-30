@@ -1,0 +1,8 @@
+<span class="launchpad-tile-top">
+  <%~ include('app-icon', { app: it.app }) %>
+  <%~ include('tile-arrow') %>
+</span>
+<span class="launchpad-tile-text">
+  <span class="launchpad-tile-title"><%= it.app.title %></span>
+  <span class="launchpad-tile-host"><%= it.app.host %></span>
+</span>

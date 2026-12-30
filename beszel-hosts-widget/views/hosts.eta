@@ -1,0 +1,48 @@
+<section class="panel beszel-hosts" aria-label="Beszel hosts">
+  <% if (it.hosts.length === 0) { %>
+  <div class="beszel-hosts-heading"><%~ include('header', { hubUrl: it.hubUrl, summary: it.summary }) %></div>
+  <p class="ui-muted">No hosts yet. Add them in Beszel.</p>
+  <% } else { %>
+  <%/* A table, so the usage headings line up with their columns */%>
+  <table class="beszel-hosts-table">
+    <thead>
+      <tr>
+        <th><div class="beszel-hosts-heading"><%~ include('header', { hubUrl: it.hubUrl, summary: it.summary }) %></div></th>
+        <th class="beszel-usage-heading">CPU</th>
+        <th class="beszel-usage-heading"><abbr title="Memory">Mem</abbr></th>
+        <th class="beszel-usage-heading">Disk</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% it.hosts.forEach((host) => { %>
+      <tr class="beszel-host-row is-<%= host.status %>">
+        <th>
+          <div class="beszel-host">
+            <span class="beszel-host-icon">
+              <%~ include('host-icon', { icon: host.icon }) %>
+              <span class="beszel-host-status" aria-label="<%= host.statusLabel %>" title="<%= host.statusLabel %>"></span>
+            </span>
+            <span class="beszel-host-text">
+              <span class="beszel-host-name"<% if (host.title) { %> title="<%= host.title %>"<% } %>><%= host.name %></span>
+              <%/* One line, so no whitespace between the parts: CSS spaces them */%>
+              <span class="beszel-host-detail"><% host.detailParts.forEach((part) => { %><span class="beszel-host-detail-part"><%= part %></span><% }) %></span>
+            </span>
+          </div>
+        </th>
+        <% host.usages.forEach((usage) => { %>
+        <% if (usage.hasValue) { %>
+        <td class="beszel-usage is-<%= usage.level %>">
+          <span class="beszel-usage-value"><%= usage.text %></span>
+          <%/* An SVG, as sanitizing drops style, and its rect's percentage width follows the bar's */%>
+          <svg class="beszel-usage-bar" aria-hidden="true"><rect class="beszel-usage-track" width="100%" height="100%" rx="2"></rect><rect class="beszel-usage-fill" width="<%= usage.barPercent %>%" height="100%" rx="2"></rect></svg>
+        </td>
+        <% } else { %>
+        <td class="beszel-usage is-empty"><span title="No data">—</span></td>
+        <% } %>
+        <% }) %>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</section>

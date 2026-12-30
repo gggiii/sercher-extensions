@@ -1,0 +1,248 @@
+/* Linked in the widget's frame, but kept under .math like any extension stylesheet */
+
+/* Calculator */
+
+/* A container, so the keys shrink with narrow screens */
+.math.math-calculator {
+  container-type: inline-size;
+}
+
+.math .math-display {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition);
+}
+
+/* The input has no outline of its own, so the display around it shows the focus */
+.math .math-display:focus-within {
+  border-color: var(--color-primary);
+}
+
+.math .math-history {
+  min-height: 1.4em;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-muted-foreground);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.math .math-input {
+  width: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: none;
+  color: var(--color-foreground);
+  font-size: 2rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.math .math-keys {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(4px, 1.5cqi, var(--space-2));
+}
+
+/* Manipulation stops a quick second tap from zooming the page on phones */
+.math .math-keys button {
+  min-height: 2.5rem;
+  padding: 0;
+  font-size: clamp(0.75rem, 3.4cqi, 1rem);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+/* Function keys are outlined, so they read apart from the filled digits */
+.math .math-keys .button-ghost {
+  border: 1px solid var(--color-border);
+  color: var(--color-foreground);
+}
+
+.math .math-keys .math-key-operator {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* Rad, Deg and Inv. client/calculator.ts presses the ones that are on */
+.math .math-keys .math-mode-key {
+  color: var(--color-subtle-foreground);
+}
+
+.math .math-keys .math-mode-key[aria-pressed='true'] {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* Plot */
+
+/* A container, so the plot is shorter on phones and leaves room to scroll past it */
+.math.math-plot {
+  container-type: inline-size;
+}
+
+/* Each function's colour, from the validated categorical order, in light and dark steps */
+.math .math-series-0 {
+  --math-series-color: light-dark(#257de0, #338ced);
+}
+
+.math .math-series-1 {
+  --math-series-color: light-dark(#f47230, #e76624);
+}
+
+.math .math-series-2 {
+  --math-series-color: light-dark(#00b894, #00a888);
+}
+
+.math .math-series-3 {
+  --math-series-color: light-dark(#f2a600, #d28e05);
+}
+
+.math .math-series-4 {
+  --math-series-color: light-dark(#ee7fac, #e24d8b);
+}
+
+.math .math-plot-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-3) 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.math .math-swatch {
+  display: inline-block;
+  width: 0.75rem;
+  height: 2px;
+  margin-right: var(--space-2);
+  vertical-align: middle;
+  border-radius: 1px;
+  background: var(--math-series-color);
+}
+
+.math .math-plot-area {
+  position: relative;
+  height: clamp(13rem, 60cqi, 20rem);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  outline: none;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: border-color var(--transition);
+}
+
+/* Only keyboard focus shows, not every click on the plot */
+.math .math-plot-area:focus-visible {
+  border-color: var(--color-primary);
+}
+
+.math .math-plot-area.is-dragging {
+  cursor: grabbing;
+}
+
+.math .math-plot-area > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.math .math-plot-area line {
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.math .math-plot-grid {
+  stroke: var(--color-border);
+}
+
+.math .math-plot-axis {
+  stroke: var(--color-subtle-foreground);
+}
+
+.math .math-plot-crosshair {
+  stroke: var(--color-border);
+}
+
+.math .math-plot-curve {
+  fill: none;
+  stroke: var(--math-series-color);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.math .math-plot-point {
+  fill: var(--math-series-color);
+  stroke: var(--color-background);
+  stroke-width: 2;
+}
+
+/* Outlined in the plot's background, so labels stay legible where lines cross them */
+.math .math-plot-label {
+  fill: var(--color-muted-foreground);
+  stroke: var(--color-background);
+  stroke-width: 3;
+  paint-order: stroke;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.math .math-plot-zoom {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: flex;
+  gap: var(--space-1);
+}
+
+/* Over the plot, so they keep a solid face and an edge */
+.math .math-plot-zoom button {
+  background: var(--color-card);
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-sm);
+}
+
+/* The values at the pointer, beside the crosshair. client/plot-drawing.ts places it */
+.math .math-plot-tooltip {
+  position: absolute;
+  bottom: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-card);
+  box-shadow: var(--shadow-md);
+  color: var(--color-foreground);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.math .math-plot-tooltip[hidden] {
+  display: none;
+}

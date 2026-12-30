@@ -1,0 +1,35 @@
+{
+  "name": "AI Overview",
+  "settings": [
+    {
+      "key": "base_url",
+      "type": "string",
+      "label": "API base URL",
+      "description": "Any OpenAI-compatible endpoint, e.g. OpenRouter, OpenAI or a local Ollama.",
+      "default": "https://openrouter.ai/api/v1"
+    },
+    {
+      "key": "api_key",
+      "type": "string",
+      "label": "API key",
+      "description": "Sent as a bearer token. Leave empty for local providers."
+    },
+    {
+      "key": "model",
+      "type": "string",
+      "label": "Model",
+      "description": "The model ID as your provider names it, e.g. gpt-5-mini.",
+      "default": "google/gemini-3.5-flash"
+    },
+    {
+      "key": "system_prompt",
+      "type": "string",
+      "label": "System prompt",
+      "description": "Tells the model how to write the overview. Ask for HTML, as the panel shows the reply as HTML and strips anything but basic tags.",
+      "default": "You write the short overview shown above search results for the query the user searched for.\nStart with a one or two sentence direct answer, then add a short list of key points only if it helps.\nUse at most 150 words.\nReply with HTML only, using just <p>, <ul>, <ol>, <li>, <strong>, <em> and <code>.\nStart list items with a <strong> label followed by a colon when they name a thing.\nNo markdown, no code fences, no headings, no links, no tables."
+    }
+  ],
+  "permissions": {
+    "settingHosts": ["base_url"]
+  }
+}

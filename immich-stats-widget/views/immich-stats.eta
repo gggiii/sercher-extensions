@@ -1,0 +1,39 @@
+<section class="panel immich-stats" aria-label="Immich stats">
+  <div class="immich-stats-header">
+    <h2 class="immich-stats-service"><a href="<%= it.serverUrl %>">Immich</a></h2>
+  </div>
+
+  <dl class="immich-stats-cards">
+    <div class="immich-stats-card">
+      <dt class="ui-muted">Photos</dt>
+      <dd class="immich-stats-card-value"><%= it.photoCount %></dd>
+      <dd class="immich-stats-card-note"><%= it.photoSize.amount %> <%= it.photoSize.unit %></dd>
+    </div>
+    <div class="immich-stats-card">
+      <dt class="ui-muted">Videos</dt>
+      <dd class="immich-stats-card-value"><%= it.videoCount %></dd>
+      <dd class="immich-stats-card-note"><%= it.videoSize.amount %> <%= it.videoSize.unit %></dd>
+    </div>
+    <div class="immich-stats-card">
+      <dt class="ui-muted">Storage</dt>
+      <dd class="immich-stats-card-value"><%= it.totalSize.amount %> <span class="immich-stats-card-unit"><%= it.totalSize.unit %></span></dd>
+      <dd class="immich-stats-card-note"><%= it.userCount %></dd>
+    </div>
+  </dl>
+
+  <% if (it.topUsers.length) { %>
+  <div class="immich-stats-section">
+    <h3 class="immich-stats-section-title">Top users</h3>
+    <ol class="immich-stats-users">
+      <% it.topUsers.forEach((user) => { %>
+      <li class="immich-stats-user" title="<%= user.counts %>">
+        <span class="immich-stats-user-name"><%= user.name %></span>
+        <span class="immich-stats-user-size"><%= user.size.amount %> <%= user.size.unit %></span>
+        <svg class="immich-stats-share-bar" viewBox="0 0 <%= user.shareBarWidth %> <%= user.shareBarHeight %>" aria-hidden="true"><rect class="immich-stats-share-track" width="<%= user.shareBarWidth %>" height="<%= user.shareBarHeight %>" rx="<%= user.shareBarHeight / 2 %>"></rect><rect class="immich-stats-share-fill" width="<%= user.shareBarFilledWidth %>" height="<%= user.shareBarHeight %>" rx="<%= user.shareBarHeight / 2 %>"></rect></svg>
+        <span class="immich-stats-user-share"><%= user.share %></span>
+      </li>
+      <% }) %>
+    </ol>
+  </div>
+  <% } %>
+</section>

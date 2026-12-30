@@ -1,0 +1,111 @@
+/* Linked page-wide wherever the widget renders, so every rule stays under .youtube or is named youtube- */
+
+/* The panel stacks the videos over the note on channels that failed to load */
+.youtube {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  /* The column count follows the widget's own width, as a dashboard column can be narrow or wide */
+  container: youtube / inline-size;
+}
+
+.youtube :is(p, ul) {
+  margin: 0;
+}
+
+/* A fixed number of equal cards per row, each count dividing the default 6 videos, so rows come out whole */
+.youtube .youtube-videos {
+  --youtube-columns: 2;
+
+  display: grid;
+  grid-template-columns: repeat(var(--youtube-columns), minmax(0, 1fr));
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+/* A card: its thumbnail across the top, then its title over one line of detail */
+.youtube .youtube-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-md);
+}
+
+.youtube .youtube-link:hover .youtube-name {
+  text-decoration: underline;
+}
+
+.youtube .youtube-link:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 4px;
+}
+
+.youtube .youtube-thumbnail {
+  display: grid;
+  flex: none;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  color: var(--color-subtle-foreground);
+  background: var(--color-muted);
+  border-radius: var(--radius-md);
+}
+
+/* Covering, so the black bars YouTube letterboxes its 4:3 thumbnails with are cut off */
+.youtube .youtube-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.youtube .youtube-placeholder {
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+}
+
+/* Lets the text shrink and cut off instead of widening the row */
+.youtube .youtube-text {
+  display: grid;
+  min-width: 0;
+}
+
+/* Up to two lines, as video titles run long, and always two lines tall, so every card in a row is as tall */
+.youtube .youtube-name {
+  display: -webkit-box;
+  min-height: 2lh;
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--color-foreground);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Holds its line even when empty, so every card in a row is as tall */
+.youtube .youtube-detail {
+  min-height: 1lh;
+  overflow: hidden;
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-snug);
+  color: var(--color-muted-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Inline, so a long line still cuts off with an ellipsis */
+.youtube .youtube-detail-part + .youtube-detail-part::before {
+  margin: 0 var(--space-1);
+  content: "·";
+}
+
+@container youtube (width >= 480px) {
+  .youtube .youtube-videos {
+    --youtube-columns: 3;
+  }
+}

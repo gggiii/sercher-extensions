@@ -1,0 +1,30 @@
+<%
+const listOptions = { showImages: it.showImages, showSummaries: it.showSummaries, openInNewTab: it.openInNewTab };
+const hasTabs = it.tabs.length > 1;
+%>
+<section class="panel rss-feed" aria-label="RSS feed">
+  <% if (it.items.length === 0) { %>
+  <p class="ui-muted">No items yet.</p>
+  <% } else if (!hasTabs) { %>
+  <%~ include('items', { ...listOptions, items: it.items, showFeedNames: false }) %>
+  <% } else { %>
+  <%/* Each tab has a whole list of its own. client/index.ts shows the picked one. */%>
+  <div class="tab-bar">
+    <button class="button button-ghost tab is-active" type="button" data-rss-feed-tab="all">All</button>
+    <% it.tabs.forEach((tab) => { %>
+    <button class="button button-ghost tab" type="button" data-rss-feed-tab="<%= tab.feedId %>"><%= tab.feedName %></button>
+    <% }) %>
+  </div>
+  <div class="rss-feed-panel is-active" data-rss-feed-panel="all">
+    <%~ include('items', { ...listOptions, items: it.items, showFeedNames: true }) %>
+  </div>
+  <% it.tabs.forEach((tab) => { %>
+  <div class="rss-feed-panel" data-rss-feed-panel="<%= tab.feedId %>">
+    <%~ include('items', { ...listOptions, items: tab.items, showFeedNames: false }) %>
+  </div>
+  <% }) %>
+  <% } %>
+  <% if (it.failedFeedNames.length) { %>
+  <p class="ui-muted"><small>Couldn't load <%= it.failedFeedNames.join(', ') %>.</small></p>
+  <% } %>
+</section>

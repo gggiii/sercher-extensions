@@ -1,0 +1,12 @@
+<section class="panel calendar" aria-label="Calendar" data-calendar data-locale="<%= it.locale %>">
+  <div class="calendar-header">
+    <%/* Filled in by client/index.ts. The space keeps its height until then. */%>
+    <h2 class="calendar-title"><span data-calendar-month>&nbsp;</span> <span class="calendar-year" data-calendar-year></span></h2>
+    <button class="button button-ghost button-icon" type="button" aria-label="Previous month" title="Previous month" data-calendar-action="previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+    <button class="button button-ghost button-icon" type="button" aria-label="Next month" title="Next month" data-calendar-action="next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+  </div>
+  <table class="calendar-grid" data-calendar-grid>
+    <thead><tr data-calendar-weekdays></tr></thead>
+    <tbody data-calendar-weeks></tbody>
+  </table>
+</section>

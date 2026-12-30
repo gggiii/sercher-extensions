@@ -1,0 +1,6 @@
+{
+  "name": "Brave",
+  "permissions": {
+    "hosts": ["search.brave.com"]
+  }
+}

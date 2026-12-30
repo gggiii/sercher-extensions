@@ -1,0 +1,143 @@
+/* Catppuccin, Latte for light and Mocha for dark, overriding the app's tokens in
+   public/styles/theme.css. The other Catppuccin folders share everything below the swatches. */
+
+/* Nunito, a rounded sans that matches Catppuccin's soft pastels. From Google Fonts, served by
+   sercher from ../fonts/. */
+@font-face {
+  font-family: 'Nunito';
+  src: url('../fonts/Nunito-Latin.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Nunito';
+  src: url('../fonts/Nunito-LatinExt.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  /* The swatches in use, each a Latte and Mocha pair */
+  --ctp-base: light-dark(#eff1f5, #1e1e2e);
+  --ctp-mantle: light-dark(#e6e9ef, #181825);
+  --ctp-crust: light-dark(#dce0e8, #11111b);
+  --ctp-surface0: light-dark(#ccd0da, #313244);
+  --ctp-surface1: light-dark(#bcc0cc, #45475a);
+  --ctp-overlay2: light-dark(#7c7f93, #9399b2);
+  --ctp-subtext0: light-dark(#6c6f85, #a6adc8);
+  --ctp-subtext1: light-dark(#5c5f77, #bac2de);
+  --ctp-text: light-dark(#4c4f69, #cdd6f4);
+  --ctp-pink: light-dark(#ea76cb, #f5c2e7);
+  --ctp-mauve: light-dark(#8839ef, #cba6f7);
+  --ctp-peach: light-dark(#fe640b, #fab387);
+  --ctp-yellow: light-dark(#df8e1d, #f9e2af);
+  --ctp-blue: light-dark(#1e66f5, #89b4fa);
+  --ctp-red: light-dark(#d20f39, #f38ba8);
+  --ctp-green: light-dark(#40a02b, #a6e3a1);
+
+  /* Overlays stay dark in both schemes, so they take Mocha's crust and text alone */
+  --ctp-dark-crust: #11111b;
+  --ctp-dark-text: #cdd6f4;
+
+  /* Base: the page, its text and panels, which Catppuccin calls secondary panes */
+  --color-background: var(--ctp-base);
+  --color-foreground: var(--ctp-text);
+  --color-card: var(--ctp-mantle);
+  --color-primary: var(--ctp-mauve);
+  --color-primary-foreground: var(--ctp-base);
+  --color-destructive: var(--ctp-red);
+  --color-success: var(--ctp-green);
+  --color-success-foreground: var(--ctp-base);
+  --color-overlay-bg: color-mix(
+    in srgb,
+    var(--ctp-dark-crust) 60%,
+    transparent
+  );
+  --color-backdrop: color-mix(in srgb, var(--ctp-dark-crust) 35%, transparent);
+  --color-overlay-text: var(--ctp-dark-text);
+
+  /* Catppuccin's surface and subtext steps, in place of the greys the app mixes */
+  --color-muted: light-dark(#dce0e8, var(--ctp-surface0));
+  --color-muted-foreground: var(--ctp-subtext1);
+  --color-subtle-foreground: var(--ctp-subtext0);
+  --color-accent: light-dark(#ccd0da, var(--ctp-surface1));
+  --color-border: var(--ctp-surface0);
+  --color-input: var(--ctp-surface1);
+  /* Its style guide gives links blue, so visited ones take the mauve accent */
+  --color-link: var(--ctp-blue);
+  --color-link-visited: var(--color-primary);
+
+  /* Code as Catppuccin colours it: blue keys, green strings, overlay2 comments */
+  --color-syntax-key: var(--color-link);
+  --color-syntax-comment: var(--ctp-overlay2);
+
+  /* Shadows tinted with Latte text and Mocha crust instead of plain black */
+  --shadow-sm: 0 1px 2px
+    light-dark(
+      color-mix(in srgb, #4c4f69 8%, transparent),
+      color-mix(in srgb, var(--ctp-dark-crust) 50%, transparent)
+    );
+  --shadow-md: 0 2px 10px
+    light-dark(
+      color-mix(in srgb, #4c4f69 12%, transparent),
+      color-mix(in srgb, var(--ctp-dark-crust) 60%, transparent)
+    );
+
+  /* Soft and round, as Catppuccin's own site is: Nunito, heavier headings, larger corners */
+  --font-sans: 'Nunito', system-ui, sans-serif;
+  --font-weight-title: var(--font-weight-semibold);
+  --radius: 14px;
+
+  /* Tabs as surface0 pills, the way catppuccin.com draws its buttons */
+  --tab-hover-bg: color-mix(in srgb, var(--ctp-surface0) 60%, transparent);
+  --tab-active-bg: var(--ctp-surface0);
+}
+
+/* Logo: at its heaviest, each letter a pastel in turn, repeated over however long the name is */
+
+.logo {
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.logo-letter:nth-child(6n + 1) {
+  color: var(--ctp-mauve);
+}
+
+.logo-letter:nth-child(6n + 2) {
+  color: var(--ctp-pink);
+}
+
+.logo-letter:nth-child(6n + 3) {
+  color: var(--ctp-peach);
+}
+
+.logo-letter:nth-child(6n + 4) {
+  color: var(--ctp-yellow);
+}
+
+.logo-letter:nth-child(6n + 5) {
+  color: var(--ctp-green);
+}
+
+.logo-letter:nth-child(6n + 6) {
+  color: var(--ctp-blue);
+}
+
+.tab,
+.button {
+  border-radius: var(--radius-pill);
+}
+
+/* Selected text in overlay2 at a quarter strength, as the style guide suggests */
+::selection {
+  background: color-mix(in srgb, var(--ctp-overlay2) 25%, transparent);
+}

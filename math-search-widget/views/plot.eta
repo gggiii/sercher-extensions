@@ -1,0 +1,11 @@
+<section class="panel math math-plot" aria-label="Function plot" data-math-plot data-math-plot-functions="<%= it.functions %>">
+  <%~ include('header') %>
+  <ul class="math-plot-legend" data-math-plot-legend></ul>
+  <div class="math-plot-area" data-math-plot-area>
+    <div class="math-plot-zoom">
+      <button class="button button-ghost button-icon button-sm" type="button" aria-label="Zoom in" title="Zoom in" data-math-plot-action="zoom-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg></button>
+      <button class="button button-ghost button-icon button-sm" type="button" aria-label="Zoom out" title="Zoom out" data-math-plot-action="zoom-out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+      <button class="button button-ghost button-icon button-sm" type="button" aria-label="Reset the view" title="Reset the view" data-math-plot-action="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button>
+    </div>
+  </div>
+</section>

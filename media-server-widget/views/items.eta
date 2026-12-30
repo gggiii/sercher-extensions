@@ -1,0 +1,23 @@
+<section class="panel media-server" aria-label="<%= it.header.title %>">
+  <%~ include('header', it.header) %>
+  <ul class="media-server-items is-<%= it.imageShape %>">
+    <% it.rows.forEach((row) => { %>
+    <li class="media-server-item<% if (row.isPaused) { %> is-paused<% } %>">
+      <a class="media-server-link" href="<%= row.url %>">
+        <span class="media-server-image">
+          <% if (row.imageUrl) { %><img class="ui-image" src="<%= row.imageUrl %>" alt="" loading="lazy"><% } else { %><%~ include('media-placeholder') %><% } %>
+          <% if (row.isPaused) { %><%~ include('paused-badge') %><% } %>
+          <% if (row.timeLeft) { %><span class="media-server-time-left"><%= row.timeLeft %></span><% } %>
+          <%/* An SVG, as sanitizing drops style, and its rect's percentage width follows the bar's */%>
+          <% if (row.progressPercent !== undefined) { %><svg class="media-server-progress" aria-hidden="true"><rect class="media-server-progress-fill" width="<%= row.progressPercent %>%" height="100%"></rect></svg><% } %>
+        </span>
+        <span class="media-server-text">
+          <span class="media-server-name" title="<%= row.title %>"><%= row.title %></span>
+          <%/* Always there, so cards line up, and on one line, so no whitespace between the parts: CSS spaces them */%>
+          <span class="media-server-detail"><% row.detailParts.forEach((part) => { %><span class="media-server-detail-part"><%= part %></span><% }) %></span>
+        </span>
+      </a>
+    </li>
+    <% }) %>
+  </ul>
+</section>

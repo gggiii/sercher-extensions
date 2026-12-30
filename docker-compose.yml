@@ -1,0 +1,22 @@
+# Runs sercher with this checkout mounted as its extension repo, reloading on every change.
+# Builds sercher from SERCHER_DIR. After changing sercher itself, run `docker compose build`.
+services:
+  sercher:
+    image: sercher-base
+    build:
+      context: ${SERCHER_DIR:-../sercher}
+      target: without-extensions
+    ports:
+      - ${SERCHER_PORT:-3001}:3000
+    environment:
+      NODE_ENV: development
+      SETTINGS_PASSWORD: ${SETTINGS_PASSWORD:-test}
+    volumes:
+      # The mount keeps the folder name, because sercher keys settings and trust by it.
+      - .:/app/extensions/sercher-extensions
+      - storage:/app/storage
+      - deno-cache:/app/.cache
+
+volumes:
+  storage:
+  deno-cache:

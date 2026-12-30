@@ -1,0 +1,50 @@
+{
+  "name": "Reddit",
+  "settings": [
+    {
+      "key": "subreddit",
+      "type": "array",
+      "itemType": "string",
+      "label": "Subreddits",
+      "description": "Subreddit names, e.g. selfhosted or r/selfhosted. Posts from several subreddits are merged into one list, with a tab for each subreddit.",
+      "default": []
+    },
+    {
+      "key": "sort",
+      "type": "select",
+      "label": "Sort",
+      "description": "Which of each subreddit's posts to show. The merged list takes turns between subreddits, except for New, which goes newest first.",
+      "options": [
+        { "value": "hot", "label": "Hot" },
+        { "value": "new", "label": "New" },
+        { "value": "top", "label": "Top today" },
+        { "value": "rising", "label": "Rising" }
+      ],
+      "default": "hot"
+    },
+    {
+      "key": "post_count",
+      "type": "integer",
+      "label": "Number of posts",
+      "description": "How many posts to show, across all subreddits, up to 40.",
+      "default": 5
+    },
+    {
+      "key": "show_thumbnails",
+      "type": "boolean",
+      "label": "Thumbnails",
+      "description": "Show each post's thumbnail, for posts that have one. NSFW posts never show theirs.",
+      "default": true
+    },
+    {
+      "key": "open_in_new_tab",
+      "type": "boolean",
+      "label": "Open in a new tab",
+      "description": "Open each post in a new tab instead of in place of the page.",
+      "default": false
+    }
+  ],
+  "permissions": {
+    "hosts": ["www.reddit.com", "oauth.reddit.com"]
+  }
+}

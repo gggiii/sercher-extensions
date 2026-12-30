@@ -1,0 +1,11 @@
+<% if (it.configured) { %>
+<div data-stream-target>
+  <section class="panel" aria-label="Reddit">
+    <p class="ui-muted">Loading…</p>
+  </section>
+</div>
+<% } else { %>
+<section class="panel" aria-label="Reddit">
+  <p class="ui-muted">No subreddits yet. Add their names under Reddit's "subreddit", e.g. selfhosted.</p>
+</section>
+<% } %>

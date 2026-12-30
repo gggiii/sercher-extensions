@@ -1,0 +1,110 @@
+/* Ishi, a dry rock garden: rice paper and sumi ink by day, wet slate by night. Moss is the only
+   colour, kept for links and focus. Hairline borders and no shadows, overriding the app's tokens
+   in public/styles/theme.css. */
+
+/* Newsreader, a quiet book serif, for the logo and result titles, with Inter for everything else.
+   Both from Google Fonts, served by sercher from ../fonts/. */
+@font-face {
+  font-family: 'Newsreader';
+  src: url('../fonts/Newsreader-Latin.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Newsreader';
+  src: url('../fonts/Newsreader-LatinExt.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('../fonts/Inter-Latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('../fonts/Inter-LatinExt.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  /* Base: the page, its text and panels */
+  --color-background: light-dark(#eeede8, #1b1c1a); /* rice paper, slate */
+  --color-foreground: light-dark(#232320, #dcdbd3); /* sumi, chalk */
+  --color-card: light-dark(#e6e5df, #232421); /* washi, wet stone */
+  --color-primary: light-dark(#5f6f52, #9aab8a); /* moss */
+  --color-primary-foreground: light-dark(#eeede8, #1b1c1a); /* rice paper, slate */
+  --color-destructive: light-dark(#a8574a, #cf8a7c); /* rust */
+  --color-success: light-dark(#4e6b4a, #9ab894); /* fern */
+  --color-success-foreground: light-dark(#eeede8, #1b1c1a); /* rice paper, slate */
+
+  /* Garden greys in place of the mixed ones, so every step stays on the same warm stone */
+  --color-muted: light-dark(#e1e0d9, #2a2b28); /* pebble */
+  --color-muted-foreground: light-dark(#6e6d66, #a3a29a); /* ash */
+  --color-subtle-foreground: light-dark(#8a8981, #7f7e77); /* fog */
+  --color-accent: light-dark(#dddcd5, #2c2d29); /* pebble, darker */
+  --color-border: light-dark(#d3d2ca, #33342f); /* gravel */
+  --color-link: var(--color-primary);
+  --color-link-visited: light-dark(#7d6c58, #b5a184); /* bark */
+
+  /* Code stays near-monochrome: moss keys, bark strings, fog comments */
+  --color-syntax-key: var(--color-primary);
+  --color-syntax-value: var(--color-link-visited);
+  --color-syntax-comment: var(--color-subtle-foreground);
+
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --ishi-font-serif: 'Newsreader', Georgia, serif;
+  --font-weight-title: var(--font-weight-normal);
+
+  /* Raked flat: small corners, no shadows, a solid top bar */
+  --radius: 4px;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --color-header-bg: var(--color-background);
+  --top-bar-blur: 0px;
+
+  /* Plain text tabs, the active one marked by a thin moss line */
+  --tab-hover-bg: transparent;
+  --tab-active-bg: transparent;
+  --tab-indicator-width: 1px;
+}
+
+/* Logo: thin serif ink, unhurried letter spacing */
+.logo {
+  font-family: var(--ishi-font-serif);
+  font-weight: 300;
+  letter-spacing: 0.02em;
+}
+
+.result-title {
+  font-family: var(--ishi-font-serif);
+}
+
+/* The current page sits on lichen instead of a solid moss block */
+.pagination-current {
+  color: var(--color-foreground);
+  background: light-dark(#dfe3d6, #2f3529); /* lichen */
+}
+
+::selection {
+  background: light-dark(#dfe3d6, #3a4233); /* lichen */
+}

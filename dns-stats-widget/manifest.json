@@ -1,0 +1,35 @@
+{
+  "name": "DNS Stats",
+  "settings": [
+    {
+      "key": "service",
+      "type": "select",
+      "label": "Service",
+      "options": [{ "value": "adguard_home", "label": "AdGuard Home" }],
+      "default": "adguard_home"
+    },
+    {
+      "key": "url",
+      "type": "string",
+      "label": "URL",
+      "description": "Your server's address, e.g. https://adguard.example.com. Private addresses such as 192.168.1.2 are blocked.",
+      "default": ""
+    },
+    {
+      "key": "username",
+      "type": "string",
+      "label": "Username",
+      "description": "The account the stats are read with. Leave empty if the server has no login.",
+      "default": ""
+    },
+    {
+      "key": "password",
+      "type": "string",
+      "label": "Password",
+      "default": ""
+    }
+  ],
+  "permissions": {
+    "settingHosts": ["url"]
+  }
+}

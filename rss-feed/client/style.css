@@ -1,0 +1,85 @@
+/* Linked into the widget's frame, so every rule stays under .rss-feed */
+
+/* Only the picked tab's list shows. client/index.ts moves .is-active. */
+.rss-feed .rss-feed-panel:not(.is-active) {
+  display: none;
+}
+
+.rss-feed .rss-feed-items {
+  display: grid;
+  gap: var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+/* The rules below follow results.css's news results, which the frame doesn't load, through the same tokens */
+.rss-feed .rss-feed-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.rss-feed .rss-feed-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.rss-feed .rss-feed-link {
+  display: block;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.rss-feed .rss-feed-link:hover .ui-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rss-feed .rss-feed-link:visited .ui-title {
+  color: var(--color-link-visited);
+}
+
+.rss-feed .rss-feed-link:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 4px;
+}
+
+.rss-feed .rss-feed-site {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.rss-feed .rss-feed-source {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foreground);
+}
+
+.rss-feed .rss-feed-published {
+  flex-shrink: 0;
+  color: var(--color-subtle-foreground);
+}
+
+/* Smaller than a result's title, as a panel is narrower than the results column */
+.rss-feed .rss-feed-link .ui-title {
+  margin: 2px 0 var(--space-1);
+  font-size: var(--font-size-base);
+}
+
+.rss-feed .ui-description {
+  -webkit-line-clamp: var(--result-description-lines);
+  line-clamp: var(--result-description-lines);
+}
+
+/* Landscape, so it fits beside the site line, title and a line of summary without making the row taller */
+.rss-feed .rss-feed-thumbnail {
+  flex-shrink: 0;
+  width: var(--figure-width);
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: var(--color-muted);
+  border-radius: var(--radius-sm);
+}

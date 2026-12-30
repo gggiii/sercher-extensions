@@ -1,0 +1,277 @@
+/* Google Search's palette and shapes, overriding the app's tokens in public/styles/theme.css */
+
+/* Google Sans from Google Fonts, served by sercher from ../fonts/. The ranges match theirs, so
+   the extended file only loads for text that needs it. */
+@font-face {
+  font-family: 'Google Sans';
+  src: url('../fonts/GoogleSans-Latin.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Google Sans';
+  src: url('../fonts/GoogleSans-LatinExt.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  --color-background: light-dark(#ffffff, #202124);
+  --color-foreground: light-dark(#202124, #e8eaed);
+  --color-card: light-dark(#ffffff, #303134);
+  /* Google's UI blue for buttons and tabs, results take its darker link blue */
+  --color-primary: light-dark(#1a73e8, #8ab4f8);
+  --color-primary-foreground: light-dark(#ffffff, #202124);
+  --color-destructive: light-dark(#d93025, #f28b82);
+  --color-success: light-dark(#188038, #81c995);
+  --color-success-foreground: light-dark(#ffffff, #202124);
+
+  /* Google's own greys, in place of the ones the app derives */
+  --color-muted: light-dark(#f1f3f4, #3c4043);
+  --color-muted-foreground: light-dark(#4d5156, #bdc1c6);
+  --color-subtle-foreground: light-dark(#70757a, #9aa0a6);
+  --color-accent: light-dark(#e8eaed, #44474b);
+  --color-border: light-dark(#dadce0, #3c4043);
+  --color-input: light-dark(#dfe1e5, #5f6368);
+  --color-link: light-dark(#1a0dab, #99c3ff);
+  --color-link-visited: light-dark(#681da8, #c58af9);
+  /* Focus shows as a border, without a glow around it */
+  --color-focus-ring: transparent;
+  --color-header-bg: var(--color-background);
+  /* The hairline under the top bar and the result tabs, lighter than a card's border */
+  --google-divider: light-dark(#ebebeb, #3c4043);
+
+  /* Results read in Arial like Google's, its interface in Google Sans */
+  --font-sans: arial, Roboto, system-ui, sans-serif;
+  --google-font-ui: 'Google Sans', var(--font-sans);
+  --font-weight-title: var(--font-weight-normal);
+
+  /* Google's search box is a full pill, its cards round off at 8px */
+  --radius: 8px;
+
+  --shadow-sm: 0 1px 2px light-dark(rgb(60 64 67 / 0.3), rgb(0 0 0 / 0.6));
+  --shadow-md: 0 1px 6px light-dark(rgb(32 33 36 / 0.28), rgb(23 23 23 / 0.6));
+
+  /* Plain text tabs, the active one underlined in blue */
+  --tab-hover-bg: transparent;
+  --tab-active-bg: transparent;
+  --tab-indicator-width: 3px;
+
+  /* No shadow at rest, then a soft one in place of the border on hover and focus */
+  --search-form-shadow: none;
+  --search-form-border-focus: transparent;
+
+  --top-bar-blur: 0px;
+}
+
+/* Logo: Google's six letter colours, repeated over however long the app's name is */
+
+.logo {
+  font-family: 'Product Sans', var(--google-font-ui);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: -0.03em;
+}
+
+.logo-letter:nth-child(6n + 1),
+.logo-letter:nth-child(6n + 4) {
+  color: #4285f4;
+}
+
+.logo-letter:nth-child(6n + 2),
+.logo-letter:nth-child(6n + 6) {
+  color: #ea4335;
+}
+
+.logo-letter:nth-child(6n + 3) {
+  color: #fbbc05;
+}
+
+.logo-letter:nth-child(6n + 5) {
+  color: #34a853;
+}
+
+.logo-large {
+  font-size: 5.75rem;
+}
+
+.top-bar {
+  border-bottom-color: var(--google-divider);
+}
+
+/* Interface: Google Sans on everything around the results */
+
+.search-form,
+.suggestion-list,
+.tab,
+.filters-toggle,
+.filters-form,
+.button,
+.panel-title,
+.pagination,
+.page-title {
+  font-family: var(--google-font-ui);
+}
+
+/* Search box */
+
+.search-form:hover {
+  border-color: transparent;
+}
+
+/* On results it floats without a border */
+.top-bar .search-form {
+  --search-form-border: transparent;
+  --search-form-shadow: 0 2px 5px 1px
+    light-dark(rgb(64 60 67 / 0.16), rgb(0 0 0 / 0.5));
+  --search-form-shadow-hover: 0 2px 8px 1px
+    light-dark(rgb(64 60 67 / 0.24), rgb(0 0 0 / 0.6));
+}
+
+/* Google submits on Enter only, the box has no button of its own */
+.search-button {
+  display: none;
+}
+
+.suggestion-option[aria-selected='true'] {
+  background: var(--color-accent);
+}
+
+/* Result type tabs */
+
+/* A container, so the tab row's divider can span the whole toolbar */
+.results-toolbar {
+  container-type: inline-size;
+}
+
+/* The divider runs under the tab row only, so the filters open below it, like Google's tools row */
+.result-type-tabs {
+  position: relative;
+  z-index: 0;
+  gap: var(--space-4);
+}
+
+/* Behind the active tab's underline */
+.result-type-tabs::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  width: 100cqi;
+  border-bottom: 1px solid var(--google-divider);
+}
+
+.tab {
+  padding: var(--space-2) var(--space-1) 10px;
+  font-weight: var(--font-weight-normal);
+  color: var(--color-subtle-foreground);
+  border-radius: 0;
+}
+
+.filters-toggle {
+  color: var(--color-subtle-foreground);
+}
+
+/* Web, news and video results. Image tiles share these classes, so they're left out. */
+
+.result:not(.result-image) {
+  margin-bottom: 30px;
+}
+
+.result:not(.result-image) .result-site {
+  gap: var(--space-3);
+  margin-bottom: var(--space-1);
+  line-height: var(--leading-snug);
+}
+
+/* The favicon sits in a grey circle, beside the host stacked over its path */
+.result-favicon,
+.result-favicon.is-placeholder {
+  box-sizing: content-box;
+  padding: 5px;
+  background: var(--color-muted);
+  border: 1px solid light-dark(#ecedef, #5f6368);
+  border-radius: var(--radius-pill);
+}
+
+.result-host {
+  font-weight: var(--font-weight-normal);
+}
+
+.result-path {
+  font-size: var(--font-size-xs);
+  color: var(--color-muted-foreground);
+}
+
+.result:not(.result-image) .result-title {
+  margin: 0 0 3px;
+}
+
+.result-link:hover .result-title {
+  text-underline-offset: 2px;
+}
+
+.result-description {
+  line-height: 1.58;
+}
+
+.source-badge {
+  color: var(--color-muted-foreground);
+  background: var(--color-muted);
+}
+
+/* Cards an extension rendered: white with a hairline, like Google's knowledge panels */
+
+.result-rich,
+.result-rich:hover {
+  background: var(--color-card);
+}
+
+.result-rich:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+/* Pagination: blue page numbers, the current one in plain text */
+
+.pagination-link,
+.pagination-next {
+  color: var(--color-primary);
+}
+
+.pagination-link:hover,
+.pagination-next:hover {
+  background: none;
+  text-decoration: underline;
+}
+
+.pagination-current {
+  font-weight: var(--font-weight-normal);
+  color: var(--color-foreground);
+  background: none;
+}
+
+/* Secondary buttons: Google's light grey, with a hairline and a lift on hover */
+
+.button-secondary,
+.button-secondary:hover {
+  background: light-dark(#f8f9fa, #303134);
+}
+
+.button-secondary:hover {
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (max-width: 600px) {
+  .logo-large {
+    font-size: var(--font-size-5xl);
+  }
+}

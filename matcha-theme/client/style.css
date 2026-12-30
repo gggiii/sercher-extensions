@@ -1,0 +1,140 @@
+/* Matcha, the tea ceremony: milk tea and whisked green by day, deep tea by night. The red of a
+   hanko seal is kept for the active tab and current page only. Overrides the app's tokens in
+   public/styles/theme.css. */
+
+/* Shippori Mincho, a brush-like Japanese serif, for the logo and result titles, with Zen Kaku
+   Gothic New for everything else. Latin subsets from Google Fonts, served by sercher from
+   ../fonts/. */
+@font-face {
+  font-family: 'Shippori Mincho';
+  src: url('../fonts/ShipporiMincho-Medium-Latin.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Shippori Mincho';
+  src: url('../fonts/ShipporiMincho-Medium-LatinExt.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Zen Kaku Gothic New';
+  src: url('../fonts/ZenKakuGothicNew-Latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Zen Kaku Gothic New';
+  src: url('../fonts/ZenKakuGothicNew-LatinExt.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Medium also stands in for bolder weights, as the family stops at 500 here */
+@font-face {
+  font-family: 'Zen Kaku Gothic New';
+  src: url('../fonts/ZenKakuGothicNew-Medium-Latin.woff2') format('woff2');
+  font-weight: 500 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Zen Kaku Gothic New';
+  src: url('../fonts/ZenKakuGothicNew-Medium-LatinExt.woff2') format('woff2');
+  font-weight: 500 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  /* Base: the page, its text and panels */
+  --color-background: light-dark(#f1f0e4, #1c1f19); /* milk tea, deep tea */
+  --color-foreground: light-dark(#2b2f26, #dfdfcc); /* charcoal, rice */
+  --color-card: light-dark(#e8e8d6, #252920); /* whisked */
+  /* Light takes the darker koicha so links read on the pale ground */
+  --color-primary: light-dark(#5b7440, #a3bd7e); /* koicha, matcha */
+  --color-primary-foreground: light-dark(#f1f0e4, #1c1f19); /* milk tea, deep tea */
+  --color-destructive: light-dark(#b5442f, #d8735c); /* hanko */
+  --color-success: light-dark(#5b7440, #a3bd7e); /* koicha, matcha */
+  --color-success-foreground: light-dark(#f1f0e4, #1c1f19); /* milk tea, deep tea */
+
+  /* Tea-tinted greys in place of the mixed ones */
+  --color-muted: light-dark(#e3e3cf, #2b2f25); /* steam */
+  --color-muted-foreground: light-dark(#6b7062, #a6a993); /* stem */
+  --color-subtle-foreground: light-dark(#83887a, #80846f); /* leaf dust */
+  --color-accent: light-dark(#dfe0cb, #2e3328); /* steam, darker */
+  --color-border: light-dark(#d5d6bf, #353a2e); /* bamboo */
+  --color-link: var(--color-primary);
+  --color-link-visited: light-dark(#8a6f4e, #c4a27a); /* hojicha */
+
+  /* Code in the tea's own colours: matcha keys, hojicha strings, leaf dust comments */
+  --color-syntax-key: var(--color-primary);
+  --color-syntax-value: var(--color-link-visited);
+  --color-syntax-comment: var(--color-subtle-foreground);
+
+  --font-sans: 'Zen Kaku Gothic New', system-ui, sans-serif;
+  --matcha-font-serif: 'Shippori Mincho', Georgia, serif;
+
+  /* Soft and rounded like a tea bowl, with faint green shadows */
+  --radius: 8px;
+  --shadow-sm: 0 1px 2px light-dark(rgb(91 116 64 / 0.06), rgb(0 0 0 / 0.3)); /* koicha */
+  --shadow-md: 0 2px 10px light-dark(rgb(91 116 64 / 0.1), rgb(0 0 0 / 0.4)); /* koicha */
+
+  /* Plain text tabs, the active one stamped with a hanko line */
+  --tab-hover-bg: transparent;
+  --tab-active-bg: transparent;
+  --tab-indicator-width: 2px;
+  --matcha-hanko: light-dark(#b5442f, #d8735c);
+}
+
+.logo {
+  font-family: var(--matcha-font-serif);
+  letter-spacing: 0.01em;
+}
+
+.result-title {
+  font-family: var(--matcha-font-serif);
+}
+
+/* Square, or the underline would curl up the rounded sides */
+.tab {
+  border-radius: 0;
+}
+
+.tab.is-active {
+  color: var(--color-foreground);
+  border-bottom-color: var(--matcha-hanko);
+}
+
+/* The current page is the one red seal on the page */
+.pagination-current {
+  color: light-dark(#f1f0e4, #1c1f19); /* milk tea, deep tea */
+  background: var(--matcha-hanko);
+}
+
+::selection {
+  background: light-dark(#dbe3c8, #3a4430); /* pale matcha */
+}

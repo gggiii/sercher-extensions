@@ -1,0 +1,4 @@
+<%/* The title row's content, inside the table's first heading once there are monitors. The title opens the status page when there is one. */%>
+<% const title = it.title || 'Monitors' %>
+<span class="uptime-kuma-title"><% if (it.pageUrl) { %><a href="<%= it.pageUrl %>"><%= title %></a><% } else { %><%= title %><% } %></span>
+<% if (it.summary) { %><span class="uptime-kuma-summary"><%= it.summary %></span><% } %>

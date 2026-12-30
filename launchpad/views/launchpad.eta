@@ -1,0 +1,16 @@
+<% if (it.apps.length === 0) { %>
+<p class="panel ui-muted">No apps yet. Add them under the launchpad's "apps", each with a title and a URL.</p>
+<% } else { %>
+<%/* No panel around the tiles, as each tile is a panel of its own */%>
+<section class="launchpad<% if (it.variant === 'small') { %> launchpad-small<% } %>" aria-label="Launchpad">
+  <ul class="ui-tiles launchpad-tiles" data-launchpad-columns="<%= it.columns %>">
+    <% it.apps.forEach((app) => { %>
+    <li>
+      <a class="ui-tile launchpad-tile" href="<%= app.url %>"<% if (it.openInNewTab) { %> target="_blank" rel="noopener noreferrer"<% } %>>
+        <%~ include(it.variant === 'small' ? 'tile-small' : 'tile', { app }) %>
+      </a>
+    </li>
+    <% }) %>
+  </ul>
+</section>
+<% } %>

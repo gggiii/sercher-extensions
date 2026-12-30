@@ -1,0 +1,6 @@
+{
+  "name": "Bing Suggestions",
+  "permissions": {
+    "hosts": ["api.bing.com"]
+  }
+}

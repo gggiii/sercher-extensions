@@ -1,0 +1,2 @@
+<%~ include('app-icon', { app: it.app }) %>
+<span class="launchpad-tile-title"><%= it.app.title %></span>

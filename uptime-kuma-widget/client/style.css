@@ -1,0 +1,268 @@
+/* Linked page-wide wherever the widget renders, so every rule stays under .uptime-kuma or is named uptime-kuma-.
+   Laid out like the Beszel hosts widget, so the two sit side by side on a dashboard. */
+
+/* The panel stacks the title row and its content with the gap other widgets use under their titles */
+.uptime-kuma {
+  /* The app's warning colour, as .status-dot.is-warning uses */
+  --uptime-kuma-warning-color: var(--color-primary);
+  --uptime-kuma-icon-size: var(--avatar-size);
+  --uptime-kuma-column-gap: var(--space-6);
+  /* As big as the app's .status-dot, ringed in the panel's colour */
+  --uptime-kuma-status-size: 8px;
+  --uptime-kuma-status-ring: 2px;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font-variant-numeric: tabular-nums;
+
+  /* Sizes below follow the widget's own width, as a dashboard column can be narrow or wide */
+  container: uptime-kuma / inline-size;
+}
+
+.uptime-kuma :is(p, table) {
+  margin: 0;
+}
+
+/* The title row: the status page's title and how many monitors are up */
+.uptime-kuma .uptime-kuma-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.uptime-kuma .uptime-kuma-title {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--color-foreground);
+}
+
+.uptime-kuma .uptime-kuma-title a {
+  color: var(--color-foreground);
+  text-decoration: none;
+}
+
+.uptime-kuma .uptime-kuma-title a:hover {
+  text-decoration: underline;
+}
+
+.uptime-kuma .uptime-kuma-summary {
+  overflow: hidden;
+  color: var(--color-muted-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Fixed, so the columns keep their share whatever the values */
+.uptime-kuma .uptime-kuma-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.uptime-kuma .uptime-kuma-table :is(th, td) {
+  padding: var(--space-2) 0;
+  font-weight: var(--font-weight-normal);
+  text-align: left;
+  vertical-align: middle;
+}
+
+/* The panel's padding is the only space around the table, so its edges match the other widgets' */
+.uptime-kuma .uptime-kuma-table thead th {
+  padding-top: 0;
+}
+
+.uptime-kuma .uptime-kuma-table tbody:last-child tr:last-child :is(th, td) {
+  padding-bottom: 0;
+}
+
+/* The axis sits right under the last chart, so it needs no room above beyond the row's */
+.uptime-kuma .uptime-kuma-table .uptime-kuma-axis :is(th, td) {
+  padding-top: 0;
+}
+
+/* The window's two ends, under the charts' two ends */
+.uptime-kuma .uptime-kuma-axis-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-snug);
+  color: var(--color-subtle-foreground);
+  white-space: nowrap;
+}
+
+/* As wide as Beszel's three usage columns, so the names line up */
+.uptime-kuma .uptime-kuma-uptime-column {
+  width: 54%;
+}
+
+/* Scoped to the table, so it outweighs the cells' padding reset above */
+.uptime-kuma .uptime-kuma-table :is(.uptime-kuma-uptime-column, .uptime-kuma-uptime) {
+  padding-left: var(--uptime-kuma-column-gap);
+}
+
+/* A group's name, styled like the app's .panel-title, with room above it to set it off from the group before */
+.uptime-kuma .uptime-kuma-table .uptime-kuma-group-name {
+  padding-top: var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-snug);
+  color: var(--color-muted-foreground);
+}
+
+/* The first group sits right under the column headings, so it needs no more room than a row */
+.uptime-kuma .uptime-kuma-table tbody:first-of-type .uptime-kuma-group-name {
+  padding-top: var(--space-2);
+}
+
+/* A monitor: its icon with the status dot on its corner, then its name over its type or status */
+.uptime-kuma .uptime-kuma-monitor {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.uptime-kuma .uptime-kuma-monitor-icon {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--uptime-kuma-icon-size);
+  height: var(--uptime-kuma-icon-size);
+  color: var(--color-muted-foreground);
+  background: var(--color-muted);
+  border-radius: var(--radius-sm);
+}
+
+.uptime-kuma .uptime-kuma-monitor-icon svg {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+}
+
+/* Ringed in the panel's colour, so it stands off the icon's tile. Grey for maintenance and no checks, like .status-dot. */
+.uptime-kuma .uptime-kuma-monitor-status {
+  position: absolute;
+  right: calc(-1.5 * var(--uptime-kuma-status-ring));
+  bottom: calc(-1.5 * var(--uptime-kuma-status-ring));
+  width: calc(var(--uptime-kuma-status-size) + 2 * var(--uptime-kuma-status-ring));
+  height: calc(var(--uptime-kuma-status-size) + 2 * var(--uptime-kuma-status-ring));
+  background: var(--color-subtle-foreground);
+  border: var(--uptime-kuma-status-ring) solid var(--panel-bg);
+  border-radius: var(--radius-pill);
+}
+
+.uptime-kuma .uptime-kuma-monitor-row.is-up .uptime-kuma-monitor-status {
+  background: var(--color-success);
+}
+
+.uptime-kuma .uptime-kuma-monitor-row.is-down .uptime-kuma-monitor-status {
+  background: var(--color-destructive);
+}
+
+.uptime-kuma .uptime-kuma-monitor-row.is-pending .uptime-kuma-monitor-status {
+  background: var(--color-primary);
+}
+
+/* Lets the name and detail shrink and cut off instead of widening the column */
+.uptime-kuma .uptime-kuma-monitor-text {
+  display: grid;
+  min-width: 0;
+}
+
+.uptime-kuma :is(.uptime-kuma-monitor-name, .uptime-kuma-monitor-detail) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uptime-kuma .uptime-kuma-monitor-name {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--color-foreground);
+}
+
+.uptime-kuma .uptime-kuma-monitor-detail {
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-snug);
+  color: var(--color-muted-foreground);
+}
+
+/* Inline, so a long line still cuts off with an ellipsis */
+.uptime-kuma .uptime-kuma-monitor-detail-part + .uptime-kuma-monitor-detail-part {
+  margin-left: var(--space-3);
+}
+
+.uptime-kuma .uptime-kuma-monitor-row.is-down .uptime-kuma-monitor-detail {
+  color: var(--color-destructive);
+}
+
+/* The uptime over a thin chart of the latest checks, like Beszel's usage over its bar */
+.uptime-kuma .uptime-kuma-value {
+  display: block;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--color-foreground);
+}
+
+.uptime-kuma .uptime-kuma-value.is-empty {
+  font-weight: var(--font-weight-normal);
+  color: var(--color-subtle-foreground);
+}
+
+.uptime-kuma .uptime-kuma-bar {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: var(--space-1);
+}
+
+/* What the percentage covers, quieter than the value, as the chart below it covers less */
+.uptime-kuma .uptime-kuma-period {
+  margin-left: var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-subtle-foreground);
+}
+
+/* The latest checks, one bar per stretch of the window, coloured like the status dot. A stretch without a check is the track's colour. */
+.uptime-kuma .uptime-kuma-heartbeat {
+  fill: var(--color-subtle-foreground);
+}
+
+.uptime-kuma .uptime-kuma-heartbeat.is-empty {
+  fill: var(--color-muted);
+}
+
+.uptime-kuma .uptime-kuma-heartbeat.is-up {
+  fill: var(--color-success);
+}
+
+.uptime-kuma .uptime-kuma-heartbeat.is-down {
+  fill: var(--color-destructive);
+}
+
+.uptime-kuma .uptime-kuma-heartbeat.is-pending {
+  fill: var(--color-primary);
+}
+
+/* The uptime's value turns colour once it runs low, the opposite way round from Beszel's usages */
+.uptime-kuma .uptime-kuma-uptime.is-warning .uptime-kuma-value {
+  color: var(--uptime-kuma-warning-color);
+}
+
+.uptime-kuma .uptime-kuma-uptime.is-critical .uptime-kuma-value {
+  color: var(--color-destructive);
+}
+
+/* In a narrow column the names need the room more than the icons do. The icon stays, as it carries the status. */
+@container uptime-kuma (width < 400px) {
+  .uptime-kuma .uptime-kuma-table {
+    --uptime-kuma-icon-size: var(--control-height-sm);
+    --uptime-kuma-column-gap: var(--space-4);
+  }
+}

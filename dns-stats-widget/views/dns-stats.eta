@@ -1,0 +1,52 @@
+<section class="panel dns-stats" aria-label="<%= it.serviceName %> stats" data-dns-stats data-locale="<%= it.languageTag %>">
+  <div class="dns-stats-header">
+    <h2 class="dns-stats-service"><a href="<%= it.serverUrl %>"><%= it.serviceName %></a></h2>
+    <% if (it.protectionEnabled) { %>
+    <span class="dns-stats-status is-protected">Protected</span>
+    <% } else { %>
+    <span class="dns-stats-status is-unprotected">Protection off</span>
+    <% } %>
+  </div>
+
+  <dl class="dns-stats-cards">
+    <div class="dns-stats-card">
+      <dt class="ui-muted">Queries</dt>
+      <dd class="dns-stats-card-value"><%= it.totalQueries %></dd>
+      <dd class="dns-stats-card-note">last <%= it.period %></dd>
+    </div>
+    <div class="dns-stats-card">
+      <dt class="ui-muted">Blocked</dt>
+      <dd class="dns-stats-card-value is-blocked"><%= it.blockedShare %></dd>
+      <dd class="dns-stats-card-note"><%= it.blockedQueries %> queries</dd>
+    </div>
+    <div class="dns-stats-card">
+      <dt class="ui-muted">Latency</dt>
+      <dd class="dns-stats-card-value"><%= it.averageResponse %> <span class="dns-stats-card-unit">ms</span></dd>
+      <dd class="dns-stats-card-note">average response</dd>
+    </div>
+  </dl>
+
+  <% if (it.chart) { %><%~ include('chart', it.chart) %><% } %>
+
+  <% if (it.topBlockedDomains.length) { %>
+  <%/* Collapsed until client/index.ts's toggle opens it */%>
+  <div class="dns-stats-section dns-stats-top-blocked" data-dns-stats-top-blocked>
+    <h3 class="dns-stats-section-title">
+      <button class="dns-stats-toggle" type="button" data-dns-stats-toggle>
+        <span>Top blocked domains</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+      </button>
+    </h3>
+    <ol class="dns-stats-domains">
+      <% it.topBlockedDomains.forEach((entry) => { %>
+      <li class="dns-stats-domain" title="<%= entry.domain %>">
+        <span class="dns-stats-domain-name"><span class="dns-stats-subdomain"><%= entry.subdomain %></span><%= entry.registrableDomain %></span>
+        <span class="dns-stats-domain-count"><%= entry.count %></span>
+        <svg class="dns-stats-share-bar" viewBox="0 0 <%= entry.shareBarWidth %> <%= entry.shareBarHeight %>" aria-hidden="true"><rect class="dns-stats-share-track" width="<%= entry.shareBarWidth %>" height="<%= entry.shareBarHeight %>" rx="<%= entry.shareBarHeight / 2 %>"></rect><rect class="dns-stats-share-fill" width="<%= entry.shareBarFilledWidth %>" height="<%= entry.shareBarHeight %>" rx="<%= entry.shareBarHeight / 2 %>"></rect></svg>
+        <span class="dns-stats-domain-share"><%= entry.share %></span>
+      </li>
+      <% }) %>
+    </ol>
+  </div>
+  <% } %>
+</section>

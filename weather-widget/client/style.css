@@ -1,0 +1,337 @@
+/* Linked page-wide wherever the weather renders, so every rule stays under .weather or is named weather- */
+
+/* The panel stacks its sections with one gap between them all, so the rhythm stays even */
+.weather {
+  /* The app has no colours for sun and clouds, so the widget picks its own, readable on either scheme */
+  --weather-sun-color: light-dark(#e59a0b, #fdd663);
+  --weather-cloud-color: light-dark(#c4cad3, #d3d6da);
+  --weather-cloud-back-color: light-dark(#9aa3af, #7b7f86);
+  --weather-moon-color: light-dark(#a3adbd, #e9e4cf);
+  --weather-snow-color: light-dark(#93c5fd, #dbeafe);
+  --weather-section-gap: var(--space-4);
+  --weather-fade-width: var(--space-8);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--weather-section-gap);
+  font-variant-numeric: tabular-nums;
+
+  /* Sizes below follow the widget's own width, as a dashboard column can be narrow or wide */
+  container: weather / inline-size;
+}
+
+.weather :is(p, h2, h3, dl, dd, ol) {
+  margin: 0;
+}
+
+/* Header: the place and its country, and the place's date at the end */
+.weather .weather-header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+/* Takes the row so the date keeps to its end, cutting a long name off instead */
+.weather .weather-place {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--color-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.weather .weather-country {
+  margin-left: var(--space-1);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-muted-foreground);
+}
+
+.weather .weather-date {
+  flex: none;
+  color: var(--color-muted-foreground);
+}
+
+/* The temperature, what it's like and its picture, always in one row. The middle gives way to the others. */
+.weather .weather-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Lighter than any weight token, so the number reads at a glance without shouting. Shrinks with the widget. */
+.weather .weather-hero-temperature {
+  font-size: clamp(var(--font-size-5xl), 20cqi, calc(var(--font-size-6xl) * 1.5));
+  font-weight: 300;
+  line-height: var(--leading-none);
+  color: var(--color-foreground);
+  letter-spacing: -0.04em;
+  /* The digit's own side bearing makes it look indented under the header's text */
+  margin-left: -0.04em;
+}
+
+.weather .weather-hero-summary {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* Type keeps to four sizes: the temperature, base for values, the panel's sm for labels, and xs for notes */
+.weather .weather-hero-description {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--color-foreground);
+}
+
+/* As wide as views/art.eta's 96 by 70 viewBox allows */
+.weather .weather-art {
+  width: clamp(72px, 26cqi, 116px);
+  aspect-ratio: 96 / 70;
+}
+
+/* Humidity and wind, always side by side. Their cards and the hours' "Now" share one look. */
+.weather .weather-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.weather .weather-stat {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-muted);
+  border-radius: var(--radius-md);
+}
+
+.weather .weather-stat > svg {
+  flex: none;
+  width: var(--icon-size-xl);
+  height: var(--icon-size-xl);
+  color: var(--color-primary);
+}
+
+/* Lets the label and value shrink inside the card instead of pushing past it */
+.weather .weather-stat > div {
+  min-width: 0;
+}
+
+.weather .weather-stat dt {
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-snug);
+}
+
+.weather .weather-stat dd {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--color-foreground);
+  white-space: nowrap;
+}
+
+.weather .weather-stat-unit {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-muted-foreground);
+}
+
+/* The attribution sits closer to its hours than the sections sit to each other */
+.weather .weather-hourly {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* The hours: one row of five in view that scrolls sideways, each hour snapping into place */
+.weather .weather-hours {
+  --weather-hours-in-view: 5;
+  --weather-hour-gap: var(--space-1);
+
+  display: flex;
+  gap: var(--weather-hour-gap);
+  padding: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  list-style: none;
+  border-radius: var(--radius-md);
+}
+
+/* Browsers make a scrolling row focusable, so it scrolls with the keyboard too */
+.weather .weather-hours:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.weather .weather-hour {
+  display: flex;
+  flex: 0 0
+    max(
+      var(--avatar-size),
+      calc((100% - (var(--weather-hours-in-view) - 1) * var(--weather-hour-gap)) / var(--weather-hours-in-view))
+    );
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  scroll-snap-align: start;
+  border-radius: var(--radius-md);
+}
+
+.weather .weather-hour.is-now {
+  background: var(--color-muted);
+}
+
+.weather .weather-hour-time {
+  line-height: var(--leading-snug);
+  color: var(--color-muted-foreground);
+  white-space: nowrap;
+}
+
+.weather .weather-hour.is-now .weather-hour-time {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-foreground);
+}
+
+.weather .weather-hour .weather-icon {
+  width: var(--icon-size-xl);
+  height: var(--icon-size-xl);
+  color: var(--weather-cloud-color);
+}
+
+.weather .weather-hour-temperature {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--color-foreground);
+}
+
+/* Holds its line even when empty, so every hour has the same rows */
+.weather .weather-hour-precipitation {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: calc(var(--font-size-xs) * var(--leading-snug));
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--color-primary);
+}
+
+.weather .weather-hour-precipitation svg {
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
+}
+
+.weather .weather-attribution {
+  font-size: var(--font-size-xs);
+}
+
+/* A narrow widget, like a dashboard's small column: tighter gaps, so all stays in its row */
+@container weather (width < 400px) {
+  .weather .weather-hero {
+    gap: var(--space-3);
+  }
+
+  .weather .weather-stat {
+    gap: var(--space-2);
+  }
+}
+
+/* The filled picture's parts, drawn by views/art.eta */
+.weather .weather-art-cloud {
+  fill: var(--weather-cloud-color);
+}
+
+.weather .weather-art-cloud-back {
+  fill: var(--weather-cloud-back-color);
+}
+
+.weather .weather-art-sun,
+.weather .weather-art-bolt {
+  fill: var(--weather-sun-color);
+}
+
+.weather .weather-art-moon {
+  fill: var(--weather-moon-color);
+}
+
+/* Cuts the moon's crescent by matching the panel behind it */
+.weather .weather-art-moon-bite {
+  fill: var(--panel-bg);
+}
+
+.weather .weather-art-snow {
+  fill: var(--weather-snow-color);
+}
+
+.weather :is(.weather-art-sun-rays, .weather-art-rain, .weather-art-fog) {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.weather .weather-art-sun-rays {
+  stroke: var(--weather-sun-color);
+}
+
+.weather .weather-art-rain {
+  stroke: var(--color-primary);
+}
+
+.weather .weather-art-fog {
+  stroke: var(--weather-cloud-back-color);
+}
+
+/* Fades the row's edges only where hours are hidden past them, by following its scroll position.
+   Browsers without scroll-driven animations show the row without fades. */
+@property --weather-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --weather-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes weather-hours-fade {
+  0% {
+    --weather-fade-start: 0px;
+    --weather-fade-end: var(--weather-fade-width);
+  }
+
+  10% {
+    --weather-fade-start: var(--weather-fade-width);
+  }
+
+  90% {
+    --weather-fade-end: var(--weather-fade-width);
+  }
+
+  100% {
+    --weather-fade-start: var(--weather-fade-width);
+    --weather-fade-end: 0px;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .weather .weather-hours {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--weather-fade-start),
+      #000 calc(100% - var(--weather-fade-end)),
+      transparent
+    );
+    animation: weather-hours-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}

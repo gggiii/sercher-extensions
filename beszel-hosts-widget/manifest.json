@@ -1,0 +1,29 @@
+{
+  "name": "Beszel Hosts",
+  "settings": [
+    {
+      "key": "url",
+      "type": "string",
+      "label": "Beszel URL",
+      "description": "Where your Beszel hub runs, e.g. https://beszel.example.com. It must be reachable on a public address.",
+      "default": ""
+    },
+    {
+      "key": "email",
+      "type": "string",
+      "label": "Email",
+      "description": "The email of a Beszel user who can see the hosts.",
+      "default": ""
+    },
+    {
+      "key": "password",
+      "type": "string",
+      "label": "Password",
+      "description": "That user's password. A read-only user is enough.",
+      "default": ""
+    }
+  ],
+  "permissions": {
+    "settingHosts": ["url"]
+  }
+}

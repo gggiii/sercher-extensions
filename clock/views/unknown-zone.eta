@@ -1,0 +1,4 @@
+<section class="panel" aria-label="<%= it.label %>">
+  <h2 class="panel-title"><%= it.label %></h2>
+  <p class="ui-muted">"<%= it.zone %>" isn't a time zone. Use one like Europe/Vienna or America/New_York.</p>
+</section>

@@ -1,0 +1,4 @@
+<section class="panel uptime-kuma" aria-label="Uptime Kuma monitors">
+  <div class="uptime-kuma-heading"><%~ include('header', { pageUrl: '', title: '', summary: '' }) %></div>
+  <p class="ui-muted"><%= it.message %></p>
+</section>

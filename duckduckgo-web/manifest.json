@@ -1,0 +1,6 @@
+{
+  "name": "DuckDuckGo",
+  "permissions": {
+    "hosts": ["html.duckduckgo.com"]
+  }
+}

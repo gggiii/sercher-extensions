@@ -1,0 +1,6 @@
+{
+  "name": "Bing",
+  "permissions": {
+    "hosts": ["www.bing.com"]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "sercher-extensions",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "./scripts/dev"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "eta": "^4.6.1"
+  }
+}

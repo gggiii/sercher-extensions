@@ -1,0 +1,27 @@
+<section class="panel" aria-label="Wikipedia article about <%= it.title %>">
+  <div class="panel-header">
+    <span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z"></path></svg></span>
+    <h2 class="panel-title">Wikipedia</h2>
+  </div>
+  <a class="ui-media" href="<%= it.url %>">
+    <div>
+      <h3 class="ui-title"><%= it.title %></h3>
+      <% if (it.description) { %><div class="ui-meta"><span><%= it.description %></span></div><% } %>
+    </div>
+    <% if (it.thumbnail) { %><img class="ui-figure ui-image" src="<%= it.thumbnail.source %>" alt="" width="<%= it.thumbnail.width %>" height="<%= it.thumbnail.height %>"><% } %>
+  </a>
+  <p class="ui-description" data-summary><%= it.extract %></p>
+  <% if (it.facts.length) { %>
+  <table class="ui-facts">
+    <tbody>
+      <% it.facts.forEach((fact) => { %>
+      <tr>
+        <th><%= fact.label %></th>
+        <td><%~ fact.html %></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+  <p><small><a class="ui-muted" href="<%= it.url %>">Wikipedia<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4l-9 9"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path></svg></a></small></p>
+</section>
