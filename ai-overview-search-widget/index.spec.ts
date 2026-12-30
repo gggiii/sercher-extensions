@@ -218,7 +218,7 @@ describe('ai overview render', () => {
 
         const html = await render('cats', context);
 
-        expect(html).toContain('settings');
+        expect(html).toContain('No AI provider yet.');
         expect(html).not.toContain('data-stream-target');
     });
 

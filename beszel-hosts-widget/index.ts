@@ -33,9 +33,15 @@ const SECONDS_PER_MINUTE = 60;
 const SECONDS_PER_HOUR = 60 * SECONDS_PER_MINUTE;
 const SECONDS_PER_DAY = 24 * SECONDS_PER_HOUR;
 const NOT_CONFIGURED_MESSAGE =
-    'Not set up yet. Set the Beszel hosts\' "url", "email" and "password".';
+    'No server yet. Set "url" to your Beszel, e.g. https://beszel.example.com, and its "email" and "password".';
 
 const eta = new Eta({ views: `${import.meta.dirname}/views`, cache: true });
+
+interface BeszelHostsSettings {
+    // Undefined while any part of it is missing.
+    account: BeszelAccount | undefined;
+    openInNewTab: boolean;
+}
 
 interface UsageView {
     label: string;
@@ -48,28 +54,47 @@ interface UsageView {
     level: UsageLevel;
 }
 
+export default {
+    type: 'dashboard-widget',
+    id: 'beszel-hosts',
+    name: 'Beszel Hosts',
+    render,
+    stream,
+} satisfies DashboardWidgetExtension;
+
 function render(_request: DashboardWidgetRequest, context: ExtensionContext): Promise<string> {
-    const account = readAccount(context);
+    const { account, openInNewTab } = readSettings(context);
 
-    if (!account) return Promise.resolve(eta.render('message', { message: NOT_CONFIGURED_MESSAGE }));
+    if (!account) return Promise.resolve(eta.render('message', { hubUrl: '', openInNewTab, message: NOT_CONFIGURED_MESSAGE }));
 
-    return Promise.resolve(eta.render('shell', { hubUrl: account.url }));
+    return Promise.resolve(eta.render('shell', { hubUrl: account.url, openInNewTab }));
 }
 
 async function* stream(request: DashboardWidgetRequest, context: ExtensionContext): AsyncGenerator<string> {
-    const account = readAccount(context);
+    const { account, openInNewTab } = readSettings(context);
 
     if (!account) return;
 
     try {
         const hosts = await fetchHosts(account, request.signal, context);
 
-        yield renderHosts(hosts, account.url, new Date());
+        yield renderHosts(hosts, account.url, openInNewTab, new Date());
     } catch (error) {
         const reason = error instanceof Error ? error.message : String(error);
 
-        yield eta.render('failure', { hubUrl: account.url, reason });
+        yield eta.render('message', {
+            hubUrl: account.url,
+            openInNewTab,
+            message: `Couldn't load the hosts. ${reason}.`,
+        });
     }
+}
+
+function readSettings(context: ExtensionContext): BeszelHostsSettings {
+    return {
+        account: readAccount(context),
+        openInNewTab: context.settings.open_in_new_tab === true,
+    };
 }
 
 /**
@@ -85,11 +110,12 @@ function readAccount(context: ExtensionContext): BeszelAccount | undefined {
     return { url, email, password };
 }
 
-function renderHosts(hosts: BeszelHost[], hubUrl: string, now: Date): string {
+function renderHosts(hosts: BeszelHost[], hubUrl: string, openInNewTab: boolean, now: Date): string {
     const upCount = hosts.filter((host) => host.status === 'up').length;
 
     return eta.render('hosts', {
         hubUrl,
+        openInNewTab,
         summary: `${upCount} of ${hosts.length} up`,
         hosts: hosts.map((host) => toHostView(host, now)),
     });
@@ -177,11 +203,3 @@ export function formatDuration(seconds: number): string {
 
     return `${Math.floor(seconds / SECONDS_PER_MINUTE)} min`;
 }
-
-export default {
-    type: 'dashboard-widget',
-    id: 'beszel-hosts',
-    name: 'Beszel Hosts',
-    render,
-    stream,
-} satisfies DashboardWidgetExtension;

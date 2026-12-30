@@ -27,7 +27,7 @@
       "default": []
     },
     {
-      "key": "limit",
+      "key": "event_count",
       "type": "integer",
       "label": "Number of events",
       "description": "How many of the next events to show, across all calendars.",
@@ -39,6 +39,13 @@
       "label": "Time zone",
       "description": "The time zone the events' days and times are shown in, such as Europe/Vienna. Left empty, the first calendar's own, or UTC when it names none.",
       "default": ""
+    },
+    {
+      "key": "open_in_new_tab",
+      "type": "boolean",
+      "label": "Open in a new tab",
+      "description": "Open each event in a new tab instead of in place of the page.",
+      "default": false
     }
   ],
   "permissions": {

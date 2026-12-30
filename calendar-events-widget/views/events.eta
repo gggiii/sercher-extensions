@@ -8,7 +8,7 @@
     <% it.rows.forEach((row) => { %>
     <li class="calendar-events-item">
       <% if (row.url) { %>
-      <a class="calendar-events-row" href="<%= row.url %>"><%~ include('event', { row }) %></a>
+      <a class="calendar-events-row" href="<%= row.url %>"<% if (it.openInNewTab) { %> target="_blank" rel="noopener noreferrer"<% } %>><%~ include('event', { row }) %></a>
       <% } else { %>
       <div class="calendar-events-row"><%~ include('event', { row }) %></div>
       <% } %>

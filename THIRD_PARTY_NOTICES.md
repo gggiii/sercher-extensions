@@ -42,7 +42,7 @@ Under the [Apache License 2.0](#apache-license-20):
 
 ## Icons
 
-- **[selfh.st/icons](https://selfh.st/icons/)**: the app icons `launchpad` shows by name, loaded from their repository, https://github.com/selfhst/icons, unchanged. Under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **[selfh.st/icons](https://selfh.st/icons/)**: the app icons `launchpad-widget` shows by name, loaded from their repository, https://github.com/selfhst/icons, unchanged. Under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 Logos and product names belong to their owners, and showing them doesn't mean they endorse this project.
 

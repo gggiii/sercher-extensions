@@ -21,6 +21,13 @@
       "label": "Password",
       "description": "That user's password. A read-only user is enough.",
       "default": ""
+    },
+    {
+      "key": "open_in_new_tab",
+      "type": "boolean",
+      "label": "Open in a new tab",
+      "description": "Open Beszel in a new tab instead of in place of the page.",
+      "default": false
     }
   ],
   "permissions": {

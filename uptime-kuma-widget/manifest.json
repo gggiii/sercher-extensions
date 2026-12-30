@@ -7,6 +7,13 @@
       "label": "Status page URL",
       "description": "The full URL of an Uptime Kuma status page, e.g. https://kuma.example.com/status/home. The widget shows that page's monitors, so pick which ones in Uptime Kuma. It must be reachable on a public address.",
       "default": ""
+    },
+    {
+      "key": "open_in_new_tab",
+      "type": "boolean",
+      "label": "Open in a new tab",
+      "description": "Open the status page in a new tab instead of in place of the page.",
+      "default": false
     }
   ],
   "permissions": {

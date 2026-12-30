@@ -26,6 +26,13 @@ export interface Article extends Summary {
 
 const eta = new Eta({ views: `${import.meta.dirname}/views`, cache: true });
 
+export default {
+    type: 'search-widget',
+    id: 'wikipedia',
+    name: 'Wikipedia',
+    render,
+} satisfies SearchWidgetExtension;
+
 async function render(
     query: SearchQuery,
     context: ExtensionContext,
@@ -34,7 +41,7 @@ async function render(
 
     if (!title || title.length > MAX_TITLE_LENGTH) return '';
 
-    const article = await lookUp(title, query.signal, context);
+    const article = await lookUpArticle(title, query.signal, context);
 
     return article ? renderArticle(article) : '';
 }
@@ -42,7 +49,7 @@ async function render(
 /**
  * The article the title names, cached, misses included.
  */
-async function lookUp(
+async function lookUpArticle(
     title: string,
     signal: AbortSignal | undefined,
     context: ExtensionContext,
@@ -79,10 +86,3 @@ async function fetchArticle(
 export function renderArticle(article: Article): string {
     return eta.render('article', article);
 }
-
-export default {
-    type: 'search-widget',
-    id: 'wikipedia',
-    name: 'Wikipedia',
-    render,
-} satisfies SearchWidgetExtension;

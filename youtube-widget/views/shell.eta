@@ -1,5 +1,5 @@
 <div data-stream-target>
   <section class="panel youtube" aria-label="Latest videos">
-    <p class="ui-muted">Loading…</p>
+    <p class="ui-loading">Loading…</p>
   </section>
 </div>

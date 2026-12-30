@@ -77,32 +77,57 @@ const SECONDS_PER_MINUTE = 60;
 const SECONDS_PER_HOUR = 60 * SECONDS_PER_MINUTE;
 const SECONDS_PER_DAY = 24 * SECONDS_PER_HOUR;
 const NOT_CONFIGURED_MESSAGE =
-    'Not set up yet. Set the Uptime Kuma "status_page" to a status page\'s URL, e.g. https://kuma.example.com/status/home.';
+    'No status page yet. Set "status_page" to its URL, e.g. https://kuma.example.com/status/home.';
+
+interface UptimeKumaSettings {
+    // Undefined while the status page is missing or isn't one.
+    address: StatusPageAddress | undefined;
+    openInNewTab: boolean;
+}
 
 const eta = new Eta({ views: `${import.meta.dirname}/views`, cache: true });
 
+export default {
+    type: 'dashboard-widget',
+    id: 'uptime-kuma',
+    name: 'Uptime Kuma',
+    render,
+    stream,
+} satisfies DashboardWidgetExtension;
+
 function render(_request: DashboardWidgetRequest, context: ExtensionContext): Promise<string> {
-    const address = readAddress(context);
+    const { address, openInNewTab } = readSettings(context);
 
-    if (!address) return Promise.resolve(eta.render('message', { message: NOT_CONFIGURED_MESSAGE }));
+    if (!address) return Promise.resolve(eta.render('message', { pageUrl: '', openInNewTab, message: NOT_CONFIGURED_MESSAGE }));
 
-    return Promise.resolve(eta.render('shell', { pageUrl: address.pageUrl }));
+    return Promise.resolve(eta.render('shell', { pageUrl: address.pageUrl, openInNewTab }));
 }
 
 async function* stream(request: DashboardWidgetRequest, context: ExtensionContext): AsyncGenerator<string> {
-    const address = readAddress(context);
+    const { address, openInNewTab } = readSettings(context);
 
     if (!address) return;
 
     try {
         const statusPage = await fetchStatusPage(address, request.signal, context);
 
-        yield renderStatusPage(statusPage, address.pageUrl, new Date());
+        yield renderStatusPage(statusPage, address.pageUrl, openInNewTab, new Date());
     } catch (error) {
         const reason = error instanceof Error ? error.message : String(error);
 
-        yield eta.render('failure', { pageUrl: address.pageUrl, reason });
+        yield eta.render('message', {
+            pageUrl: address.pageUrl,
+            openInNewTab,
+            message: `Couldn't load the monitors. ${reason}.`,
+        });
     }
+}
+
+function readSettings(context: ExtensionContext): UptimeKumaSettings {
+    return {
+        address: readAddress(context),
+        openInNewTab: context.settings.open_in_new_tab === true,
+    };
 }
 
 /**
@@ -114,7 +139,7 @@ function readAddress(context: ExtensionContext): StatusPageAddress | undefined {
     return parseStatusPageUrl(statusPageUrl);
 }
 
-function renderStatusPage(statusPage: StatusPage, pageUrl: string, now: Date): string {
+function renderStatusPage(statusPage: StatusPage, pageUrl: string, openInNewTab: boolean, now: Date): string {
     const groups = statusPage.groups.filter((group) => group.monitors.length > 0);
     const monitors = groups.flatMap((group) => group.monitors);
     const upCount = monitors.filter((monitor) => currentStatusOf(monitor) === 'up').length;
@@ -122,6 +147,7 @@ function renderStatusPage(statusPage: StatusPage, pageUrl: string, now: Date): s
 
     return eta.render('monitors', {
         pageUrl,
+        openInNewTab,
         title: statusPage.title,
         summary: `${upCount} of ${monitors.length} up`,
         // One group's name only repeats the title, so names show once there are several
@@ -233,11 +259,3 @@ export function formatDuration(seconds: number): string {
 
     return `${Math.floor(seconds / SECONDS_PER_MINUTE)} min`;
 }
-
-export default {
-    type: 'dashboard-widget',
-    id: 'uptime-kuma',
-    name: 'Uptime Kuma',
-    render,
-    stream,
-} satisfies DashboardWidgetExtension;

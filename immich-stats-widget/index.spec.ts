@@ -42,10 +42,27 @@ function contextFor(settings: ExtensionContext['settings'], answer?: Response) {
 const EN_US: DashboardWidgetRequest = { locale: { language: 'en', region: 'US' } };
 const IMMICH_SETTINGS = { url: 'https://immich.example.com/', api_key: 'secret' };
 
+async function streamToHtml(context: ExtensionContext): Promise<string> {
+    let html = '';
+
+    for await (const piece of immichStats.stream(EN_US, context)) html += piece;
+
+    return html;
+}
+
 describe('immich stats extension', () => {
+    it('renders a loading panel for the stream to fill in', async () => {
+        const { context, fetch } = contextFor(IMMICH_SETTINGS);
+        const html = await immichStats.render(EN_US, context);
+
+        expect(html).toContain('data-stream-target');
+        expect(html).toContain('class="ui-loading"');
+        expect(fetch).not.toHaveBeenCalled();
+    });
+
     it('shows the photos, the videos and the storage they take', async () => {
         const { context } = contextFor(IMMICH_SETTINGS);
-        const html = await immichStats.render(EN_US, context);
+        const html = await streamToHtml(context);
 
         expect(html).toContain('<a href="https://immich.example.com">Immich</a>');
         expect(html).toContain('<dd class="immich-stats-card-value">48,213</dd>');
@@ -58,7 +75,7 @@ describe('immich stats extension', () => {
 
     it('lists the three users taking the most storage, the largest first, with their share', async () => {
         const { context } = contextFor(IMMICH_SETTINGS);
-        const html = await immichStats.render(EN_US, context);
+        const html = await streamToHtml(context);
         const names = [...html.matchAll(/<span class="immich-stats-user-name">([^<]+)</g)].map((match) => match[1]);
 
         expect(names).toEqual(['Ada', 'Grace', 'Edsger']);
@@ -71,20 +88,20 @@ describe('immich stats extension', () => {
         const noUsers = Response.json({ ...IMMICH_SERVER_STATISTICS, usageByUser: [] });
         const { context } = contextFor(IMMICH_SETTINGS, noUsers);
 
-        expect(await immichStats.render(EN_US, context)).not.toContain('immich-stats-users');
+        expect(await streamToHtml(context)).not.toContain('immich-stats-users');
     });
 
     it('names a single user in the singular', async () => {
         const singleUser = Response.json({ ...IMMICH_SERVER_STATISTICS, usageByUser: IMMICH_SERVER_STATISTICS.usageByUser.slice(0, 1) });
         const { context } = contextFor(IMMICH_SETTINGS, singleUser);
 
-        expect(await immichStats.render(EN_US, context)).toContain('>1 user</dd>');
+        expect(await streamToHtml(context)).toContain('>1 user</dd>');
     });
 
     it('asks Immich\'s statistics with the API key', async () => {
         const { context, fetch } = contextFor(IMMICH_SETTINGS);
 
-        await immichStats.render(EN_US, context);
+        await streamToHtml(context);
 
         const [url, init] = fetch.mock.calls[0];
 
@@ -92,11 +109,17 @@ describe('immich stats extension', () => {
         expect(new Headers(init?.headers).get('x-api-key')).toBe('secret');
     });
 
+    it('opens the server in a new tab when set to', async () => {
+        const { context } = contextFor({ ...IMMICH_SETTINGS, open_in_new_tab: true });
+
+        expect(await streamToHtml(context)).toContain('<a href="https://immich.example.com" target="_blank" rel="noopener noreferrer">');
+    });
+
     it('caches the statistics', async () => {
         const { context, fetch } = contextFor(IMMICH_SETTINGS);
 
-        await immichStats.render(EN_US, context);
-        await immichStats.render(EN_US, context);
+        await streamToHtml(context);
+        await streamToHtml(context);
 
         expect(fetch).toHaveBeenCalledTimes(1);
     });
@@ -113,19 +136,19 @@ describe('immich stats extension', () => {
     it('says when Immich refuses the API key', async () => {
         const { context } = contextFor(IMMICH_SETTINGS, new Response('', { status: 401 }));
 
-        expect(await immichStats.render(EN_US, context)).toContain('Immich refused the API key');
+        expect(await streamToHtml(context)).toContain('Immich refused the API key');
     });
 
     it('says what the API key needs when it may not read the statistics', async () => {
         const { context } = contextFor(IMMICH_SETTINGS, new Response('', { status: 403 }));
 
-        expect(await immichStats.render(EN_US, context)).toContain('server.statistics');
+        expect(await streamToHtml(context)).toContain('server.statistics');
     });
 
     it('says which status the server failed with', async () => {
         const { context } = contextFor(IMMICH_SETTINGS, new Response('', { status: 502 }));
 
-        expect(await immichStats.render(EN_US, context)).toContain('Immich responded with 502');
+        expect(await streamToHtml(context)).toContain('Immich responded with 502');
     });
 });
 

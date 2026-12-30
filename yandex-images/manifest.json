@@ -1,6 +1,0 @@
-{
-  "name": "Yandex Images",
-  "permissions": {
-    "hosts": ["yandex.com"]
-  }
-}

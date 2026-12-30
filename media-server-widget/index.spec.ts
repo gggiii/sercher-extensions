@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ExtensionContext } from '../vendor-types.js';
-import mediaServer, { describeItem, formatAgo, formatDuration, formatEpisodeCode } from './index.js';
+import mediaServer, { describeItem, formatAddedAgo, formatDuration, formatEpisodeCode } from './index.js';
 import { type JellyfinItem, type JellyfinSession, toMediaItem } from './jellyfin.js';
 import type { MediaItem } from './media-server.js';
 
@@ -86,7 +86,7 @@ function createContext(settings: ExtensionContext['settings'], fetch: Fetch = cr
 async function streamToHtml(context: ExtensionContext): Promise<string> {
     let html = '';
 
-    for await (const piece of mediaServer.stream({ locale: {} }, context)) html += piece;
+    for await (const piece of mediaServer.stream({ locale: { language: 'en' } }, context)) html += piece;
 
     return html;
 }
@@ -115,7 +115,7 @@ describe('media server widget', () => {
 
         expect(html).toContain('data-stream-target');
         expect(html).toContain(`<a href="${JELLYFIN_URL}">Recently added</a>`);
-        expect(html).toContain('Loading…');
+        expect(html).toContain('class="ui-loading">Loading…');
     });
 
     it('shows next up for the named user, with the API key and progress', async () => {
@@ -143,8 +143,14 @@ describe('media server widget', () => {
         expect(html).toContain(`${JELLYFIN_URL}/Items/movie-1/Images/Primary?tag=movie-poster`);
         expect(html).toContain(`${JELLYFIN_URL}/Items/series-1/Images/Primary?tag=series-poster`);
         expect(html).toContain('<span class="media-server-detail-part">2016</span>');
-        expect(html).toContain('Added 3 h ago');
-        expect(html).toContain('Added 2 d ago');
+        expect(html).toContain('3 hours ago');
+        expect(html).toContain('2 days ago');
+    });
+
+    it('opens the server in a new tab when set to', async () => {
+        const html = await streamToHtml(createContext({ open_in_new_tab: true }));
+
+        expect(html).toContain('<a href="https://jellyfin.example.com" target="_blank" rel="noopener noreferrer">Next up</a>');
     });
 
     it('shows what plays now, who watches it where, and leaves out idle devices', async () => {
@@ -218,12 +224,18 @@ describe('formatEpisodeCode', () => {
     });
 });
 
-describe('formatAgo', () => {
-    it('shows only the largest unit', () => {
-        expect(formatAgo(2 * 86400 + 5 * 3600)).toBe('2 d ago');
-        expect(formatAgo(5 * 3600 + 12 * 60)).toBe('5 h ago');
-        expect(formatAgo(12 * 60 + 59)).toBe('12 min ago');
-        expect(formatAgo(30)).toBe('just now');
+describe('formatAddedAgo', () => {
+    const now = Date.parse('2026-12-15T12:00:00Z');
+
+    it('shows only the largest unit, in the visitor\'s language', () => {
+        const english = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+        const german = new Intl.RelativeTimeFormat('de', { numeric: 'auto' });
+
+        expect(formatAddedAgo('2026-12-13T07:00:00Z', now, english)).toBe('2 days ago');
+        expect(formatAddedAgo('2026-12-15T06:48:00Z', now, english)).toBe('5 hours ago');
+        expect(formatAddedAgo('2026-12-15T11:59:30Z', now, english)).toBe('this minute');
+        expect(formatAddedAgo('2026-12-13T07:00:00Z', now, german)).toBe('vorgestern');
+        expect(formatAddedAgo('', now, english)).toBe('');
     });
 });
 

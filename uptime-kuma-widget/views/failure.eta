@@ -1,4 +1,0 @@
-<section class="panel uptime-kuma" aria-label="Uptime Kuma monitors">
-  <div class="uptime-kuma-heading"><%~ include('header', { pageUrl: it.pageUrl, title: '', summary: '' }) %></div>
-  <p class="ui-muted">Couldn't load the monitors. <%= it.reason %>.</p>
-</section>

@@ -1,0 +1,5 @@
+<div data-stream-target>
+  <section class="panel" aria-label="Weather">
+    <p class="ui-loading">Loading…</p>
+  </section>
+</div>

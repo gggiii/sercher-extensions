@@ -88,7 +88,7 @@ const UNIT_PARAMS: Record<UnitSystem, Record<string, string>> = {
 /**
  * The place's forecast in the units, cached for a few minutes. Throws when Open-Meteo fails the request.
  */
-export async function cachedForecast(
+export async function lookUpForecast(
     place: WeatherPlace,
     units: UnitSystem,
     signal: AbortSignal | undefined,

@@ -4,7 +4,7 @@
   <ul class="releases-list">
     <% it.rows.forEach((row) => { %>
     <li class="releases-item">
-      <a class="releases-link" href="<%= row.url %>">
+      <a class="releases-link" href="<%= row.url %>"<% if (it.openInNewTab) { %> target="_blank" rel="noopener noreferrer"<% } %>>
         <% if (it.showSourceIcons) { %><span class="releases-source-icon"><%~ include('source-icon', { source: row.source }) %></span><% } %>
         <span class="releases-text">
           <span class="releases-name" title="<%= row.repositoryName %>"><%= row.repositoryName %></span>

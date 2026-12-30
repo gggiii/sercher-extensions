@@ -4,7 +4,7 @@
  */
 
 import { Eta } from 'eta';
-import type { SearchWidgetExtension } from '../vendor-types.js';
+import type { SearchQuery, SearchWidgetExtension } from '../vendor-types.js';
 import type { MathNode } from './client/expression.ts';
 import {
     evaluateExpression,
@@ -14,6 +14,17 @@ import {
 import { parseMathQuery } from './query.ts';
 
 const eta = new Eta({ views: `${import.meta.dirname}/views`, cache: true });
+
+export default {
+    type: 'search-widget',
+    id: 'math',
+    name: 'Math',
+    render,
+} satisfies SearchWidgetExtension;
+
+function render(query: SearchQuery): Promise<string> {
+    return Promise.resolve(renderMathQuery(query.text));
+}
 
 /**
  * The widget for a search, or an empty string when the search isn't math.
@@ -64,10 +75,3 @@ function renderPlot(functions: MathNode[]): string {
         functions: functions.map(formatExpression).join(', '),
     });
 }
-
-export default {
-    type: 'search-widget',
-    id: 'math',
-    name: 'Math',
-    render: (query) => Promise.resolve(renderMathQuery(query.text)),
-} satisfies SearchWidgetExtension;

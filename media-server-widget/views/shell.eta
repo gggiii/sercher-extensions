@@ -1,6 +1,6 @@
 <div data-stream-target>
   <section class="panel media-server" aria-label="<%= it.header.title %>">
     <%~ include('header', it.header) %>
-    <p class="ui-muted">Loading…</p>
+    <p class="ui-loading">Loading…</p>
   </section>
 </div>

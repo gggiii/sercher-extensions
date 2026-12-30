@@ -94,7 +94,7 @@ describe('uptime kuma widget', () => {
         for (const statusPage of ['', 'https://kuma.example.com/dashboard']) {
             const context = createContext({ status_page: statusPage });
 
-            expect(await uptimeKuma.render({ locale: {} }, context)).toContain('Not set up yet');
+            expect(await uptimeKuma.render({ locale: {} }, context)).toContain('No status page yet.');
             expect(await streamToHtml(context)).toBe('');
         }
     });
@@ -103,7 +103,7 @@ describe('uptime kuma widget', () => {
         const html = await uptimeKuma.render({ locale: {} }, createContext());
 
         expect(html).toContain('data-stream-target');
-        expect(html).toContain('Loading…');
+        expect(html).toContain('class="ui-loading">Loading…');
     });
 
     it('links the page title to the status page, without its trailing slash', async () => {
@@ -115,6 +115,19 @@ describe('uptime kuma widget', () => {
             `${KUMA_URL}/api/status-page/home`,
             `${KUMA_URL}/api/status-page/heartbeat/home`,
         ]);
+    });
+
+    it('opens the status page in a new tab when set to', async () => {
+        const html = await streamToHtml(createContext({ ...SETTINGS, open_in_new_tab: true }));
+
+        expect(html).toContain('<a href="https://kuma.example.com/status/home" target="_blank" rel="noopener noreferrer">Home lab</a>');
+    });
+
+    it('says why it could not load, still linking the title', async () => {
+        const html = await streamToHtml(createContext(SETTINGS, () => Promise.resolve(new Response('', { status: 503 }))));
+
+        expect(html).toContain('<a href="https://kuma.example.com/status/home">Monitors</a>');
+        expect(html).toContain('Couldn&#39;t load the monitors. Uptime Kuma responded with 503.');
     });
 
     it('shows the groups with monitors, and how many monitors are up', async () => {

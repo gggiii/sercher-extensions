@@ -2,7 +2,7 @@
   <ul class="youtube-videos">
     <% it.cards.forEach((card) => { %>
     <li class="youtube-video">
-      <a class="youtube-link" href="<%= card.url %>">
+      <a class="youtube-link" href="<%= card.url %>"<% if (it.openInNewTab) { %> target="_blank" rel="noopener noreferrer"<% } %>>
         <span class="youtube-thumbnail">
           <% if (card.thumbnailUrl) { %><img class="ui-image" src="<%= card.thumbnailUrl %>" alt="" loading="lazy"><% } else { %><%~ include('video-placeholder') %><% } %>
         </span>

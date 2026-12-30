@@ -81,6 +81,8 @@ const mount: WidgetClient = (element) => {
     setUpMap(widget, settings);
 };
 
+export default mount;
+
 function applyLayoutStyles(widget: HTMLElement) {
     for (const [selector, styles] of Object.entries(LAYOUT_STYLES)) {
         for (const element of widget.querySelectorAll(selector)) {
@@ -598,5 +600,3 @@ const ZONE_FILLS = {
     selectedAndHovered:
         'color-mix(in srgb, var(--color-primary) 50%, transparent)',
 };
-
-export default mount;

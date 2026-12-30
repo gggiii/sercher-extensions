@@ -1,3 +1,0 @@
-<section class="panel" aria-label="RSS feed">
-  <p class="ui-muted"><% if (it.isSingleFeed) { %>Couldn't load the feed.<% } else { %>Couldn't load any of the feeds.<% } %> <%= it.reason %>.</p>
-</section>

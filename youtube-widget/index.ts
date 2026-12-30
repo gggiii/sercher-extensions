@@ -6,12 +6,18 @@
  */
 
 import { Eta } from 'eta';
-import type { ExtensionContext, DashboardWidgetExtension, DashboardWidgetRequest } from '../vendor-types.js';
+import type {
+    ExtensionContext,
+    SearchLocale,
+    DashboardWidgetExtension,
+    DashboardWidgetRequest,
+} from '../vendor-types.js';
 import { type ChannelFeed, type ChannelVideo, parseChannelFeed } from './channel-feed.ts';
 
 interface YoutubeSettings {
     channelIds: string[];
     videoCount: number;
+    openInNewTab: boolean;
 }
 
 interface SourcedVideo extends ChannelVideo {
@@ -22,7 +28,7 @@ interface VideoCard {
     title: string;
     url: string;
     thumbnailUrl: string;
-    // Shown on one line under the title, e.g. ["Veritasium", "3 d ago"].
+    // Shown on one line under the title, e.g. ["Veritasium", "3 days ago"].
     detailParts: string[];
 }
 
@@ -33,17 +39,22 @@ const CACHE_KEY_PREFIX = 'v1:';
 const DEFAULT_VIDEO_COUNT = 6;
 const MAX_VIDEO_COUNT = 30;
 const HTTP_NOT_FOUND = 404;
-const SECONDS_PER_MINUTE = 60;
-const SECONDS_PER_HOUR = 60 * SECONDS_PER_MINUTE;
-const SECONDS_PER_DAY = 24 * SECONDS_PER_HOUR;
 
 const eta = new Eta({ views: `${import.meta.dirname}/views`, cache: true });
+
+export default {
+    type: 'dashboard-widget',
+    id: 'youtube',
+    name: 'YouTube',
+    render,
+    stream,
+} satisfies DashboardWidgetExtension;
 
 function render(_request: DashboardWidgetRequest, context: ExtensionContext): Promise<string> {
     const settings = readSettings(context);
 
     if (settings.channelIds.length === 0) {
-        return Promise.resolve(renderMessage('No channels yet. Add a channel ID to "channel", e.g. UCXuqSBlHAE6Xw-yeJA0Tunw.'));
+        return Promise.resolve(renderMessage('No channels yet. Add a channel ID to "channels", e.g. UCXuqSBlHAE6Xw-yeJA0Tunw.'));
     }
 
     return Promise.resolve(eta.render('shell', {}));
@@ -75,15 +86,20 @@ async function* stream(request: DashboardWidgetRequest, context: ExtensionContex
         return;
     }
 
-    yield eta.render('videos', { cards: videos.map(toVideoCard(new Date())), failedChannelIds });
+    yield eta.render('videos', {
+        cards: videos.map(toVideoCard(Date.now(), request.locale)),
+        failedChannelIds,
+        openInNewTab: settings.openInNewTab,
+    });
 }
 
 function readSettings(context: ExtensionContext): YoutubeSettings {
-    const { channel, video_count } = context.settings;
+    const { channels, video_count, open_in_new_tab } = context.settings;
 
     return {
-        channelIds: readChannelIds(channel),
+        channelIds: readChannelIds(channels),
         videoCount: readVideoCount(video_count),
+        openInNewTab: open_in_new_tab === true,
     };
 }
 
@@ -155,36 +171,52 @@ function mergeNewestFirst(feeds: ChannelFeed[]): SourcedVideo[] {
     });
 }
 
-function toVideoCard(now: Date): (video: SourcedVideo) => VideoCard {
+function toVideoCard(now: number, locale: SearchLocale): (video: SourcedVideo) => VideoCard {
+    const relativeTimeFormat = new Intl.RelativeTimeFormat(toLanguageTag(locale) || undefined, { numeric: 'auto' });
+
     return (video) => ({
         title: video.title,
         url: video.url,
         thumbnailUrl: video.thumbnailUrl,
-        detailParts: [video.channelName, describePublishedAt(video.publishedAt, now)].filter(Boolean),
+        detailParts: [video.channelName, formatPublishedAgo(video.publishedAt, now, relativeTimeFormat)].filter(Boolean),
     });
 }
 
+const RELATIVE_TIME_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
+    ['year', 365 * 24 * 60 * 60 * 1000],
+    ['month', 30 * 24 * 60 * 60 * 1000],
+    ['week', 7 * 24 * 60 * 60 * 1000],
+    ['day', 24 * 60 * 60 * 1000],
+    ['hour', 60 * 60 * 1000],
+    ['minute', 60 * 1000],
+];
+
 /**
- * "3 d ago", or empty when the feed doesn't say when.
+ * "3 days ago" in the largest unit that fits, as the server doesn't know the visitor's time zone for a date.
  */
-function describePublishedAt(publishedAt: string, now: Date): string {
+export function formatPublishedAgo(
+    publishedAt: string,
+    now: number,
+    relativeTimeFormat: Intl.RelativeTimeFormat,
+): string {
     if (!publishedAt) return '';
 
     // A date a little in the future, from a clock that's off, reads as just now.
-    const elapsedSeconds = Math.max(0, (now.getTime() - new Date(publishedAt).getTime()) / 1000);
+    const elapsedMs = Math.max(0, now - new Date(publishedAt).getTime());
+    const unit = RELATIVE_TIME_UNITS.find(([, unitMs]) => elapsedMs >= unitMs);
 
-    return formatAgo(elapsedSeconds);
+    if (!unit) return relativeTimeFormat.format(0, 'minute');
+
+    const [unitName, unitMs] = unit;
+
+    return relativeTimeFormat.format(-Math.floor(elapsedMs / unitMs), unitName);
 }
 
 /**
- * "3 d ago", "5 h ago", "12 min ago" or "just now": only the largest unit, so the detail line stays short.
+ * "de-AT", or "de" without a region. Empty without either.
  */
-export function formatAgo(seconds: number): string {
-    if (seconds >= SECONDS_PER_DAY) return `${Math.floor(seconds / SECONDS_PER_DAY)} d ago`;
-    if (seconds >= SECONDS_PER_HOUR) return `${Math.floor(seconds / SECONDS_PER_HOUR)} h ago`;
-    if (seconds >= SECONDS_PER_MINUTE) return `${Math.floor(seconds / SECONDS_PER_MINUTE)} min ago`;
-
-    return 'just now';
+function toLanguageTag({ language, region }: SearchLocale): string {
+    return [language, region].filter(Boolean).join('-');
 }
 
 function describeFailure(settings: YoutubeSettings, results: PromiseSettledResult<ChannelFeed>[]): string {
@@ -198,11 +230,3 @@ function describeFailure(settings: YoutubeSettings, results: PromiseSettledResul
 function renderMessage(message: string): string {
     return eta.render('message', { message });
 }
-
-export default {
-    type: 'dashboard-widget',
-    id: 'youtube',
-    name: 'YouTube',
-    render,
-    stream,
-} satisfies DashboardWidgetExtension;

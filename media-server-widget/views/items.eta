@@ -3,7 +3,7 @@
   <ul class="media-server-items is-<%= it.imageShape %>">
     <% it.rows.forEach((row) => { %>
     <li class="media-server-item<% if (row.isPaused) { %> is-paused<% } %>">
-      <a class="media-server-link" href="<%= row.url %>">
+      <a class="media-server-link" href="<%= row.url %>"<% if (it.header.openInNewTab) { %> target="_blank" rel="noopener noreferrer"<% } %>>
         <span class="media-server-image">
           <% if (row.imageUrl) { %><img class="ui-image" src="<%= row.imageUrl %>" alt="" loading="lazy"><% } else { %><%~ include('media-placeholder') %><% } %>
           <% if (row.isPaused) { %><%~ include('paused-badge') %><% } %>

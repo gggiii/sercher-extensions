@@ -1,6 +1,6 @@
 <div data-stream-target>
   <section class="panel releases" aria-label="Latest releases">
     <div class="releases-heading"><%~ include('header', { summary: '' }) %></div>
-    <p class="ui-muted">Loading…</p>
+    <p class="ui-loading">Loading…</p>
   </section>
 </div>

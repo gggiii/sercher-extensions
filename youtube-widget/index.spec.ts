@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ExtensionContext } from '../vendor-types.js';
 import { parseChannelFeed } from './channel-feed.js';
-import youtube, { formatAgo } from './index.js';
+import youtube, { formatPublishedAgo } from './index.js';
 
 const FIRST_CHANNEL_ID = 'UCfirstchannel00000000000';
 const SECOND_CHANNEL_ID = 'UCsecondchannel0000000000';
@@ -59,14 +59,14 @@ function createContext(settings: ExtensionContext['settings'], fetch: Fetch = cr
             set: () => Promise.resolve(),
             delete: () => Promise.resolve(),
         },
-        settings: { channel: [FIRST_CHANNEL_ID, SECOND_CHANNEL_ID], video_count: 6, ...settings },
+        settings: { channels: [FIRST_CHANNEL_ID, SECOND_CHANNEL_ID], video_count: 6, ...settings },
     };
 }
 
 async function streamToHtml(context: ExtensionContext): Promise<string> {
     let html = '';
 
-    for await (const piece of youtube.stream({ locale: {} }, context)) html += piece;
+    for await (const piece of youtube.stream({ locale: { language: 'en' } }, context)) html += piece;
 
     return html;
 }
@@ -82,7 +82,7 @@ describe('youtube widget', () => {
     });
 
     it('asks for channels while there are none', async () => {
-        const noChannels = createContext({ channel: [' '] });
+        const noChannels = createContext({ channels: [' '] });
 
         expect(await youtube.render({ locale: {} }, noChannels)).toContain('No channels yet.');
         expect(await streamToHtml(noChannels)).toBe('');
@@ -92,7 +92,7 @@ describe('youtube widget', () => {
         const html = await youtube.render({ locale: {} }, createContext({}));
 
         expect(html).toContain('data-stream-target');
-        expect(html).toContain('Loading…');
+        expect(html).toContain('class="ui-loading">Loading…');
     });
 
     it('merges every channel\'s videos newest first, with the channel and how long ago', async () => {
@@ -105,19 +105,25 @@ describe('youtube widget', () => {
         expect(html).toContain('href="https://www.youtube.com/shorts/second-short"');
         expect(html).toContain('src="https://i.ytimg.com/vi/first-new/hqdefault.jpg"');
         expect(html).toContain(
-            '<span class="youtube-detail-part">First &amp; Co</span><span class="youtube-detail-part">3 h ago</span>',
+            '<span class="youtube-detail-part">First &amp; Co</span><span class="youtube-detail-part">3 hours ago</span>',
         );
     });
 
+    it('opens each video in a new tab when set to', async () => {
+        const html = await streamToHtml(createContext({ open_in_new_tab: true }));
+
+        expect(html).toContain('href="https://www.youtube.com/shorts/second-short" target="_blank" rel="noopener noreferrer"');
+    });
+
     it('names the channels that could not load beside those that did', async () => {
-        const html = await streamToHtml(createContext({ channel: [FIRST_CHANNEL_ID, 'UCmissing'] }));
+        const html = await streamToHtml(createContext({ channels: [FIRST_CHANNEL_ID, 'UCmissing'] }));
 
         expect(html).toContain('First new');
         expect(html).toContain('Couldn\'t load UCmissing.');
     });
 
     it('says why no channel could load', async () => {
-        const html = await streamToHtml(createContext({ channel: ['UCmissing'] }));
+        const html = await streamToHtml(createContext({ channels: ['UCmissing'] }));
 
         expect(html).toContain('Couldn&#39;t load the channel. YouTube has no channel with the ID UCmissing.');
     });
@@ -144,11 +150,17 @@ describe('parseChannelFeed', () => {
     });
 });
 
-describe('formatAgo', () => {
-    it('shows only the largest unit', () => {
-        expect(formatAgo(2 * 86400 + 5 * 3600)).toBe('2 d ago');
-        expect(formatAgo(5 * 3600 + 12 * 60)).toBe('5 h ago');
-        expect(formatAgo(12 * 60 + 59)).toBe('12 min ago');
-        expect(formatAgo(30)).toBe('just now');
+describe('formatPublishedAgo', () => {
+    const now = Date.parse('2026-12-15T12:00:00Z');
+
+    it('shows only the largest unit, in the visitor\'s language', () => {
+        const english = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+        const german = new Intl.RelativeTimeFormat('de', { numeric: 'auto' });
+
+        expect(formatPublishedAgo('2026-12-13T07:00:00Z', now, english)).toBe('2 days ago');
+        expect(formatPublishedAgo('2026-12-15T06:48:00Z', now, english)).toBe('5 hours ago');
+        expect(formatPublishedAgo('2026-12-15T11:59:30Z', now, english)).toBe('this minute');
+        expect(formatPublishedAgo('2026-12-13T07:00:00Z', now, german)).toBe('vorgestern');
+        expect(formatPublishedAgo('', now, english)).toBe('');
     });
 });

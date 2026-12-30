@@ -1,6 +1,6 @@
 <div data-stream-target>
   <section class="panel beszel-hosts" aria-label="Beszel hosts">
-    <div class="beszel-hosts-heading"><%~ include('header', { hubUrl: it.hubUrl, summary: '' }) %></div>
-    <p class="ui-muted">Loading…</p>
+    <div class="beszel-hosts-heading"><%~ include('header', { hubUrl: it.hubUrl, openInNewTab: it.openInNewTab, summary: '' }) %></div>
+    <p class="ui-loading">Loading…</p>
   </section>
 </div>

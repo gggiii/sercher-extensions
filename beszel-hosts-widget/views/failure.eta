@@ -1,4 +1,0 @@
-<section class="panel beszel-hosts" aria-label="Beszel hosts">
-  <div class="beszel-hosts-heading"><%~ include('header', { hubUrl: it.hubUrl, summary: '' }) %></div>
-  <p class="ui-muted">Couldn't load the hosts. <%= it.reason %>.</p>
-</section>

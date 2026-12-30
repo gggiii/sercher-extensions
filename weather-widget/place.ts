@@ -46,7 +46,7 @@ export async function findPlace(
 ): Promise<WeatherPlace | null> {
     return (
         parseCoordinates(location) ??
-        (await cachedGeocode(location, language, signal, context))
+        (await lookUpPlace(location, language, signal, context))
     );
 }
 
@@ -69,7 +69,7 @@ export function parseCoordinates(location: string): WeatherPlace | null {
 /**
  * The geocoded place, cached, unknown locations included.
  */
-async function cachedGeocode(
+async function lookUpPlace(
     location: string,
     language: string,
     signal: AbortSignal | undefined,

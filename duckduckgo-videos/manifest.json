@@ -1,6 +1,0 @@
-{
-  "name": "DuckDuckGo Videos",
-  "permissions": {
-    "hosts": ["duckduckgo.com"]
-  }
-}

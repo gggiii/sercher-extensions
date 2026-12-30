@@ -1,13 +1,13 @@
 <section class="panel beszel-hosts" aria-label="Beszel hosts">
   <% if (it.hosts.length === 0) { %>
-  <div class="beszel-hosts-heading"><%~ include('header', { hubUrl: it.hubUrl, summary: it.summary }) %></div>
+  <div class="beszel-hosts-heading"><%~ include('header', { hubUrl: it.hubUrl, openInNewTab: it.openInNewTab, summary: it.summary }) %></div>
   <p class="ui-muted">No hosts yet. Add them in Beszel.</p>
   <% } else { %>
   <%/* A table, so the usage headings line up with their columns */%>
   <table class="beszel-hosts-table">
     <thead>
       <tr>
-        <th><div class="beszel-hosts-heading"><%~ include('header', { hubUrl: it.hubUrl, summary: it.summary }) %></div></th>
+        <th><div class="beszel-hosts-heading"><%~ include('header', { hubUrl: it.hubUrl, openInNewTab: it.openInNewTab, summary: it.summary }) %></div></th>
         <th class="beszel-usage-heading">CPU</th>
         <th class="beszel-usage-heading"><abbr title="Memory">Mem</abbr></th>
         <th class="beszel-usage-heading">Disk</th>

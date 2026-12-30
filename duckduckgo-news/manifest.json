@@ -1,6 +1,0 @@
-{
-  "name": "DuckDuckGo News",
-  "permissions": {
-    "hosts": ["duckduckgo.com"]
-  }
-}

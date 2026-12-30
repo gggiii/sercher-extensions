@@ -1,5 +1,7 @@
 /**
  * The weather for dashboards and a search page's home: now and over the next hours, at the set location.
+ *
+ * - render shows the panel at once, so a slow forecast never holds up the page. stream fills it in.
  */
 
 import { Eta } from 'eta';
@@ -11,7 +13,7 @@ import type {
 } from '../vendor-types.js';
 import { describeWeatherCode, iconOf } from './conditions.ts';
 import {
-    cachedForecast,
+    lookUpForecast,
     type CurrentWeather,
     type Forecast,
     type HourlyWeather,
@@ -30,8 +32,7 @@ const WIND_SPEED_UNITS: Record<UnitSystem, string> = {
     imperial: 'mph',
 };
 const NO_LOCATION_MESSAGE =
-    'No location yet. Set the weather\'s "location" to a place such as Vienna.';
-const UNAVAILABLE_MESSAGE = 'The weather is unavailable right now, try again later.';
+    'No location yet. Set "location" to a place such as Vienna.';
 // Lower chances of rain are left out, as nearly every hour has one.
 const MIN_PRECIPITATION_PROBABILITY_SHOWN = 10;
 // "Tue, 15 Dec" or "Tue, Dec 15", by the locale.
@@ -41,22 +42,33 @@ const HOUR_FORMAT: Intl.DateTimeFormatOptions = { hour: 'numeric' };
 
 const eta = new Eta({ views: `${import.meta.dirname}/views`, cache: true });
 
-async function renderWeather(
-    request: DashboardWidgetRequest,
-    context: ExtensionContext,
-): Promise<string> {
-    const settings = readWeatherSettings(context);
+export default {
+    type: 'dashboard-widget',
+    id: 'weather',
+    name: 'Weather',
+    render,
+    stream,
+} satisfies DashboardWidgetExtension;
 
-    if (!settings.location) return renderMessage(NO_LOCATION_MESSAGE);
+function render(_request: DashboardWidgetRequest, context: ExtensionContext): Promise<string> {
+    const { location } = readSettings(context);
+
+    return Promise.resolve(location ? eta.render('shell', {}) : renderMessage(NO_LOCATION_MESSAGE));
+}
+
+async function* stream(request: DashboardWidgetRequest, context: ExtensionContext): AsyncGenerator<string> {
+    const settings = readSettings(context);
+
+    if (!settings.location) return;
 
     try {
-        return await renderWeatherAt(settings, request, context);
-    } catch {
-        return renderMessage(UNAVAILABLE_MESSAGE);
+        yield await renderWeatherAt(settings, request, context);
+    } catch (error) {
+        yield renderMessage(unavailableMessage(error));
     }
 }
 
-function readWeatherSettings(context: ExtensionContext): WeatherSettings {
+function readSettings(context: ExtensionContext): WeatherSettings {
     const { location, units } = context.settings;
 
     return {
@@ -75,7 +87,7 @@ async function renderWeatherAt(
 
     if (!place) return renderMessage(unknownPlaceMessage(settings.location));
 
-    const forecast = await cachedForecast(place, settings.units, request.signal, context);
+    const forecast = await lookUpForecast(place, settings.units, request.signal, context);
 
     return renderForecast(place, forecast, settings.units, request.locale);
 }
@@ -129,6 +141,12 @@ function renderMessage(message: string): string {
     return eta.render('message', { message });
 }
 
+function unavailableMessage(error: unknown): string {
+    const reason = error instanceof Error ? error.message : String(error);
+
+    return `Couldn't load the weather. ${reason}.`;
+}
+
 function unknownPlaceMessage(location: string): string {
     return `Couldn't find "${location}". Try a place such as Vienna or Paris, France, or coordinates such as 48.21, 16.37.`;
 }
@@ -175,10 +193,3 @@ function wallTimeAsDate(wallTime: string): Date {
 function toLanguageTag({ language, region }: SearchLocale): string {
     return [language, region].filter(Boolean).join('-');
 }
-
-export default {
-    type: 'dashboard-widget',
-    id: 'weather',
-    name: 'Weather',
-    render: renderWeather,
-} satisfies DashboardWidgetExtension;

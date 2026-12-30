@@ -115,7 +115,7 @@ function createContext(settings: ExtensionContext['settings'] = {}, fetch: Fetch
             set: (key, value) => Promise.resolve(void cached.set(key, value)),
             delete: (key) => Promise.resolve(void cached.delete(key)),
         },
-        settings: { subreddit: ['selfhosted', 'homelab'], ...settings },
+        settings: { subreddits: ['selfhosted', 'homelab'], ...settings },
     };
 }
 
@@ -151,7 +151,7 @@ describe('reddit widget', () => {
     });
 
     it('asks for subreddits while there are none, blank ones included', async () => {
-        const noSubreddits = createContext({ subreddit: [' '] });
+        const noSubreddits = createContext({ subreddits: [' '] });
 
         expect(await reddit.render({ locale: {} }, noSubreddits)).toContain('No subreddits yet.');
         expect(await streamToHtml(noSubreddits)).toBe('');
@@ -167,7 +167,7 @@ describe('reddit widget', () => {
     it('fetches each subreddit\'s listing once, without "r/" or repeats', async () => {
         const { fetch, listingUrls } = createReddit();
 
-        await streamToHtml(createContext({ subreddit: ['r/selfhosted', 'https://www.reddit.com/r/homelab/', 'SelfHosted'], sort: 'top' }, fetch));
+        await streamToHtml(createContext({ subreddits: ['r/selfhosted', 'https://www.reddit.com/r/homelab/', 'SelfHosted'], sort: 'top' }, fetch));
 
         expect(listingUrls.map((url) => url.pathname)).toEqual(['/r/selfhosted/top.json', '/r/homelab/top.json']);
         expect(listingUrls[0].searchParams.get('t')).toBe('day');
@@ -218,38 +218,38 @@ describe('reddit widget', () => {
     });
 
     it('shows no tabs or subreddit names with only one subreddit', async () => {
-        const html = await streamToHtml(createContext({ subreddit: ['selfhosted'] }));
+        const html = await streamToHtml(createContext({ subreddits: ['selfhosted'] }));
 
         expect(html).not.toContain('tab-bar');
         expect(html).not.toContain('reddit-subreddit');
     });
 
     it('names the subreddits that couldn\'t load beside those that did', async () => {
-        const html = await streamToHtml(createContext({ subreddit: ['selfhosted', 'missing'] }));
+        const html = await streamToHtml(createContext({ subreddits: ['selfhosted', 'missing'] }));
 
         expect(html).toContain('Selfhosted first');
         expect(html).toContain('Couldn\'t load r/missing.');
     });
 
     it('says why no subreddit could load', async () => {
-        expect(await streamToHtml(createContext({ subreddit: ['missing'] }))).toContain(
-            'Couldn\'t load the subreddit. Reddit has no subreddit r/missing.',
+        expect(await streamToHtml(createContext({ subreddits: ['missing'] }))).toContain(
+            'Couldn&#39;t load the subreddit. Reddit has no subreddit r/missing.',
         );
-        expect(await streamToHtml(createContext({ subreddit: ['not a name'] }))).toContain(
+        expect(await streamToHtml(createContext({ subreddits: ['not a name'] }))).toContain(
             'r/not a name isn&#39;t a subreddit&#39;s name.',
         );
     });
 
     it('tells a private subreddit apart from Reddit blocking the server', async () => {
-        expect(await streamToHtml(createContext({ subreddit: ['private'] }))).toContain('r/private is private.');
-        expect(await streamToHtml(createContext({ subreddit: ['blocked'] }))).toContain(
+        expect(await streamToHtml(createContext({ subreddits: ['private'] }))).toContain('r/private is private.');
+        expect(await streamToHtml(createContext({ subreddits: ['blocked'] }))).toContain(
             'Reddit blocked the request.',
         );
     });
 
     it('fetches a subreddit once while it\'s cached', async () => {
         const { fetch, listingUrls } = createReddit();
-        const context = createContext({ subreddit: ['selfhosted'] }, fetch);
+        const context = createContext({ subreddits: ['selfhosted'] }, fetch);
 
         await streamToHtml(context);
         await streamToHtml(context);
@@ -271,11 +271,11 @@ describe('reddit widget', () => {
     it('says why when Reddit\'s sign-in check can\'t be passed', async () => {
         const html = await streamToHtml(createContext({}, createReddit({ challengePage: '<html></html>' }).fetch));
 
-        expect(html).toContain('Couldn\'t load any of the subreddits. Reddit&#39;s sign-in check has changed, so the widget can&#39;t pass it.');
+        expect(html).toContain('Couldn&#39;t load any of the subreddits. Reddit&#39;s sign-in check has changed, so the widget can&#39;t pass it.');
     });
 
     it('forgets a guest token Reddit turns down, so the next load gets a new one', async () => {
-        const context = createContext({ subreddit: ['selfhosted'] });
+        const context = createContext({ subreddits: ['selfhosted'] });
 
         await context.cache.set('guest-token', 'expired-token', 1000);
 

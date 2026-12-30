@@ -6,22 +6,19 @@ These are the official extensions for [sercher](https://github.com/gggiii/serche
 
 ### Sources
 
-| Extension           | What you get                  |
-| ------------------- | ----------------------------- |
-| `bing`              | Web, image and news results   |
-| `brave`             | Image, news and video results |
-| `duckduckgo-web`    | Web results                   |
-| `duckduckgo-images` | Image results                 |
-| `duckduckgo-news`   | News results                  |
-| `duckduckgo-videos` | Video results                 |
-| `google`            | Web results                   |
-| `startpage`         | Web results                   |
-| `yandex-images`     | Image results                 |
+| Extension           | What you get                       |
+| ------------------- | ---------------------------------- |
+| `bing-source`       | Web, image and news results        |
+| `brave-source`      | Image, news and video results      |
+| `duckduckgo-source` | Web, image, news and video results |
+| `google-source`     | Web results                        |
+| `startpage-source`  | Web results                        |
+| `yandex-source`     | Image results                      |
 
 ### Suggestions
 
-| Extension          | What you get                         |
-| ------------------ | ------------------------------------ |
+| Extension          | What you get |
+| ------------------ | ------------ |
 | `bing-suggestions` | Suggestions  |
 
 ### Search widgets
@@ -39,26 +36,26 @@ These are the official extensions for [sercher](https://github.com/gggiii/serche
 | Extension                | What it does                                                                      |
 | ------------------------ | --------------------------------------------------------------------------------- |
 | `beszel-hosts-widget`    | Shows which of your Beszel hosts are up, plus their CPU, memory, disk and uptime  |
-| `calendar`               | A plain month calendar you can page through                                       |
 | `calendar-events-widget` | Lists what's coming up in your iCal calendars, with a colour for each one         |
-| `clock`                  | Tells the time, either yours or in a time zone you pick                           |
+| `calendar-widget`        | A plain month calendar you can page through                                       |
+| `clock-widget`           | Tells the time, either yours or in a time zone you pick                           |
 | `dns-stats-widget`       | Shows how many queries AdGuard Home has blocked, and which domains it blocks most |
 | `immich-stats-widget`    | Counts your Immich photos and videos, and how much space they take up             |
-| `launchpad`              | Links to your apps, with icons from selfh.st or your own                          |
+| `launchpad-widget`       | Links to your apps, with icons from selfh.st or your own                          |
 | `media-server-widget`    | Shows what's next up, recently added or playing now on Jellyfin                   |
 | `reddit-widget`          | Posts from your favourite subreddits, all together or in a tab each               |
 | `releases-widget`        | Keeps an eye on new releases from GitHub, GitLab, Codeberg and Docker Hub         |
-| `rss-feed`               | The latest from your RSS and Atom feeds in one list                               |
+| `rss-feed-widget`        | The latest from your RSS and Atom feeds in one list                               |
 | `uptime-kuma-widget`     | Shows the monitors on an Uptime Kuma status page, with uptime and heartbeats      |
 | `weather-widget`         | The weather right now and for the next few hours                                  |
 | `youtube-widget`         | New videos from the YouTube channels you follow                                   |
 
 ### Enrichers
 
-| Extension | What it does                                 |
-| --------- | -------------------------------------------- |
-| `github`  | Adds a repository card to github.com results |
-| `npm`     | Adds a package card to npmjs.com results     |
+| Extension         | What it does                                 |
+| ----------------- | -------------------------------------------- |
+| `github-enricher` | Adds a repository card to github.com results |
+| `npm-enricher`    | Adds a package card to npmjs.com results     |
 
 ### Themes
 

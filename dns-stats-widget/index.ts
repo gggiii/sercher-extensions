@@ -1,6 +1,7 @@
 /**
  * A DNS blocker's stats for dashboards and a search page's home: how many queries it answered and blocked.
  *
+ * - render shows the panel at once, so a slow server never holds up the page. stream fills it in.
  * - Each supported service lives in its own file and is picked by the "service" setting from DNS_SERVICES.
  */
 
@@ -26,6 +27,7 @@ type DnsServiceId = keyof typeof DNS_SERVICES;
 interface DnsStatsSettings {
     serviceId: DnsServiceId;
     server: DnsServerSettings;
+    openInNewTab: boolean;
 }
 
 const DEFAULT_DNS_SERVICE_ID: DnsServiceId = 'adguard_home';
@@ -45,26 +47,41 @@ const SHARE_BAR_HEIGHT = 4;
 
 const eta = new Eta({ views: `${import.meta.dirname}/views`, cache: true });
 
-async function renderDnsStats(
-    request: DashboardWidgetRequest,
-    context: ExtensionContext,
-): Promise<string> {
-    const settings = readDnsStatsSettings(context);
+export default {
+    type: 'dashboard-widget',
+    id: 'dns-stats',
+    name: 'DNS Stats',
+    render,
+    stream,
+} satisfies DashboardWidgetExtension;
+
+function render(_request: DashboardWidgetRequest, context: ExtensionContext): Promise<string> {
+    const settings = readSettings(context);
+
+    if (!settings.server.url) {
+        return Promise.resolve(renderMessage(noServerMessage(DNS_SERVICES[settings.serviceId])));
+    }
+
+    return Promise.resolve(eta.render('shell', {}));
+}
+
+async function* stream(request: DashboardWidgetRequest, context: ExtensionContext): AsyncGenerator<string> {
+    const settings = readSettings(context);
     const service = DNS_SERVICES[settings.serviceId];
 
-    if (!settings.server.url) return renderMessage(noServerMessage(service));
+    if (!settings.server.url) return;
 
     try {
-        const stats = await cachedStats(settings, request.signal, context);
+        const stats = await lookUpStats(settings, request.signal, context);
 
-        return renderStats(service, settings.server, stats, request.locale);
+        yield renderStats(service, settings, stats, request.locale);
     } catch (error) {
-        return renderMessage(unavailableMessage(service, error));
+        yield renderMessage(unavailableMessage(service, error));
     }
 }
 
-function readDnsStatsSettings(context: ExtensionContext): DnsStatsSettings {
-    const { service, url, username, password } = context.settings;
+function readSettings(context: ExtensionContext): DnsStatsSettings {
+    const { service, url, username, password, open_in_new_tab } = context.settings;
 
     return {
         serviceId: readServiceId(service),
@@ -73,6 +90,7 @@ function readDnsStatsSettings(context: ExtensionContext): DnsStatsSettings {
             username: readText(username),
             password: typeof password === 'string' ? password : '',
         },
+        openInNewTab: open_in_new_tab === true,
     };
 }
 
@@ -85,7 +103,7 @@ function readServiceId(value: unknown): DnsServiceId {
 /**
  * The server's stats, cached for a minute. Failures aren't, so a server that was down is asked again next time.
  */
-async function cachedStats(
+async function lookUpStats(
     { serviceId, server }: DnsStatsSettings,
     signal: AbortSignal | undefined,
     context: ExtensionContext,
@@ -104,7 +122,7 @@ async function cachedStats(
 
 function renderStats(
     service: DnsService,
-    server: DnsServerSettings,
+    { server, openInNewTab }: DnsStatsSettings,
     stats: DnsStats,
     locale: SearchLocale,
 ): string {
@@ -115,6 +133,7 @@ function renderStats(
     return eta.render('dns-stats', {
         serviceName: service.name,
         serverUrl: server.url,
+        openInNewTab,
         languageTag: languageTag ?? '',
         protectionEnabled: stats.protectionEnabled,
         period: formatPeriod(stats.history.length * HOURS_PER_HISTORY_UNIT[stats.historyUnit]),
@@ -172,7 +191,7 @@ function renderMessage(message: string): string {
 }
 
 function noServerMessage(service: DnsService): string {
-    return `No server yet. Set the DNS stats' "url" to your ${service.name}, e.g. https://dns.example.com.`;
+    return `No server yet. Set "url" to your ${service.name}, e.g. https://dns.example.com.`;
 }
 
 function unavailableMessage(service: DnsService, error: unknown): string {
@@ -249,10 +268,3 @@ function toLanguageTag({ language, region }: SearchLocale): string {
 const DNS_SERVICES = {
     adguard_home: adGuardHome,
 } satisfies Record<string, DnsService>;
-
-export default {
-    type: 'dashboard-widget',
-    id: 'dns-stats',
-    name: 'DNS Stats',
-    render: renderDnsStats,
-} satisfies DashboardWidgetExtension;

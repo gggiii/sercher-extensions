@@ -1,3 +1,0 @@
-<section class="panel" aria-label="Reddit">
-  <p class="ui-muted"><% if (it.isSingleSubreddit) { %>Couldn't load the subreddit.<% } else { %>Couldn't load any of the subreddits.<% } %> <%= it.reason %>.</p>
-</section>

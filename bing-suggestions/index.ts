@@ -19,6 +19,13 @@ interface BingSuggestionsResponse {
     AS?: { Results?: { Suggests?: { Txt?: string }[] }[] };
 }
 
+export default {
+    type: 'suggestion',
+    id: 'bing-suggestions',
+    name: 'Bing',
+    suggest,
+} satisfies SuggestionExtension;
+
 async function suggest(
     query: SuggestionQuery,
     context: ExtensionContext,
@@ -56,10 +63,3 @@ export function parseSuggestions(body: BingSuggestionsResponse): string[] {
         .flatMap((group) => group.Suggests ?? [])
         .flatMap((suggestion) => suggestion.Txt ?? []);
 }
-
-export default {
-    type: 'suggestion',
-    id: 'bing-suggestions',
-    name: 'Bing',
-    suggest,
-} satisfies SuggestionExtension;

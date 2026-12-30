@@ -47,6 +47,13 @@
       "label": "Number of items",
       "description": "How many items to show, up to 20. 6 or 12 fill whole rows.",
       "default": 6
+    },
+    {
+      "key": "open_in_new_tab",
+      "type": "boolean",
+      "label": "Open in a new tab",
+      "description": "Open each item and the server in a new tab instead of in place of the page.",
+      "default": false
     }
   ],
   "permissions": {

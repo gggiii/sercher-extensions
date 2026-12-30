@@ -64,10 +64,27 @@ function historyOf(totals: number[], blocked: number[] = totals.map(() => 0)): H
     }));
 }
 
+async function streamToHtml(context: ExtensionContext): Promise<string> {
+    let html = '';
+
+    for await (const piece of dnsStats.stream(EN_US, context)) html += piece;
+
+    return html;
+}
+
 describe('dns stats extension', () => {
+    it('renders a loading panel for the stream to fill in', async () => {
+        const { context, fetch } = contextFor(ADGUARD_SETTINGS);
+        const html = await dnsStats.render(EN_US, context);
+
+        expect(html).toContain('data-stream-target');
+        expect(html).toContain('class="ui-loading"');
+        expect(fetch).not.toHaveBeenCalled();
+    });
+
     it('shows the queries, the blocked share and count, and the latency', async () => {
         const { context } = contextFor(ADGUARD_SETTINGS);
-        const html = await dnsStats.render(EN_US, context);
+        const html = await streamToHtml(context);
 
         expect(html).toContain('<a href="https://adguard.example.com">AdGuard Home</a>');
         expect(html).toContain('<dd class="dns-stats-card-value">12,345</dd>');
@@ -83,13 +100,13 @@ describe('dns stats extension', () => {
             status: Response.json({ protection_enabled: false }),
         });
 
-        expect(await dnsStats.render(EN_US, protectedContext)).toContain('>Protected</span>');
-        expect(await dnsStats.render(EN_US, unprotectedContext)).toContain('>Protection off</span>');
+        expect(await streamToHtml(protectedContext)).toContain('>Protected</span>');
+        expect(await streamToHtml(unprotectedContext)).toContain('>Protection off</span>');
     });
 
     it('charts a day as an hourly bar each, labelling four and summarizing each', async () => {
         const { context } = contextFor(ADGUARD_SETTINGS);
-        const html = await dnsStats.render(EN_US, context);
+        const html = await streamToHtml(context);
 
         expect(html.match(/class="dns-stats-chart-allowed"/g)).toHaveLength(24);
         expect(html.match(/data-dns-stats-label/g)).toHaveLength(4);
@@ -98,7 +115,7 @@ describe('dns stats extension', () => {
 
     it('lists the five most blocked domains with their share of blocked queries', async () => {
         const { context } = contextFor(ADGUARD_SETTINGS);
-        const html = await dnsStats.render(EN_US, context);
+        const html = await streamToHtml(context);
         const domains = [...html.matchAll(/<li class="dns-stats-domain" title="([^"]+)"/g)].map((match) => match[1]);
 
         expect(domains).toEqual(['http-intake.logs.example.com', 'sentry.io', 'pixel.example.org', 'one.example', 'two.example']);
@@ -108,7 +125,7 @@ describe('dns stats extension', () => {
 
     it('puts the top blocked domains behind a toggle', async () => {
         const { context } = contextFor(ADGUARD_SETTINGS);
-        const html = await dnsStats.render(EN_US, context);
+        const html = await streamToHtml(context);
 
         expect(html).toContain('<button class="dns-stats-toggle" type="button" data-dns-stats-toggle>');
         expect(html).not.toContain('is-expanded');
@@ -117,7 +134,7 @@ describe('dns stats extension', () => {
     it('asks AdGuard Home\'s stats and status with basic auth', async () => {
         const { context, fetch } = contextFor(ADGUARD_SETTINGS);
 
-        await dnsStats.render(EN_US, context);
+        await streamToHtml(context);
 
         const urls = fetch.mock.calls.map(([url]) => String(url));
         const authorizations = fetch.mock.calls.map(([, init]) => new Headers(init?.headers).get('Authorization'));
@@ -129,16 +146,22 @@ describe('dns stats extension', () => {
     it('sends no credentials without a username', async () => {
         const { context, fetch } = contextFor({ url: 'https://adguard.example.com' });
 
-        await dnsStats.render(EN_US, context);
+        await streamToHtml(context);
 
         expect(new Headers(fetch.mock.calls[0][1]?.headers).has('Authorization')).toBe(false);
+    });
+
+    it('opens the server in a new tab when set to', async () => {
+        const { context } = contextFor({ ...ADGUARD_SETTINGS, open_in_new_tab: true });
+
+        expect(await streamToHtml(context)).toContain('<a href="https://adguard.example.com" target="_blank" rel="noopener noreferrer">');
     });
 
     it('caches the stats', async () => {
         const { context, fetch } = contextFor(ADGUARD_SETTINGS);
 
-        await dnsStats.render(EN_US, context);
-        await dnsStats.render(EN_US, context);
+        await streamToHtml(context);
+        await streamToHtml(context);
 
         expect(fetch).toHaveBeenCalledTimes(2);
     });
@@ -154,13 +177,13 @@ describe('dns stats extension', () => {
         const unauthorized = new Response('', { status: 401 });
         const { context } = contextFor(ADGUARD_SETTINGS, { stats: unauthorized, status: unauthorized });
 
-        expect(await dnsStats.render(EN_US, context)).toContain('refused the username or password');
+        expect(await streamToHtml(context)).toContain('refused the username or password');
     });
 
     it('says which path failed when the server does', async () => {
         const { context } = contextFor(ADGUARD_SETTINGS, { status: new Response('', { status: 404 }) });
 
-        expect(await dnsStats.render(EN_US, context)).toContain('AdGuard Home responded with 404 for /control/status');
+        expect(await streamToHtml(context)).toContain('AdGuard Home responded with 404 for /control/status');
     });
 });
 

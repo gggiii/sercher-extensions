@@ -58,7 +58,7 @@ function createContext(settings: ExtensionContext['settings'], fetch: Fetch = cr
             set: () => Promise.resolve(),
             delete: () => Promise.resolve(),
         },
-        settings: { repository: ['glanceapp/glance'], show_source_icons: true, github_token: '', ...settings },
+        settings: { repositories: ['glanceapp/glance'], show_source_icons: true, github_token: '', ...settings },
     };
 }
 
@@ -81,7 +81,7 @@ describe('releases widget', () => {
     });
 
     it('asks for repositories while there are none', async () => {
-        const noRepositories = createContext({ repository: [' '] });
+        const noRepositories = createContext({ repositories: [' '] });
 
         expect(await releases.render({ locale: {} }, noRepositories)).toContain('No repositories yet.');
         expect(await streamToHtml(noRepositories)).toBe('');
@@ -91,12 +91,12 @@ describe('releases widget', () => {
         const html = await releases.render({ locale: {} }, createContext({}));
 
         expect(html).toContain('data-stream-target');
-        expect(html).toContain('Loading…');
+        expect(html).toContain('class="ui-loading">Loading…');
     });
 
     it('lists every source\'s release newest first, with its version and how long ago', async () => {
         const html = await streamToHtml(createContext({
-            repository: [
+            repositories: [
                 'glanceapp/glance',
                 'codeberg:redict/redict',
                 'gitlab:fdroid/fdroidclient',
@@ -126,6 +126,12 @@ describe('releases widget', () => {
         expect(html).toContain('<span class="releases-published"></span>');
     });
 
+    it('opens each release in a new tab when set to', async () => {
+        const html = await streamToHtml(createContext({ open_in_new_tab: true }));
+
+        expect(html).toContain('href="https://github.com/glanceapp/glance/releases/tag/v0.8.4" target="_blank" rel="noopener noreferrer"');
+    });
+
     it('leaves out the source icons when they are turned off', async () => {
         const html = await streamToHtml(createContext({ show_source_icons: false }));
 
@@ -136,20 +142,20 @@ describe('releases widget', () => {
     it('sends the GitHub token to GitHub only', async () => {
         const { fetch, requests } = createSources();
 
-        await streamToHtml(createContext({ repository: ['glanceapp/glance', 'codeberg:redict/redict'], github_token: ' secret ' }, fetch));
+        await streamToHtml(createContext({ repositories: ['glanceapp/glance', 'codeberg:redict/redict'], github_token: ' secret ' }, fetch));
 
         expect(requests.map(({ headers }) => headers.get('Authorization'))).toEqual(['Bearer secret', null]);
     });
 
     it('names the repositories that could not load beside those that did', async () => {
-        const html = await streamToHtml(createContext({ repository: ['glanceapp/glance', 'owner/missing', 'not a repository'] }));
+        const html = await streamToHtml(createContext({ repositories: ['glanceapp/glance', 'owner/missing', 'not a repository'] }));
 
         expect(html).toContain('v0.8.4');
         expect(html).toContain('Couldn\'t load owner/missing, not a repository.');
     });
 
     it('says why no repository could load', async () => {
-        const missing = await streamToHtml(createContext({ repository: ['owner/missing'] }));
+        const missing = await streamToHtml(createContext({ repositories: ['owner/missing'] }));
         const limited = await streamToHtml(createContext(
             {},
             createSources({ 'https://api.github.com/repos/glanceapp/glance/releases/latest': 403 }).fetch,

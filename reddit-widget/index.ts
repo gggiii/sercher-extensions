@@ -70,10 +70,22 @@ const SUBREDDIT_NAME_PATTERN = /^[A-Za-z0-9_]+$/;
 
 const eta = new Eta({ views: `${import.meta.dirname}/views`, cache: true });
 
+export default {
+    type: 'dashboard-widget',
+    id: 'reddit',
+    name: 'Reddit',
+    render,
+    stream,
+} satisfies DashboardWidgetExtension;
+
 function render(_request: DashboardWidgetRequest, context: ExtensionContext): Promise<string> {
     const settings = readSettings(context);
 
-    return Promise.resolve(eta.render('shell', { configured: settings.subredditNames.length > 0 }));
+    if (settings.subredditNames.length === 0) {
+        return Promise.resolve(renderMessage('No subreddits yet. Add one to "subreddits", e.g. selfhosted.'));
+    }
+
+    return Promise.resolve(eta.render('shell', {}));
 }
 
 /**
@@ -90,7 +102,7 @@ async function* stream(request: DashboardWidgetRequest, context: ExtensionContex
     try {
         guestToken = await lookUpGuestToken(request.signal, context);
     } catch (error) {
-        yield renderFailure(settings, error);
+        yield renderMessage(describeFailure(settings, error));
         return;
     }
 
@@ -114,7 +126,7 @@ async function* stream(request: DashboardWidgetRequest, context: ExtensionContex
     });
 
     if (loadedSubreddits.length === 0) {
-        yield renderFailure(settings, firstFailure);
+        yield renderMessage(describeFailure(settings, firstFailure));
         return;
     }
 
@@ -125,7 +137,7 @@ function readSettings(context: ExtensionContext): RedditSettings {
     const { settings } = context;
 
     return {
-        subredditNames: readSubredditNames(settings.subreddit),
+        subredditNames: readSubredditNames(settings.subreddits),
         sort: readSort(settings.sort),
         postCount: readPostCount(settings.post_count),
         showThumbnails: settings.show_thumbnails !== false,
@@ -358,11 +370,16 @@ function countWithUnit(count: number, unit: string, compactNumber: Intl.NumberFo
     return `${compactNumber.format(count)} ${unitWithPlural}`;
 }
 
-function renderFailure(settings: RedditSettings, error: unknown): string {
-    return eta.render('failure', {
-        isSingleSubreddit: settings.subredditNames.length === 1,
-        reason: error instanceof Error ? error.message : String(error),
-    });
+function describeFailure(settings: RedditSettings, error: unknown): string {
+    const reason = error instanceof Error ? error.message : String(error);
+    const summary =
+        settings.subredditNames.length === 1 ? "Couldn't load the subreddit." : "Couldn't load any of the subreddits.";
+
+    return `${summary} ${reason}.`;
+}
+
+function renderMessage(message: string): string {
+    return eta.render('message', { message });
 }
 
 const RELATIVE_TIME_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
@@ -401,11 +418,3 @@ export function formatPublishedAgo(
 function toLanguageTag({ language, region }: SearchLocale): string {
     return [language, region].filter(Boolean).join('-');
 }
-
-export default {
-    type: 'dashboard-widget',
-    id: 'reddit',
-    name: 'Reddit',
-    render,
-    stream,
-} satisfies DashboardWidgetExtension;

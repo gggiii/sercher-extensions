@@ -16,7 +16,7 @@ import type { TimePlace } from './zones.ts';
 /**
  * How the clock looks, from the extension's settings.
  */
-interface ClockDisplay {
+interface ClockSettings {
     timeFormat: string;
     showSeconds: boolean;
 }
@@ -31,6 +31,13 @@ const UNAVAILABLE_MESSAGE =
 
 const eta = new Eta({ views: `${import.meta.dirname}/views`, cache: true });
 
+export default {
+    type: 'search-widget',
+    id: 'time',
+    name: 'Time',
+    render,
+} satisfies SearchWidgetExtension;
+
 /**
  * The clock for the searched place, or the visitor's own without one. A loose search naming
  * no known place is likely not about the time, so it and its failures show nothing.
@@ -43,9 +50,9 @@ async function render(
 
     if (!timeQuery) return '';
 
-    const display = readClockDisplay(context);
+    const settings = readSettings(context);
 
-    if (!timeQuery.place) return renderTime(null, display, query);
+    if (!timeQuery.place) return renderTime(null, settings, query);
 
     try {
         const place = await findPlace(
@@ -55,13 +62,13 @@ async function render(
             context,
         );
 
-        return place ? renderTime(place, display, query) : '';
+        return place ? renderTime(place, settings, query) : '';
     } catch {
         return timeQuery.loose ? '' : renderUnavailable();
     }
 }
 
-function readClockDisplay(context: ExtensionContext): ClockDisplay {
+function readSettings(context: ExtensionContext): ClockSettings {
     const timeFormat = String(context.settings[TIME_FORMAT_SETTING] ?? '');
 
     return {
@@ -78,7 +85,7 @@ function readClockDisplay(context: ExtensionContext): ClockDisplay {
  */
 function renderTime(
     place: TimePlace | null,
-    display: ClockDisplay,
+    settings: ClockSettings,
     query: SearchQuery,
 ): string {
     const { language, region } = query.locale;
@@ -89,17 +96,10 @@ function renderTime(
         offsetMinutes: place?.offsetMinutes ?? '',
         geocoded: place?.geocoded ?? false,
         locale: [language, region].filter(Boolean).join('-'),
-        ...display,
+        ...settings,
     });
 }
 
 function renderUnavailable(): string {
     return eta.render('unavailable', { message: UNAVAILABLE_MESSAGE });
 }
-
-export default {
-    type: 'search-widget',
-    id: 'time',
-    name: 'Time',
-    render,
-} satisfies SearchWidgetExtension;

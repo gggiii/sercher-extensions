@@ -5,9 +5,9 @@
   </div>
   <% if (it.configured) { %>
   <div data-stream-target>
-    <p class="ui-muted" data-placeholder>Generating…</p>
+    <p class="ui-loading" data-placeholder>Generating…</p>
   </div>
   <% } else { %>
-  <p class="ui-muted">Set a base URL and model, plus an API key if your provider needs one, in this extension's settings.</p>
+  <p class="ui-muted">No AI provider yet. Set "base_url" and "model", plus "api_key" if your provider needs one.</p>
   <% } %>
 </section>

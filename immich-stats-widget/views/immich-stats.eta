@@ -1,6 +1,6 @@
 <section class="panel immich-stats" aria-label="Immich stats">
   <div class="immich-stats-header">
-    <h2 class="immich-stats-service"><a href="<%= it.serverUrl %>">Immich</a></h2>
+    <h2 class="immich-stats-service"><a href="<%= it.serverUrl %>"<% if (it.openInNewTab) { %> target="_blank" rel="noopener noreferrer"<% } %>>Immich</a></h2>
   </div>
 
   <dl class="immich-stats-cards">

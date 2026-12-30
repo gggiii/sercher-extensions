@@ -155,7 +155,8 @@ export interface DashboardWidgetExtension {
     /**
      * The widget's HTML, shown with the page. With stream set, it's the shell the stream fills in:
      * it must return quickly, so slow work belongs in stream. Left out, a streaming widget gets
-     * an empty `<div data-stream-target>`.
+     * a spinner until the first piece arrives. For the same spinner in your own shell, put
+     * `<p class="ui-loading">Loading…</p>` in the stream target. It hides if the stream fails.
      */
     render?(
         request: DashboardWidgetRequest,

@@ -19,6 +19,8 @@ const mount: WidgetClient = (element) => {
     });
 };
 
+export default mount;
+
 function showTab(shownTab: HTMLElement, element: HTMLElement) {
     const shownSubredditId = shownTab.dataset.redditTab;
 
@@ -34,5 +36,3 @@ function showTab(shownTab: HTMLElement, element: HTMLElement) {
         panel.classList.toggle(ACTIVE_CLASS, panel.dataset.redditPanel === shownSubredditId);
     }
 }
-
-export default mount;

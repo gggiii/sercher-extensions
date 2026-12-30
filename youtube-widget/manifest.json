@@ -2,7 +2,7 @@
   "name": "YouTube",
   "settings": [
     {
-      "key": "channel",
+      "key": "channels",
       "type": "array",
       "itemType": "string",
       "label": "Channels",
@@ -15,6 +15,13 @@
       "label": "Number of videos",
       "description": "How many of the newest videos to show, across all channels, up to 30. 6 or 12 fill whole rows.",
       "default": 6
+    },
+    {
+      "key": "open_in_new_tab",
+      "type": "boolean",
+      "label": "Open in a new tab",
+      "description": "Open each video in a new tab instead of in place of the page.",
+      "default": false
     }
   ],
   "permissions": {

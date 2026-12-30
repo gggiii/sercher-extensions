@@ -24,6 +24,8 @@ const mount: WidgetClient = (element) => {
     showTab(initialTab, tabs, panels);
 };
 
+export default mount;
+
 function showTab(
     shownTab: HTMLElement,
     tabs: HTMLElement[],
@@ -41,5 +43,3 @@ function showTab(
             panel.dataset.dictionaryPanel !== shownTab.dataset.dictionaryTab;
     }
 }
-
-export default mount;

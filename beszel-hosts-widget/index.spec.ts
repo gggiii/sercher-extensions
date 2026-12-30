@@ -94,7 +94,7 @@ describe('beszel hosts widget', () => {
     it('asks for the account while any of it is missing', async () => {
         const html = await beszelHosts.render({ locale: {} }, createContext({ url: HUB_URL }));
 
-        expect(html).toContain('Not set up yet');
+        expect(html).toContain('No server yet.');
         expect(await streamToHtml(createContext({ url: HUB_URL }))).toBe('');
     });
 
@@ -102,13 +102,26 @@ describe('beszel hosts widget', () => {
         const html = await beszelHosts.render({ locale: {} }, createContext());
 
         expect(html).toContain('data-stream-target');
-        expect(html).toContain('Loading…');
+        expect(html).toContain('class="ui-loading">Loading…');
     });
 
     it('links the title to the hub, without its trailing slash', async () => {
         const html = await streamToHtml(createContext());
 
         expect(html).toContain(`<a href="${HUB_URL}">Hosts</a>`);
+    });
+
+    it('opens the hub in a new tab when set to', async () => {
+        const html = await streamToHtml(createContext({ ...SETTINGS, open_in_new_tab: true }));
+
+        expect(html).toContain('<a href="https://beszel.example.com" target="_blank" rel="noopener noreferrer">Hosts</a>');
+    });
+
+    it('says why it could not load, still linking the title', async () => {
+        const html = await streamToHtml(createContext(SETTINGS, () => Promise.resolve(new Response('', { status: 503 }))));
+
+        expect(html).toContain('<a href="https://beszel.example.com">Hosts</a>');
+        expect(html).toContain('Couldn&#39;t load the hosts. Beszel responded with 503.');
     });
 
     it('shows a host that is up with its uptime, temperature and usages', async () => {

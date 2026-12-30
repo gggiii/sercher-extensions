@@ -1,13 +1,13 @@
 <section class="panel uptime-kuma" aria-label="Uptime Kuma monitors">
   <% if (it.groups.length === 0) { %>
-  <div class="uptime-kuma-heading"><%~ include('header', { pageUrl: it.pageUrl, title: it.title, summary: it.summary }) %></div>
+  <div class="uptime-kuma-heading"><%~ include('header', { pageUrl: it.pageUrl, openInNewTab: it.openInNewTab, title: it.title, summary: it.summary }) %></div>
   <p class="ui-muted">No monitors on this status page yet. Add them in Uptime Kuma.</p>
   <% } else { %>
   <%/* A table, so the charts line up with each other and with their axis */%>
   <table class="uptime-kuma-table">
     <thead>
       <tr>
-        <th><div class="uptime-kuma-heading"><%~ include('header', { pageUrl: it.pageUrl, title: it.title, summary: it.summary }) %></div></th>
+        <th><div class="uptime-kuma-heading"><%~ include('header', { pageUrl: it.pageUrl, openInNewTab: it.openInNewTab, title: it.title, summary: it.summary }) %></div></th>
         <%/* Empty, as each value says what it is, but there so the fixed layout gets the column's width from it */%>
         <td class="uptime-kuma-uptime-column"></td>
       </tr>

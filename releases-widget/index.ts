@@ -26,6 +26,7 @@ interface ReleasesSettings {
     repositoryTexts: string[];
     showSourceIcons: boolean;
     githubToken: string;
+    openInNewTab: boolean;
 }
 
 interface RepositoryRelease {
@@ -52,11 +53,19 @@ const CACHE_KEY_PREFIX = 'v1:';
 
 const eta = new Eta({ views: `${import.meta.dirname}/views`, cache: true });
 
+export default {
+    type: 'dashboard-widget',
+    id: 'releases',
+    name: 'Releases',
+    render,
+    stream,
+} satisfies DashboardWidgetExtension;
+
 function render(_request: DashboardWidgetRequest, context: ExtensionContext): Promise<string> {
     const settings = readSettings(context);
 
     if (settings.repositoryTexts.length === 0) {
-        return Promise.resolve(renderMessage('No repositories yet. Add one to "repository", e.g. glanceapp/glance.'));
+        return Promise.resolve(renderMessage('No repositories yet. Add one to "repositories", e.g. glanceapp/glance.'));
     }
 
     return Promise.resolve(eta.render('shell', {}));
@@ -88,16 +97,18 @@ async function* stream(request: DashboardWidgetRequest, context: ExtensionContex
         summary: describeRepositoryCount(loadedReleases.length),
         failedRepositoryNames,
         showSourceIcons: settings.showSourceIcons,
+        openInNewTab: settings.openInNewTab,
     });
 }
 
 function readSettings(context: ExtensionContext): ReleasesSettings {
-    const { repository, show_source_icons, github_token } = context.settings;
+    const { repositories, show_source_icons, github_token, open_in_new_tab } = context.settings;
 
     return {
-        repositoryTexts: readRepositoryTexts(repository),
+        repositoryTexts: readRepositoryTexts(repositories),
         showSourceIcons: show_source_icons !== false,
         githubToken: typeof github_token === 'string' ? github_token.trim() : '',
+        openInNewTab: open_in_new_tab === true,
     };
 }
 
@@ -219,11 +230,3 @@ function formatPublishedAgo(
 function toLanguageTag({ language, region }: SearchLocale): string {
     return [language, region].filter(Boolean).join('-');
 }
-
-export default {
-    type: 'dashboard-widget',
-    id: 'releases',
-    name: 'Releases',
-    render,
-    stream,
-} satisfies DashboardWidgetExtension;

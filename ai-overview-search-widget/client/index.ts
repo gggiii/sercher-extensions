@@ -32,6 +32,8 @@ const mount: WidgetClient = (element) => {
     observer.observe(element, { attributeFilter: [STREAM_STATE_ATTRIBUTE] });
 };
 
+export default mount;
+
 function hasFailed(element: HTMLElement): boolean {
     return element.getAttribute(STREAM_STATE_ATTRIBUTE) === STREAM_STATE_FAILED;
 }
@@ -61,5 +63,3 @@ function createMutedParagraph(text: string): HTMLParagraphElement {
 
     return paragraph;
 }
-
-export default mount;

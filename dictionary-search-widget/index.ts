@@ -15,9 +15,10 @@ import {
 } from './urban-dictionary.ts';
 
 const DEFINE_PATTERN = /\b(?:define|explain)\s+([\p{L}'-]+)/iu;
-const DICTIONARY_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-// Keeps Urban Dictionary entries apart from Open Dictionary ones, which are keyed by the bare word.
-const URBAN_DICTIONARY_CACHE_PREFIX = 'urban-dictionary:';
+const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+// Keep each dictionary's entries apart. Bumped when what that dictionary caches changes.
+const OPEN_DICTIONARY_CACHE_PREFIX = 'open-dictionary:v1:';
+const URBAN_DICTIONARY_CACHE_PREFIX = 'urban-dictionary:v1:';
 
 /**
  * One tab of the panel: the word's definitions from one dictionary, linking to the source.
@@ -53,6 +54,13 @@ interface Dictionary {
 }
 
 const eta = new Eta({ views: `${import.meta.dirname}/views`, cache: true });
+
+export default {
+    type: 'search-widget',
+    id: 'dictionary',
+    name: 'Dictionary',
+    render,
+} satisfies SearchWidgetExtension;
 
 async function render(
     query: SearchQuery,
@@ -114,8 +122,8 @@ async function lookUpOpenDictionary(
     context: ExtensionContext,
 ): Promise<DictionaryTab | undefined> {
     // The files run to a few MB, so only the one word is kept.
-    const definition = await cached(
-        word,
+    const definition = await lookUpCached(
+        `${OPEN_DICTIONARY_CACHE_PREFIX}${word}`,
         () => fetchOpenDictionary(word, query, context),
         context,
     );
@@ -128,7 +136,7 @@ async function lookUpUrbanDictionary(
     query: SearchQuery,
     context: ExtensionContext,
 ): Promise<DictionaryTab | undefined> {
-    const definitions = await cached(
+    const definitions = await lookUpCached(
         `${URBAN_DICTIONARY_CACHE_PREFIX}${word}`,
         () => fetchUrbanDictionary(word, query, context),
         context,
@@ -140,7 +148,7 @@ async function lookUpUrbanDictionary(
 /**
  * The cached value for the key, or the loaded one, which is then cached, misses included.
  */
-async function cached<T>(
+async function lookUpCached<T>(
     key: string,
     load: () => Promise<T>,
     context: ExtensionContext,
@@ -151,7 +159,7 @@ async function cached<T>(
 
     const value = await load();
 
-    await context.cache.set(key, value, DICTIONARY_CACHE_TTL_MS);
+    await context.cache.set(key, value, CACHE_TTL_MS);
 
     return value;
 }
@@ -161,10 +169,3 @@ const DICTIONARIES: Dictionary[] = [
     { settingKey: 'open_dictionary', lookUp: lookUpOpenDictionary },
     { settingKey: 'urban_dictionary', lookUp: lookUpUrbanDictionary },
 ];
-
-export default {
-    type: 'search-widget',
-    id: 'dictionary',
-    name: 'Dictionary',
-    render,
-} satisfies SearchWidgetExtension;

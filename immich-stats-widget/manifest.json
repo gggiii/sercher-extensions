@@ -14,6 +14,13 @@
       "label": "API key",
       "description": "In Immich, an admin creates one under Account Settings → API Keys. The \"server.statistics\" permission is enough.",
       "default": ""
+    },
+    {
+      "key": "open_in_new_tab",
+      "type": "boolean",
+      "label": "Open in a new tab",
+      "description": "Open Immich in a new tab instead of in place of the page.",
+      "default": false
     }
   ],
   "permissions": {

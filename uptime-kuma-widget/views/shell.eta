@@ -1,6 +1,6 @@
 <div data-stream-target>
   <section class="panel uptime-kuma" aria-label="Uptime Kuma monitors">
-    <div class="uptime-kuma-heading"><%~ include('header', { pageUrl: it.pageUrl, title: '', summary: '' }) %></div>
-    <p class="ui-muted">Loading…</p>
+    <div class="uptime-kuma-heading"><%~ include('header', { pageUrl: it.pageUrl, openInNewTab: it.openInNewTab, title: '', summary: '' }) %></div>
+    <p class="ui-loading">Loading…</p>
   </section>
 </div>

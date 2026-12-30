@@ -25,7 +25,8 @@ import { DAY_MS, isTimeZone, startOfDay, toWallClockMs } from './wall-clock.ts';
 
 interface CalendarEventsSettings {
     calendars: CalendarSettings[];
-    limit: number;
+    eventCount: number;
+    openInNewTab: boolean;
     // An IANA zone, or empty for the first calendar's own.
     timeZone: string;
 }
@@ -69,7 +70,9 @@ interface EventRow {
 
 // Short, so a new event shows up soon, and still spares the calendar's host a request on every page load.
 const CACHE_TTL_MS = 60 * 1000;
-const DEFAULT_LIMIT = 4;
+// Bumped when CalendarFile changes, so older cached calendars aren't rendered.
+const CACHE_KEY_PREFIX = 'v1:';
+const DEFAULT_EVENT_COUNT = 4;
 const FALLBACK_TIME_ZONE = 'UTC';
 const CALENDAR_ACCEPT_HEADER = 'text/calendar, text/plain;q=0.9, */*;q=0.8';
 // Given in order to the calendars that set no colour. Mid-tones, so they show on light and dark themes.
@@ -89,6 +92,14 @@ const UNTITLED_EVENT_TITLE = 'Untitled event';
 const ALL_DAY_LABEL = 'All day';
 
 const eta = new Eta({ views: `${import.meta.dirname}/views`, cache: true });
+
+export default {
+    type: 'dashboard-widget',
+    id: 'calendar-events',
+    name: 'Calendar Events',
+    render,
+    stream,
+} satisfies DashboardWidgetExtension;
 
 function render(_request: DashboardWidgetRequest, context: ExtensionContext): Promise<string> {
     const settingsProblem = describeSettingsProblem(readSettings(context));
@@ -122,21 +133,23 @@ async function* stream(request: DashboardWidgetRequest, context: ExtensionContex
     const timeZone = pickTimeZone(settings, loadedCalendars);
 
     yield eta.render('events', {
-        rows: listNextOccurrences(loadedCalendars, now, timeZone, settings.limit).map(
+        rows: listNextOccurrences(loadedCalendars, now, timeZone, settings.eventCount).map(
             toEventRow(now, timeZone, request.locale),
         ),
         failedCalendarNames: settings.calendars
             .filter((_calendar, index) => results[index].status === 'rejected')
             .map((calendar) => calendar.name || hostOf(calendar.url)),
+        openInNewTab: settings.openInNewTab,
     });
 }
 
 function readSettings(context: ExtensionContext): CalendarEventsSettings {
-    const { calendars, limit, time_zone } = context.settings;
+    const { calendars, event_count, time_zone, open_in_new_tab } = context.settings;
 
     return {
         calendars: readCalendars(calendars),
-        limit: readLimit(limit),
+        eventCount: readEventCount(event_count),
+        openInNewTab: open_in_new_tab === true,
         timeZone: typeof time_zone === 'string' ? time_zone.trim() : '',
     };
 }
@@ -166,10 +179,10 @@ function readColor(value: unknown): string {
     return CALENDAR_COLOR_PATTERN.test(color) ? color : '';
 }
 
-function readLimit(value: unknown): number {
+function readEventCount(value: unknown): number {
     const isPositiveInteger = typeof value === 'number' && Number.isInteger(value) && value > 0;
 
-    return isPositiveInteger ? value : DEFAULT_LIMIT;
+    return isPositiveInteger ? value : DEFAULT_EVENT_COUNT;
 }
 
 /**
@@ -177,7 +190,7 @@ function readLimit(value: unknown): number {
  */
 function describeSettingsProblem(settings: CalendarEventsSettings): string {
     if (settings.calendars.length === 0) {
-        return 'No calendars yet. Add one with its iCal link to "calendars".';
+        return 'No calendars yet. Add one to "calendars", with its iCal link.';
     }
 
     if (settings.timeZone && !isTimeZone(settings.timeZone)) {
@@ -195,13 +208,14 @@ async function lookUpCalendar(
     signal: AbortSignal | undefined,
     context: ExtensionContext,
 ): Promise<CalendarFile> {
-    const cached = await context.cache.get<CalendarFile>(calendarUrl);
+    const cacheKey = CACHE_KEY_PREFIX + calendarUrl;
+    const cached = await context.cache.get<CalendarFile>(cacheKey);
 
     if (cached !== undefined) return cached;
 
     const calendarFile = await fetchCalendar(calendarUrl, signal, context);
 
-    await context.cache.set(calendarUrl, calendarFile, CACHE_TTL_MS);
+    await context.cache.set(cacheKey, calendarFile, CACHE_TTL_MS);
 
     return calendarFile;
 }
@@ -315,11 +329,3 @@ function isHttpUrl(text: string): boolean {
 function toLanguageTag({ language, region }: SearchLocale): string {
     return [language, region].filter(Boolean).join('-');
 }
-
-export default {
-    type: 'dashboard-widget',
-    id: 'calendar-events',
-    name: 'Calendar Events',
-    render,
-    stream,
-} satisfies DashboardWidgetExtension;

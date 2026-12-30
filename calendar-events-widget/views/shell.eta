@@ -1,6 +1,6 @@
 <div data-stream-target>
   <section class="panel calendar-events" aria-label="Upcoming events">
     <div class="calendar-events-heading"><%~ include('header') %></div>
-    <p class="ui-muted">Loading…</p>
+    <p class="ui-loading">Loading…</p>
   </section>
 </div>

@@ -1,6 +1,8 @@
 /**
  * An Immich server's stats for dashboards and a search page's home: how many photos and videos it holds,
  * the storage they take, and the users who take the most of it.
+ *
+ * - render shows the panel at once, so a slow server never holds up the page. stream fills it in.
  */
 
 import { Eta } from 'eta';
@@ -17,6 +19,11 @@ import {
     type ImmichUserUsage,
 } from './statistics.ts';
 
+interface ImmichStatsSettings {
+    server: ImmichServerSettings;
+    openInNewTab: boolean;
+}
+
 interface ByteSize {
     // "84.2", in the locale's digits.
     amount: string;
@@ -29,7 +36,7 @@ const IMMICH_STATISTICS_CACHE_PREFIX = 'statistics:v2:';
 // Long enough that reloading a dashboard doesn't hit the server, which counts every asset for each answer.
 const IMMICH_STATISTICS_CACHE_TTL_MS = 5 * 60 * 1000;
 const NO_SERVER_MESSAGE =
-    'No server yet. Set the Immich stats\' "url" to your Immich, e.g. https://immich.example.com, and its "api_key".';
+    'No server yet. Set "url" to your Immich, e.g. https://immich.example.com, and its "api_key".';
 // Binary units, as Immich's own pages show them.
 const BYTE_UNITS = ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB'];
 const BYTES_PER_UNIT_STEP = 1024;
@@ -42,36 +49,54 @@ const SHARE_BAR_HEIGHT = 4;
 
 const eta = new Eta({ views: `${import.meta.dirname}/views`, cache: true });
 
-async function renderImmichStats(
-    request: DashboardWidgetRequest,
-    context: ExtensionContext,
-): Promise<string> {
-    const server = readServerSettings(context);
+export default {
+    type: 'dashboard-widget',
+    id: 'immich-stats',
+    name: 'Immich Stats',
+    render,
+    stream,
+} satisfies DashboardWidgetExtension;
 
-    if (!server.url || !server.apiKey) return renderMessage(NO_SERVER_MESSAGE);
+function render(_request: DashboardWidgetRequest, context: ExtensionContext): Promise<string> {
+    const { server } = readSettings(context);
+
+    return Promise.resolve(isConfigured(server) ? eta.render('shell', {}) : renderMessage(NO_SERVER_MESSAGE));
+}
+
+async function* stream(request: DashboardWidgetRequest, context: ExtensionContext): AsyncGenerator<string> {
+    const settings = readSettings(context);
+
+    if (!isConfigured(settings.server)) return;
 
     try {
-        const statistics = await cachedStatistics(server, request.signal, context);
+        const statistics = await lookUpStatistics(settings.server, request.signal, context);
 
-        return renderStatistics(server, statistics, request.locale);
+        yield renderStatistics(settings, statistics, request.locale);
     } catch (error) {
-        return renderMessage(unavailableMessage(error));
+        yield renderMessage(unavailableMessage(error));
     }
 }
 
-function readServerSettings(context: ExtensionContext): ImmichServerSettings {
-    const { url, api_key: apiKey } = context.settings;
+function readSettings(context: ExtensionContext): ImmichStatsSettings {
+    const { url, api_key, open_in_new_tab } = context.settings;
 
     return {
-        url: readText(url).replace(/\/+$/, ''),
-        apiKey: readText(apiKey),
+        server: {
+            url: readText(url).replace(/\/+$/, ''),
+            apiKey: readText(api_key),
+        },
+        openInNewTab: open_in_new_tab === true,
     };
+}
+
+function isConfigured(server: ImmichServerSettings): boolean {
+    return Boolean(server.url && server.apiKey);
 }
 
 /**
  * The server's statistics, cached for a few minutes. Failures aren't, so a server that was down is asked again next time.
  */
-async function cachedStatistics(
+async function lookUpStatistics(
     server: ImmichServerSettings,
     signal: AbortSignal | undefined,
     context: ExtensionContext,
@@ -89,7 +114,7 @@ async function cachedStatistics(
 }
 
 function renderStatistics(
-    server: ImmichServerSettings,
+    { server, openInNewTab }: ImmichStatsSettings,
     statistics: ImmichStatistics,
     locale: SearchLocale,
 ): string {
@@ -98,6 +123,7 @@ function renderStatistics(
 
     return eta.render('immich-stats', {
         serverUrl: server.url,
+        openInNewTab,
         photoCount: countFormat.format(statistics.photoCount),
         photoSize: formatBytes(statistics.photoBytes, languageTag),
         videoCount: countFormat.format(statistics.videoCount),
@@ -208,10 +234,3 @@ function readText(value: unknown): string {
 function toLanguageTag({ language, region }: SearchLocale): string {
     return [language, region].filter(Boolean).join('-');
 }
-
-export default {
-    type: 'dashboard-widget',
-    id: 'immich-stats',
-    name: 'Immich Stats',
-    render: renderImmichStats,
-} satisfies DashboardWidgetExtension;

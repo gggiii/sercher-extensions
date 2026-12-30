@@ -25,7 +25,8 @@ const GEOCODER_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const GEOCODER_RESULT_COUNT = 10;
 const DEFAULT_LANGUAGE = 'en';
 // Keeps places apart from anything else the extension may cache.
-const PLACES_CACHE_PREFIX = 'places:';
+// Bumped when GeocodedPlace changes, so older cached places aren't read.
+const PLACES_CACHE_PREFIX = 'places:v1:';
 const PLACES_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 // "tokyo time" only counts for a town this big, so "story time" doesn't find Story, Wyoming.
@@ -51,7 +52,7 @@ export async function findPlace(
 
     if (knownPlace) return knownPlace;
 
-    const places = await cachedGeocode(
+    const places = await lookUpPlaces(
         splitQualifier(text).name,
         query,
         context,
@@ -102,7 +103,7 @@ function pickExplicitPlace(
 /**
  * The geocoder's places for the name, cached, unknown names included.
  */
-async function cachedGeocode(
+async function lookUpPlaces(
     name: string,
     query: SearchQuery,
     context: ExtensionContext,

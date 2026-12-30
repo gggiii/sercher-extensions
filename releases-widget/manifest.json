@@ -2,7 +2,7 @@
   "name": "Releases",
   "settings": [
     {
-      "key": "repository",
+      "key": "repositories",
       "type": "array",
       "itemType": "string",
       "label": "Repositories",
@@ -22,6 +22,13 @@
       "label": "GitHub token",
       "description": "Optional. Without one, GitHub allows 60 requests an hour from your server's address. A token with no permissions is enough for public repositories.",
       "default": ""
+    },
+    {
+      "key": "open_in_new_tab",
+      "type": "boolean",
+      "label": "Open in a new tab",
+      "description": "Open each release in a new tab instead of in place of the page.",
+      "default": false
     }
   ],
   "permissions": {

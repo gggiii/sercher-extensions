@@ -1,0 +1,6 @@
+{
+  "name": "Yandex",
+  "permissions": {
+    "hosts": ["yandex.com"]
+  }
+}

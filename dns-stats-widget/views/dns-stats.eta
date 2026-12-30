@@ -1,6 +1,6 @@
 <section class="panel dns-stats" aria-label="<%= it.serviceName %> stats" data-dns-stats data-locale="<%= it.languageTag %>">
   <div class="dns-stats-header">
-    <h2 class="dns-stats-service"><a href="<%= it.serverUrl %>"><%= it.serviceName %></a></h2>
+    <h2 class="dns-stats-service"><a href="<%= it.serverUrl %>"<% if (it.openInNewTab) { %> target="_blank" rel="noopener noreferrer"<% } %>><%= it.serviceName %></a></h2>
     <% if (it.protectionEnabled) { %>
     <span class="dns-stats-status is-protected">Protected</span>
     <% } else { %>

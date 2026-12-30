@@ -52,6 +52,7 @@ function contextFor(response: Response, introResponse = NO_INFOBOX) {
             set: (key, value) => Promise.resolve(void store.set(key, value)),
             delete: (key) => Promise.resolve(void store.delete(key)),
         },
+        settings: {},
     };
 
     return { context, fetch };

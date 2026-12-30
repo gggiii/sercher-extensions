@@ -16,14 +16,25 @@ const HOVER_FORMATS: Record<string, Intl.DateTimeFormatOptions> = {
 };
 const EXPANDED_CLASS = 'is-expanded';
 
+// The stats arrive by stream, before or after mounting, so they're wired up whenever a new copy of them shows.
 const mount: WidgetClient = (element) => {
-    const widget = element.querySelector<HTMLElement>('[data-dns-stats]');
+    let mountedWidget: HTMLElement | null = null;
 
-    if (!widget) return;
+    const mountNewStats = () => {
+        const widget = element.querySelector<HTMLElement>('[data-dns-stats]');
 
-    mountChart(widget);
-    mountTopBlockedToggle(widget);
+        if (!widget || widget === mountedWidget) return;
+
+        mountedWidget = widget;
+        mountChart(widget);
+        mountTopBlockedToggle(widget);
+    };
+
+    new MutationObserver(mountNewStats).observe(element, { childList: true, subtree: true });
+    mountNewStats();
 };
+
+export default mount;
 
 function mountChart(widget: HTMLElement) {
     const chart = widget.querySelector<HTMLElement>('[data-dns-stats-chart]');
@@ -70,5 +81,3 @@ function mountTopBlockedToggle(widget: HTMLElement) {
         toggle.setAttribute('aria-expanded', String(isExpanded));
     });
 }
-
-export default mount;

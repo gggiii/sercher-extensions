@@ -24,6 +24,14 @@ const CACHE_TTL_MS = 60 * 60 * 1000;
 
 const eta = new Eta({ views: `${import.meta.dirname}/views`, cache: true });
 
+export default {
+    type: 'search-widget',
+    id: 'ai-overview',
+    name: 'AI Overview',
+    render,
+    stream,
+} satisfies SearchWidgetExtension;
+
 function render(
     query: SearchQuery,
     context: ExtensionContext,
@@ -54,7 +62,7 @@ async function* stream(
         return;
     }
 
-    yield* askAndCacheAnswer(provider, query, context, cacheKey);
+    yield* askAndCacheAnswer(provider, query, cacheKey, context);
 }
 
 function shouldShow(query: SearchQuery): boolean {
@@ -95,8 +103,8 @@ async function promptFingerprint(prompt: string): Promise<string> {
 async function* askAndCacheAnswer(
     provider: ProviderSettings,
     query: SearchQuery,
-    context: ExtensionContext,
     cacheKey: string,
+    context: ExtensionContext,
 ): AsyncGenerator<string> {
     const pieces = withoutCodeFence(askProvider(provider, query, context));
     let answer = '';
@@ -110,11 +118,3 @@ async function* askAndCacheAnswer(
 
     await context.cache.set(cacheKey, answer, CACHE_TTL_MS);
 }
-
-export default {
-    type: 'search-widget',
-    id: 'ai-overview',
-    name: 'AI Overview',
-    render,
-    stream,
-} satisfies SearchWidgetExtension;

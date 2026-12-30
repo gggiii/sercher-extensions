@@ -2,7 +2,7 @@
   "name": "Reddit",
   "settings": [
     {
-      "key": "subreddit",
+      "key": "subreddits",
       "type": "array",
       "itemType": "string",
       "label": "Subreddits",

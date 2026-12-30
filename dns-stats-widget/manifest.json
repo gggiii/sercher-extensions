@@ -27,6 +27,13 @@
       "type": "string",
       "label": "Password",
       "default": ""
+    },
+    {
+      "key": "open_in_new_tab",
+      "type": "boolean",
+      "label": "Open in a new tab",
+      "description": "Open the server in a new tab instead of in place of the page.",
+      "default": false
     }
   ],
   "permissions": {

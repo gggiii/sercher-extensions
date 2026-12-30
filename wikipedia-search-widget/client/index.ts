@@ -29,6 +29,8 @@ const mount: WidgetClient = (element) => {
     summary.after(button);
 };
 
+export default mount;
+
 function isCutOff(summary: HTMLElement): boolean {
     return summary.scrollHeight > summary.clientHeight;
 }
@@ -63,5 +65,3 @@ function chevronIcon(): SVGSVGElement {
 
     return svg;
 }
-
-export default mount;

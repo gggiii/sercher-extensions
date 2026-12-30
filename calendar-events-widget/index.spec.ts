@@ -45,7 +45,7 @@ function createContext(settings: ExtensionContext['settings']): ExtensionContext
             set: () => Promise.resolve(),
             delete: () => Promise.resolve(),
         },
-        settings: { calendars: [{ url: WORK_URL }], limit: 4, time_zone: '', ...settings },
+        settings: { calendars: [{ url: WORK_URL }], event_count: 4, time_zone: '', ...settings },
     };
 }
 
@@ -91,7 +91,13 @@ describe('calendar events widget', () => {
         const html = await calendarEvents.render({ locale: {} }, createContext({}));
 
         expect(html).toContain('data-stream-target');
-        expect(html).toContain('Loading…');
+        expect(html).toContain('class="ui-loading">Loading…');
+    });
+
+    it('opens each event in a new tab when set to', async () => {
+        const html = await streamToHtml(createContext({ open_in_new_tab: true }));
+
+        expect(html).toContain('target="_blank" rel="noopener noreferrer"');
     });
 
     it("merges the calendars' next events soonest first, up to the limit", async () => {
@@ -107,7 +113,7 @@ describe('calendar events widget', () => {
     });
 
     it('shows days and times in the set time zone', async () => {
-        const html = await streamToHtml(createContext({ time_zone: 'Asia/Tokyo', limit: 2 }));
+        const html = await streamToHtml(createContext({ time_zone: 'Asia/Tokyo', event_count: 2 }));
 
         expect(readAll(html, 'name')).toEqual(['Review', 'Standup']);
         expect(readAll(html, 'time')).toEqual(['8:30 PM', '5:30 PM']);
@@ -120,7 +126,7 @@ describe('calendar events widget', () => {
                 { url: WORK_URL, color: 'url(#evil)' },
                 { url: HOME_URL, color: ' #ABCDEF ' },
             ],
-            limit: 2,
+            event_count: 2,
         }));
         const colors = [...html.matchAll(/<rect width="100%" height="100%" fill="([^"]+)"/g)].map((match) => match[1]);
 

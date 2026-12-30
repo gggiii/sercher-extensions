@@ -67,10 +67,27 @@ function forecastUrlOf(fetch: ReturnType<typeof contextFor>['fetch']): URL {
     return urls.find((url) => url.host === 'api.open-meteo.com')!;
 }
 
+async function streamToHtml(context: ExtensionContext): Promise<string> {
+    let html = '';
+
+    for await (const piece of weather.stream(EN_US, context)) html += piece;
+
+    return html;
+}
+
 describe('weather extension', () => {
+    it('renders a loading panel for the stream to fill in', async () => {
+        const { context, fetch } = contextFor({ location: 'Vienna' });
+        const html = await weather.render(EN_US, context);
+
+        expect(html).toContain('data-stream-target');
+        expect(html).toContain('class="ui-loading"');
+        expect(fetch).not.toHaveBeenCalled();
+    });
+
     it('shows the current weather at the geocoded place', async () => {
         const { context } = contextFor({ location: 'Vienna' });
-        const html = await weather.render(EN_US, context);
+        const html = await streamToHtml(context);
 
         expect(html).toContain('<h2 class="weather-place">Wien <span class="weather-country">Austria</span></h2>');
         expect(html).toContain('<p class="weather-hero-temperature">4°</p>');
@@ -82,14 +99,14 @@ describe('weather extension', () => {
 
     it('dates it at the place\'s own time', async () => {
         const { context } = contextFor({ location: 'Vienna' });
-        const html = await weather.render(EN_US, context);
+        const html = await streamToHtml(context);
 
         expect(html).toContain('datetime="2026-12-15T14:15">Tue, Dec 15</time>');
     });
 
     it('shows now, then the hours after it, at the place\'s own time', async () => {
         const { context } = contextFor({ location: 'Vienna' });
-        const html = await weather.render(EN_US, context);
+        const html = await streamToHtml(context);
         const hourLabels = [...html.matchAll(/"weather-hour-time">([^<]+)</g)].map((match) => match[1]);
 
         expect(hourLabels).toEqual(['Now', '3 PM', '4 PM', '5 PM', '6 PM', '7 PM', '8 PM']);
@@ -98,7 +115,7 @@ describe('weather extension', () => {
 
     it('shows the chance of rain only for hours where it\'s likely', async () => {
         const { context } = contextFor({ location: 'Vienna' });
-        const html = await weather.render(EN_US, context);
+        const html = await streamToHtml(context);
         const chances = [...html.matchAll(/"weather-hour-precipitation"[^>]*>.*?<span>([^<]+)</g)].map((match) => match[1]);
 
         expect(chances).toEqual(['40%', '65%', '30%']);
@@ -106,7 +123,7 @@ describe('weather extension', () => {
 
     it('asks for the place\'s coordinates in the set units', async () => {
         const { context, fetch } = contextFor({ location: 'Vienna', units: 'imperial' });
-        const html = await weather.render(EN_US, context);
+        const html = await streamToHtml(context);
         const params = forecastUrlOf(fetch).searchParams;
 
         expect(params.get('latitude')).toBe('48.21');
@@ -118,7 +135,7 @@ describe('weather extension', () => {
 
     it('takes coordinates as given, without the geocoder', async () => {
         const { context, fetch } = contextFor({ location: '-33.87, 151.21' });
-        const html = await weather.render(EN_US, context);
+        const html = await streamToHtml(context);
 
         expect(fetch).toHaveBeenCalledOnce();
         expect(forecastUrlOf(fetch).searchParams.get('latitude')).toBe('-33.87');
@@ -131,7 +148,7 @@ describe('weather extension', () => {
             { places: [PARIS_FRANCE, PARIS_TEXAS] },
         );
 
-        await weather.render(EN_US, context);
+        await streamToHtml(context);
 
         expect(forecastUrlOf(fetch).searchParams.get('latitude')).toBe('33.66');
     });
@@ -139,8 +156,8 @@ describe('weather extension', () => {
     it('caches the place and the forecast', async () => {
         const { context, fetch } = contextFor({ location: 'Vienna' });
 
-        await weather.render(EN_US, context);
-        await weather.render(EN_US, context);
+        await streamToHtml(context);
+        await streamToHtml(context);
 
         expect(fetch).toHaveBeenCalledTimes(2);
     });
@@ -155,16 +172,16 @@ describe('weather extension', () => {
     it('says when it can\'t find the place', async () => {
         const { context } = contextFor({ location: 'Atlantis' }, { places: [] });
 
-        expect(await weather.render(EN_US, context)).toContain('Couldn&#39;t find &quot;Atlantis&quot;');
+        expect(await streamToHtml(context)).toContain('Couldn&#39;t find &quot;Atlantis&quot;');
     });
 
-    it('says the weather is unavailable when Open-Meteo fails', async () => {
+    it('says why the weather couldn\'t load', async () => {
         const { context } = contextFor(
             { location: 'Vienna' },
             { forecast: new Response('', { status: 503 }) },
         );
 
-        expect(await weather.render(EN_US, context)).toContain('unavailable right now');
+        expect(await streamToHtml(context)).toContain('Couldn&#39;t load the weather. Open-Meteo responded with 503.');
     });
 });
 
