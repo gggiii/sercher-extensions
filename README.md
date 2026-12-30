@@ -11,7 +11,6 @@ These are the official extensions for [sercher](https://github.com/gggiii/serche
 | `bing-source`       | Web, image and news results        |
 | `brave-source`      | Image, news and video results      |
 | `duckduckgo-source` | Web, image, news and video results |
-| `google-source`     | Web results                        |
 | `startpage-source`  | Web results                        |
 | `yandex-source`     | Image results                      |
 
