@@ -57,6 +57,8 @@ export interface PlaybackSession {
 export interface MediaServer {
     // Shown in the widget's header and its messages, e.g. "Jellyfin".
     name: string;
+    // Shown while there's no API key, saying where to get one.
+    missingApiKeyMessage: string;
     /**
      * The next episodes of the shows the user is watching, the most recently watched show first.
      * Throws when the server can't be reached or refuses the request, as do the others.

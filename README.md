@@ -111,7 +111,7 @@ Click one with an arrow to see a screenshot of it.
 </details>
 
 <details>
-<summary><b>Media Server</b>: Next up, recently added or now playing on Jellyfin</summary>
+<summary><b>Media Server</b>: Next up, recently added or now playing on Jellyfin or Plex</summary>
 <br>
 <p><code>media-server-widget</code></p>
 <img src="screenshots/media-server-widget.png" width="944" alt="Screenshot of Media Server">

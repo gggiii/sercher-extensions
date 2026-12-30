@@ -5,7 +5,10 @@
       "key": "service",
       "type": "select",
       "label": "Service",
-      "options": [{ "value": "jellyfin", "label": "Jellyfin" }],
+      "options": [
+        { "value": "jellyfin", "label": "Jellyfin" },
+        { "value": "plex", "label": "Plex (without pictures)" }
+      ],
       "default": "jellyfin"
     },
     {
@@ -30,15 +33,15 @@
     {
       "key": "api_key",
       "type": "string",
-      "label": "API key",
-      "description": "In Jellyfin, create one under Dashboard → API Keys.",
+      "label": "API key or token",
+      "description": "In Jellyfin, create one under Dashboard → API Keys. For Plex, your X-Plex-Token, which has to be the server owner's for now playing.",
       "default": ""
     },
     {
       "key": "username",
       "type": "string",
       "label": "Username",
-      "description": "Whose next up and recently added items to show. Now playing shows every user's.",
+      "description": "Whose next up and recently added items to show. Now playing shows every user's. Plex doesn't use it, as its token belongs to a user.",
       "default": ""
     },
     {

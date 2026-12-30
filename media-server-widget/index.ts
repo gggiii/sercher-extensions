@@ -22,6 +22,7 @@ import type {
     MediaServerSettings,
     PlaybackSession,
 } from './media-server.ts';
+import { plex } from './plex.ts';
 
 type MediaServerId = keyof typeof MEDIA_SERVERS;
 type MediaModeId = keyof typeof MEDIA_MODES;
@@ -209,8 +210,7 @@ function describeMissingSetting(
         return `No server yet. Set "url" to your ${service.name}, e.g. https://media.example.com.`;
     }
 
-    if (!server.apiKey)
-        return `No API key yet. Create one in ${service.name}'s dashboard and set it as "api_key".`;
+    if (!server.apiKey) return service.missingApiKeyMessage;
 
     return '';
 }
@@ -440,6 +440,7 @@ function toPercent(share: number | undefined): number | undefined {
 // Keyed by the "service" setting's values in manifest.json.
 const MEDIA_SERVERS = {
     jellyfin,
+    plex,
 } satisfies Record<string, MediaServer>;
 
 // Keyed by the "mode" setting's values in manifest.json.

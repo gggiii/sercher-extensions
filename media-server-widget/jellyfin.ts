@@ -351,6 +351,8 @@ function detailsUrl(item: JellyfinItem, serverUrl: string): string {
 
 export const jellyfin: MediaServer = {
     name: 'Jellyfin',
+    missingApiKeyMessage:
+        'No API key yet. Create one in Jellyfin\'s dashboard and set it as "api_key".',
     fetchNextUp: fetchJellyfinNextUp,
     fetchRecentlyAdded: fetchJellyfinRecentlyAdded,
     fetchNowPlaying: fetchJellyfinNowPlaying,
