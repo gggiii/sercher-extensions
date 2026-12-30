@@ -5,7 +5,10 @@
       "key": "service",
       "type": "select",
       "label": "Service",
-      "options": [{ "value": "adguard_home", "label": "AdGuard Home" }],
+      "options": [
+        { "value": "adguard_home", "label": "AdGuard Home" },
+        { "value": "pi_hole", "label": "Pi-hole (version 6 or newer)" }
+      ],
       "default": "adguard_home"
     },
     {
@@ -19,13 +22,14 @@
       "key": "username",
       "type": "string",
       "label": "Username",
-      "description": "The account the stats are read with. Leave empty if the server has no login.",
+      "description": "The account the stats are read with. Leave empty if the server has no login. Pi-hole doesn't use it.",
       "default": ""
     },
     {
       "key": "password",
       "type": "string",
       "label": "Password",
+      "description": "For Pi-hole, your password or an app password. With two-factor authentication on, only an app password works.",
       "default": ""
     },
     {

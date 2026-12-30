@@ -22,6 +22,7 @@ import type {
     DomainCount,
     HistoryUnit,
 } from './dns-service.ts';
+import { piHole } from './pi-hole.ts';
 import {
     type QueryChart,
     type QueryChartBar,
@@ -314,4 +315,5 @@ function formatAverageResponse(
 // Keyed by the "service" setting's values in manifest.json.
 const DNS_SERVICES = {
     adguard_home: adGuardHome,
+    pi_hole: piHole,
 } satisfies Record<string, DnsService>;

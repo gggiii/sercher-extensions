@@ -90,7 +90,7 @@ Click one with an arrow to see a screenshot of it.
 </details>
 
 <details>
-<summary><b>DNS Stats</b>: Query and blocking stats from AdGuard Home</summary>
+<summary><b>DNS Stats</b>: Query and blocking stats from AdGuard Home or Pi-hole</summary>
 <br>
 <p><code>dns-stats-widget</code></p>
 <img src="screenshots/dns-stats-widget.png" width="400" alt="Screenshot of DNS Stats">
