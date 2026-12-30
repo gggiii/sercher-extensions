@@ -16,9 +16,10 @@ These are the official extensions for [sercher](https://github.com/gggiii/serche
 
 ### Suggestions
 
-| Extension          | What you get |
-| ------------------ | ------------ |
-| `bing-suggestions` | Suggestions  |
+| Extension                | What you get |
+| ------------------------ | ------------ |
+| `bing-suggestions`       | Suggestions  |
+| `duckduckgo-suggestions` | Suggestions  |
 
 ### Search widgets
 

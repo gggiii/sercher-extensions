@@ -1,0 +1,6 @@
+{
+  "name": "DuckDuckGo Suggestions",
+  "permissions": {
+    "hosts": ["duckduckgo.com"]
+  }
+}
