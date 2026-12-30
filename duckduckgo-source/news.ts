@@ -6,10 +6,12 @@ import * as cheerio from 'cheerio';
 import type {
     ExtensionContext,
     NewsResult,
+    SearchLocale,
     SearchQuery,
     TimeRange,
 } from '../vendor-types.js';
 import { fetchJsonResults } from './json-endpoint.ts';
+import { ANY_REGION, findRegion } from './region.ts';
 
 const NEWS_ENDPOINT = {
     resultKind: 'news',
@@ -26,6 +28,14 @@ const TIME_RANGE_FILTERS: Record<TimeRange, string> = {
     year: 'y',
 };
 
+// The regions DuckDuckGo has no news for, where every search comes back empty.
+const REGIONS_WITHOUT_NEWS = new Set(
+    (
+        'bg-bg cz-cs gr-el il-en pk-en co-es pe-es ee-et hr-hr hu-hu ' +
+        'is-is lt-lt lv-lv no-no ro-ro sk-sk sl-sl th-en ua-uk vn-en'
+    ).split(' '),
+);
+
 interface DuckDuckGoArticle {
     title?: string;
     url?: string;
@@ -41,11 +51,17 @@ export async function searchNews(query: SearchQuery, context: ExtensionContext):
     const articles = await fetchJsonResults<DuckDuckGoArticle>(
         NEWS_ENDPOINT,
         query,
-        { noamp: '1', ...timeRangeParams(query.timeRange) },
+        { l: findNewsRegion(query.locale), noamp: '1', ...timeRangeParams(query.timeRange) },
         context,
     );
 
     return parseNewsResults(articles);
+}
+
+function findNewsRegion(locale: SearchLocale): string {
+    const region = findRegion(locale);
+
+    return REGIONS_WITHOUT_NEWS.has(region) ? ANY_REGION : region;
 }
 
 function timeRangeParams(timeRange: TimeRange | undefined): Record<string, string> {

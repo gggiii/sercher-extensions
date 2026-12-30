@@ -70,6 +70,22 @@ describe('duckduckgo source', () => {
         expect(requestedUrls[1].searchParams.get('p')).toBe('-1');
     });
 
+    it.each(['image', 'news', 'video'] as const)('asks the %s endpoint for the region of the locale', async (type) => {
+        const { context, requestedUrls } = createContext();
+
+        await duckDuckGo.search(queryFor(type, { locale: { language: 'de', region: 'AT' } }), context);
+
+        expect(requestedUrls[1].searchParams.get('l')).toBe('at-de');
+    });
+
+    it('searches news in all regions when DuckDuckGo has none for the region', async () => {
+        const { context, requestedUrls } = createContext();
+
+        await duckDuckGo.search(queryFor('news', { locale: { language: 'sk', region: 'SK' } }), context);
+
+        expect(requestedUrls[1].searchParams.get('l')).toBe('wt-wt');
+    });
+
     it('limits news and videos to the time range, each in its own param', async () => {
         const news = createContext();
         const videos = createContext();

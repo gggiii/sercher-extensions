@@ -4,6 +4,7 @@
  */
 
 import type { ExtensionContext, SearchQuery } from '../vendor-types.js';
+import { findRegion } from './region.ts';
 import { USER_AGENT } from './user-agent.ts';
 
 const BASE_URL = 'https://duckduckgo.com';
@@ -75,13 +76,12 @@ async function fetchSearchToken(
 
 function buildEndpointParams(
     { pageSize }: JsonEndpoint,
-    { text, safeSearch, page }: SearchQuery,
+    { text, locale, safeSearch, page }: SearchQuery,
     searchToken: string,
     extraParams: Record<string, string>,
 ): URLSearchParams {
     const params = new URLSearchParams({
-        // wt-wt is DuckDuckGo's "no region".
-        l: 'wt-wt',
+        l: findRegion(locale),
         o: 'json',
         q: text,
         vqd: searchToken,
